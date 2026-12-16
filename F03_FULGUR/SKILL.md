@@ -1,0 +1,37 @@
+---
+name: f03-fulgur
+description: Rend sur GPU Modal un plan de plans Roblox en three.js, avec caméra ajustée par boîte, visages Roblox + couche talk/blink/look, lumière et ville mesurées, planches de contrôle. Utiliser après F02. Ne choisit pas l'histoire.
+---
+
+# F03 — Fulgur
+
+## Mission
+
+Construire le monde et rendre les frames. Tout est géométrie et matériaux générés en code ; aucun générateur d'images, aucun Blender, aucun rendu local.
+
+## Règles bloquantes
+
+- Une frame = fonction pure de `t` ; graine par hash, jamais `Math.random()`.
+- Visages Roblox acceptés (décision utilisateur) + couche code `talk / blink / look` sur le mot porteur.
+- Caméra calculée par boîte (`fit()`), jamais positionnée à la main sauf urgence.
+- Deux transitions seulement : coupe et whip pan.
+- Aucun plan livré sans still regardé ; planche par lieu avant le rendu complet.
+- Garder le dernier bon jeton ; ne jamais écraser une version approuvée.
+
+## Séquence
+
+1. Lire `roblox.shots.v1`, charger le kit (corps, tête, cheveux, ville, expressions).
+2. Construire le **kit partagé** une fois, puis poser les acteurs et accessoires plan par plan.
+3. Cadrer chaque plan avec `fit(box)` ; vérifier le safe area (haut et côtés 6 %, bande de captions en dessous de 66,5 %).
+4. Rendre une still au milieu de chaque plan ; planche 8–12 frames, corrections en une passe.
+5. Storyboard complet : une frame par plan avec caption ; envoyer au gate `/oui`.
+6. Après validation : ajouter mouvement, lip-sync et effets ; rendre par parties sur GPU Modal.
+7. Écrire `roblox.render.v1` partiel dans `OUT/` pour F04.
+
+## Références
+
+- `references/LOOK_RULES.md`
+- `references/CAMERA_RULES.md`
+- `references/FACE_RULES.md`
+- `references/WORLD_RULES.md`
+- `references/ACTING_RULES.md`

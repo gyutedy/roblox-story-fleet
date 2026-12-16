@@ -1,0 +1,9 @@
+env_*
+.env
+__pycache__/
+node_modules/
+out/
+*.mp4
+*.wav
+*.jpg
+*.png

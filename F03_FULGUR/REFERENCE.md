@@ -1,0 +1,17 @@
+# F03 — REFERENCE
+
+## Moteur
+
+three.js + Chromium headless sur GPU Modal (T4, flags `--use-angle=gl-egl --ignore-gpu-blocklist`). `window.renderFrame(t)` → canvas → JPEG → ffmpeg `image2pipe`, H.264 crf 18, 30 fps.
+
+## Rendu par parties
+
+Comme `render-all.js` : découper en segments, ignorer les segments déjà présents, concaténer avec ré-encode, vérifier nombre de frames et durée après assemblage. Un plan cassé est re-rendu seul puis réinséré.
+
+## Prévisualisation
+
+360×640, planches de 30 frames numérotées (6×5). Un agent de contrôle ouvre **chaque** planche ; catégories CLIP, POSE, FACE, DETAIL, CAMERA, LIGHT, CONTINUITY.
+
+## Déterminisme
+
+Remettre chaque frame à zéro : acteurs et accessoires dans un groupe caché, poses réinitialisées, visages réinitialisés, décor réinitialisé ; active ensuite le plan courant.
