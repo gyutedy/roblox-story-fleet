@@ -63,6 +63,38 @@ def five_word_check(narration):
     return hits[:20]
 
 
+def call_hydrogen(prompt):
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        return None, "GEMINI_API_KEY absente", False
+    model = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
+    body = {"model": model, "input": prompt}
+    req = urllib.request.Request(
+        "https://generativelanguage.googleapis.com/v1beta/interactions",
+        json.dumps(body).encode("utf-8"),
+        {
+            "Content-Type": "application/json",
+            "x-goog-api-key": key,
+            "Api-Revision": "2026-05-20",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            data = json.load(resp)
+        text = data.get("output_text") or ""
+        if not text:
+            parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts", [])
+            text = "".join(p.get("text", "") for p in parts if p.get("text"))
+        if text:
+            return text, "", False
+        return None, "réponse Hydrogen vide", True
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="ignore")[:200]
+        return None, "HTTP " + str(exc.code) + ": " + detail, exc.code in (429, 500, 503)
+    except Exception as exc:
+        return None, str(exc)[:200], True
+
+
 def call_nim(prompt):
     token = os.environ.get("NVIDIA_API_KEY", "").strip()
     if token.lower().startswith("bearer "):
@@ -137,49 +169,17 @@ def f01_story(premise, language="", sid=""):
         + "\n\nRéponds uniquement avec un objet JSON valide conforme à roblox.story.v1."
     )
 
-    raw, nim_error, used_model = call_nim(prompt)
-    used_provider = "nim" if raw else "gemini"
+    raw, hydrogen_error, retryable = call_hydrogen(prompt)
     if not raw:
-        models = [
-            m.strip()
-            for m in os.environ.get("GEMINI_MODELS", "gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite").split(",")
-            if m.strip()
-        ]
-        if not models:
-            models = [os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")]
-        body = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 1.0, "responseMimeType": "application/json"},
+        return {
+            "ok": False,
+            "error": hydrogen_error,
+            "verdict": "REJECT",
+            "gaps": ["hydrogen_unavailable"],
+            "retry": retryable,
         }
-        payload = json.dumps(body).encode("utf-8")
-        data = None
-        last_error = nim_error
-        for model in models:
-            url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"
-            req = urllib.request.Request(
-                url,
-                payload,
-                {"Content-Type": "application/json", "x-goog-api-key": os.environ.get("GEMINI_API_KEY", "")},
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=60) as resp:
-                    data = json.load(resp)
-                used_model = model
-                break
-            except urllib.error.HTTPError as exc:
-                last_error = "HTTP " + str(exc.code) + " sur " + model + ": " + exc.read().decode("utf-8", errors="ignore")[:160]
-                if exc.code in (429, 500, 503):
-                    time.sleep(3)
-                    continue
-                return {"ok": False, "error": last_error, "verdict": "REJECT", "gaps": ["llm_unavailable"]}
-            except Exception as exc:
-                last_error = str(exc)[:300] + " sur " + model
-                time.sleep(3)
-                continue
-        if data is None:
-            return {"ok": False, "error": last_error or "llm indisponible", "verdict": "REJECT", "gaps": ["llm_unavailable"]}
-        parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts", [])
-        raw = "".join(p.get("text", "") for p in parts if p.get("text"))
+    used_provider = "hydrogen"
+    used_model = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
     story = extract_json(raw)
 
     gaps = list(story.get("gaps") or [])
@@ -198,7 +198,7 @@ def f01_story(premise, language="", sid=""):
     story["language"] = language
     story["model"] = used_model
     story["provider"] = used_provider
-    story["fallback_error"] = nim_error if used_provider == "gemini" else ""
+    story["fallback_error"] = ""
     story["jaw_drop_test"] = "en attente de validation humaine"
     story["gaps"] = gaps
     story["checks"] = {"five_word": "skipped_no_samples"}

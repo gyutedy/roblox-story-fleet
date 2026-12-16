@@ -119,7 +119,18 @@ def f02_voice(sid, language="en"):
     voice = os.environ.get("GEMINI_TTS_VOICE_" + language.upper(), os.environ.get("GEMINI_TTS_VOICE", "Puck"))
     model = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
     script = "\n".join(lines)
-    pcm = synth(script, voice, model, "")
+    try:
+        pcm = synth(script, voice, model, "")
+    except RuntimeError as exc:
+        message = str(exc)
+        retryable = any(token in message for token in ("HTTP 429", "HTTP 500", "HTTP 503", "vide", "indisponible"))
+        return {
+            "ok": False,
+            "error": message,
+            "verdict": "REJECT",
+            "gaps": ["tts_unavailable"],
+            "retry": retryable,
+        }
 
     raw_wav = "/media/raw_" + sid + ".wav"
     with wave.open(raw_wav, "wb") as wav:
@@ -172,6 +183,7 @@ def f02_voice(sid, language="en"):
             "got_words": len(words),
             "verdict": "REJECT",
             "gaps": ["tts_too_short"],
+            "retry": True,
         }
 
     shots = []

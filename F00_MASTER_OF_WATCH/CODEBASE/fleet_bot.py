@@ -146,14 +146,31 @@ def status_command():
     gate = gate_status()
     current = state.get("current") or CONFIG.get("current", "aucune")
     last = state.get("last") or CONFIG.get("last_answer", "aucune")
-    etat = "running" if busy else "done"
+    status = CONFIG.get("status", "done")
+    if status == "attente":
+        etat = "attente"
+    elif busy:
+        etat = "running"
+    else:
+        etat = "done"
+    retry = modal.Dict.from_name("roblox-retry", create_if_missing=True)
+    ligne_retry = ""
+    if status == "attente" and retry.get("active", False):
+        try:
+            reste = max(0, int(float(retry.get("next_at", 0)) - time.time()))
+        except (TypeError, ValueError):
+            reste = 0
+        ligne_retry = (
+            "\nTentative : " + str(retry.get("attempt", 0))
+            + "\nProchain essai : " + str(reste) + " s"
+        )
     message = (
         "📊 Statut Roblox Fleet\n"
         "État : " + etat + "\n"
         "Frégate : " + str(current) + "\n"
         "Gate : " + str(gate) + "\n"
         "Langue : " + str(state.get("language") or "non choisie") + "\n"
-        "Dernier : " + str(last)[:400]
+        "Dernier : " + str(last)[:400] + ligne_retry
     )
     send(message)
 
@@ -165,6 +182,7 @@ def launch(key, premise=""):
     if needs_gate(key) and gate_status() != "valide":
         send("⛔ Gate non validé. Lance /gate puis /oui.")
         return
+    modal.Dict.from_name("roblox-retry", create_if_missing=True).put("active", False)
     language = state.get("language") or ""
     sid = state.get("story_id") or ""
     if key == "F01":
@@ -218,11 +236,14 @@ def gate_command():
 
 
 def abort_command():
+    retry = modal.Dict.from_name("roblox-retry", create_if_missing=True)
+    retry.put("active", False)
+    retry.put("attempt", 0)
     state["busy"] = False
     CONFIG.put("busy", False)
     CONFIG.put("status", "error")
     persist_now()
-    send("Job marqué arrêté. Vérifie /statut dans Modal si un conteneur tourne encore.")
+    send("Job et retries arrêtés. Vérifie /statut dans Modal.")
 
 
 def handle_callback(data, callback_id):

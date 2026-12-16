@@ -1,4 +1,5 @@
 import os
+import time
 
 import modal
 
@@ -17,7 +18,21 @@ image = (
 
 _secret = modal.Secret.from_name("roblox-telegram")
 CONFIG = modal.Dict.from_name("roblox-config", create_if_missing=True)
+RETRY = modal.Dict.from_name("roblox-retry", create_if_missing=True)
 STATE_KEYS = ("language", "chunks", "busy", "last", "current", "story_id", "premise")
+
+
+def backoff_seconds(attempt):
+    steps = (30, 120, 600, 900)
+    return steps[min(max(attempt - 1, 0), len(steps) - 1)]
+
+
+@app.function(image=image, secrets=[_secret], timeout=900)
+def waiter(delay, key, premise, language, sid):
+    time.sleep(delay)
+    if not RETRY.get("active", True):
+        return
+    run_job.spawn(key, premise, language, sid)
 
 
 @app.function(image=image, secrets=[_secret], timeout=3600)
@@ -35,6 +50,30 @@ def run_job(key, premise, language, sid):
             result = fn.remote(sid)
         else:
             result = fn.remote(sid)
+        if isinstance(result, dict) and result.get("retry"):
+            attempt = int(RETRY.get("attempt", 0) or 0) + 1
+            delay = backoff_seconds(attempt)
+            RETRY.put("active", True)
+            RETRY.put("attempt", attempt)
+            RETRY.put("key", key)
+            RETRY.put("premise", premise)
+            RETRY.put("language", language)
+            RETRY.put("sid", sid)
+            RETRY.put("next_at", time.time() + delay)
+            RETRY.put("last_error", str(result.get("error", ""))[:300])
+            CONFIG.put("status", "attente")
+            CONFIG.put("busy", True)
+            CONFIG.put(
+                "last_answer",
+                "tentative " + str(attempt) + " échouée (" + str(result.get("error", ""))[:160]
+                + ") — prochain essai dans " + str(delay) + " s",
+            )
+            state_dict.put("busy", True)
+            state_dict.put("last", CONFIG.get("last_answer", "")[:400])
+            waiter.spawn(delay, key, premise, language, sid)
+            return CONFIG.get("last_answer", "")
+        RETRY.put("active", False)
+        RETRY.put("attempt", 0)
         summary = str(result)[:600]
         CONFIG.put("status", "done")
         CONFIG.put("busy", False)
@@ -47,6 +86,8 @@ def run_job(key, premise, language, sid):
             CONFIG.put("gate", "ouvert")
         return summary
     except Exception as exc:
+        RETRY.put("active", False)
+        RETRY.put("attempt", 0)
         summary = "error: " + str(exc)[:600]
         CONFIG.put("status", "error")
         CONFIG.put("last_answer", summary)
