@@ -2,19 +2,21 @@
 
 ## Frégates
 
-Une frégate = un dossier `F0X_NOM` avec :
+Une frégate = un dossier `F0X_NOM` avec une variante Gemini :
 
 ```
 F0X_NOM/
-├── SKILL.md          # mission, règles bloquantes, séquence, sorties
-├── REFERENCE.md      # contrats et détails techniques
-├── IN/               # entrées validées uniquement
-├── OUT/              # sorties de la frégate
-├── CODEBASE/         # scripts, images, configs
-└── (NOM-gemini/)     # optionnel : variante de prompt de chat
+├── SKILL.md                 # mission, règles bloquantes, séquence, sorties (Modal)
+├── REFERENCE.md             # contrats et détails techniques
+├── IN/ OUT/ CODEBASE/
+└── nom-gemini/
+    ├── SKILL.md             # même mission, exécutée dans le chat Gemini
+    └── REFERENCE.md         # contrats, transfert vers Telegram, garde-fous
 ```
 
 - Nom de dossier `F0X_NOM` en majuscules ; nom de skill lowercase-dashed.
+- La variante `-gemini` ne lance jamais de job : elle produit du texte, du JSON ou du code que l'utilisateur transfère via Telegram (`/script`, `/audio`).
+- Modal reste en retrait : exécution, alignement, rendu, gates et retry ; la variante Gemini utilise le compte Google de l'utilisateur, sans clé API.
 - `SKILL.md` < 500 lignes ; le détail part dans `REFERENCE.md` ou `references/*.md`.
 - `schema_version` dans tout fichier échangé.
 - Une frégate ne lit que son `IN/`, n'écrit que son `OUT/`. Aucun échange direct entre frégates : tout passe par le gardien.
