@@ -75,7 +75,7 @@ Le MP3 peut venir du chat Gemini (variante `-gemini`) ; dans ce cas le transfert
 
 **IN** : `roblox.shots.v1` · **OUT** : `review_<sid>.json`, puis frames et vidéo.
 
-État actuel : moteur de test `blocky_v1` branché (three.js + Chromium sur CPU Modal) — frames JPEG + `review_<sid>.json`, `verdict: KEEP` quand les frames sont produites. Le kit Roblox complet (`CODEBASE/kit/`) reste à intégrer pour le look définitif.
+État actuel : moteur `roblox_kit_v1` branché (`CODEBASE/kit/` + `web/kit.js`, three.js + Chromium sur CPU Modal) — vrais personnages Roblox, rue, visages stickers, frames JPEG + `review_<sid>.json`, `verdict: KEEP` quand les frames sont produites.
 
 Règles verrouillées pour le moteur : caméra `fit(box)` avec safe area (6 % haut/côtés, captions sous 66,5 %), deux transitions seulement (coupe, whip pan), lentille 24-50, caméra jamais à moins de 0,4 d'un mesh, soleil blanc / ciel bleu / ombres grises douces, `NoToneMapping`, bloom ≥ 1,15, matériaux mats, clé à 45° + rim light, visages Roblox acceptés avec couche `talk / blink / look`, tout le reste généré en code.
 

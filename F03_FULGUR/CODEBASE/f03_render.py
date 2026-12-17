@@ -22,11 +22,13 @@ image = (
         "libxfixes3", "libxrandr2", "libgbm1", "libasound2", "libpango-1.0-0",
         "libcairo2", "libx11-6", "libxext6",
     )
-    .pip_install("playwright")
+    .pip_install("playwright", "pillow", "numpy")
     .run_commands("python -m playwright install --with-deps chromium")
     .add_local_file(os.path.join(HERE, "package.json"), "/app/package.json", copy=True)
     .add_local_dir(os.path.join(HERE, "web"), "/app/web", copy=True)
+    .add_local_dir(os.path.join(HERE, "kit"), "/app/roblox_shorts", copy=True)
     .run_commands("cd /app && npm i three@0.170.0")
+    .run_commands("cd /app/roblox_shorts && python setup.py")
 )
 
 
@@ -73,7 +75,7 @@ def f03_render(sid, limit=60):
                 ]
             )
             page = browser.new_page(viewport={"width": 1080, "height": 1920})
-            page.goto("http://127.0.0.1:8099/web/index.html?sid=" + sid, timeout=120000)
+            page.goto("http://127.0.0.1:8099/web/kit.html?sid=" + sid, timeout=120000)
             page.wait_for_function("document.title === 'DONE'", timeout=180000)
             for frame in range(total):
                 data = page.evaluate("(f) => window.renderFrame(f)", frame)
@@ -99,7 +101,7 @@ def f03_render(sid, limit=60):
         "frames": written,
         "expected_frames": total,
         "resolution": [1080, 1920],
-        "engine": "blocky_v1",
+        "engine": "roblox_kit_v1",
         "fps": fps,
         "verdict": "KEEP" if written == total and not errors else "REJECT",
         "gaps": errors[:20],

@@ -110,7 +110,7 @@ Silences retenus : début `-50 dB`, internes `-45 dB` / 0,25 s minimum. La valeu
 ## 7. État réel
 
 - **Opérationnel** : F00 (bot webhook, gates, retry, budget), F01 (Hydrogen + retry + contrôle 10 titres), F02 (TTS + alignement + garde-fou).
-- **Rendu de test opérationnel** : F03 (`f03_render`, moteur `blocky_v1` three.js sur Chromium CPU Modal, frames JPEG + `review_<sid>.json`) et F04 (`f04_deliver`, mux ffmpeg, MP4 9:16/16:9 + planche + `render_<sid>.json`). Le kit Roblox complet reste à intégrer dans ce moteur de test.
+- **Rendu opérationnel avec le kit Roblox** : F03 (`f03_render`, moteur `roblox_kit_v1`, `chars.js` + `suburb.js` + `look.js` + visages stickers, Chromium CPU Modal, frames JPEG + `review_<sid>.json`) et F04 (`f04_deliver`, mux ffmpeg, MP4 9:16/16:9 + planche + `render_<sid>.json`). Test réel : 150 frames / 5 s, `verdict: KEEP`.
 - **Non câblés** : `/script`, `/audio`, `/align`, le pont Gemini, le gardien `MRM_CUSTOS.py` équivalent, `check_codex.py`, `TRACKING/CODEX_LOG.md`, les dossiers `IN/` et `OUT/`.
 - Les mentions « rien n'est codé » dans `BLUEPRINT.md` et `CODEX.md` sont **obsolètes**.
 
