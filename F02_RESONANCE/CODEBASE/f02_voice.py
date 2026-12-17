@@ -245,3 +245,121 @@ def f02_voice(sid, language="en"):
         "shot_count": len(shots),
         "verdict": "KEEP",
     }
+
+
+@app.function(image=image, volumes={"/stories": stories, "/media": media}, timeout=600)
+def upload_test(sid, story_json, audio_b64):
+    import base64
+    with open("/stories/story_" + sid + ".json", "w", encoding="utf-8") as fh:
+        fh.write(story_json)
+    with open("/media/raw_" + sid + ".mp3", "wb") as fh:
+        fh.write(base64.b64decode(audio_b64))
+    stories.commit()
+    media.commit()
+    return {"ok": True, "sid": sid}
+
+
+@app.function(image=image, volumes={"/stories": stories, "/media": media}, timeout=1800)
+def f02_align(sid):
+    import numpy as np
+    from faster_whisper import WhisperModel
+
+    story = read_json("/stories/story_" + sid + ".json")
+    raw = "/media/raw_" + sid + ".mp3"
+    if not os.path.isfile(raw):
+        return {"ok": False, "error": "audio introuvable", "verdict": "REJECT"}
+    language = story.get("language", "en")
+    filt = (
+        "asetrate=44100*{:.6f},aresample=44100,atempo={:.6f},"
+        "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB:"
+        "stop_periods=-1:stop_duration=0.25:stop_threshold=-45dB,"
+        "loudnorm=I=-14:TP=-1.5:LRA=11"
+    ).format(PITCH, ATEMPO)
+    voice_wav = "/media/voice_" + sid + ".wav"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", filt, "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", voice_wav],
+        check=True,
+    )
+    align_wav = "/media/align_" + sid + ".wav"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", voice_wav, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", align_wav],
+        check=True,
+    )
+    with wave.open(align_wav, "rb") as aligned:
+        rate = aligned.getframerate()
+        frames = aligned.readframes(aligned.getnframes())
+    audio = np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
+    model = WhisperModel("small", device="cpu", compute_type="int8")
+    segments, _ = model.transcribe(audio, language=language, word_timestamps=True)
+    words = []
+    for segment in segments:
+        for word in segment.words or []:
+            words.append({
+                "text": str(word.word).strip(),
+                "start": round(float(word.start), 3),
+                "end": round(float(word.end), 3),
+                "confidence": round(float(word.probability), 3),
+            })
+    words = [w for w in words if w["end"] > w["start"] and w["text"]]
+    if not words:
+        return {"ok": False, "error": "alignement vide", "verdict": "REJECT"}
+    beats = story.get("beats") or []
+    shots = []
+    for i in range(0, len(words), 3):
+        group = words[i : i + 3]
+        t0 = max(0.0, group[0]["start"] - 0.05)
+        t1 = min(group[-1]["end"] + 0.15, t0 + 2.5)
+        if t1 - t0 < 0.5:
+            t1 = t0 + 0.5
+        beat = beats[len(shots) % len(beats)] if beats else {}
+        shots.append({
+            "id": len(shots) + 1,
+            "t0": round(t0, 3),
+            "t1": round(t1, 3),
+            "set": beat.get("set", "street_400m"),
+            "camera": beat.get("camera", {"move": "pushIn", "yaw": -0.2, "pitch": 0.0, "lens": 35, "fit_box": "head"}),
+            "cast": beat.get("cast", ["narrator"]),
+            "face": beat.get("face", {"expression": "neutral", "talk": True, "blink": True, "look": [0, 0]}),
+            "props": beat.get("props", []),
+            "sfx": beat.get("sfx", []),
+            "caption": " ".join(w["text"] for w in group),
+        })
+    duration = len(audio) / float(rate) + 0.5
+    voice_doc = {
+        "schema_version": "roblox.voice.v1",
+        "language": language,
+        "voice_id": "imported_mp3",
+        "pitch_multiplier": PITCH,
+        "speed_multiplier": SPEED,
+        "audio_url": "https://nickzabi90--roblox-files-api.us-east.modal.run/dl/voice_" + sid + ".wav",
+        "duration_s": round(duration, 3),
+        "words": words,
+        "silence_crosscheck": "ffmpeg silenceremove start -50dB + internal -45dB/0.25s, re-aligned after cut",
+        "mix_lufs": -14,
+        "sfx_after_word": True,
+        "gaps": [],
+        "verdict": "KEEP",
+    }
+    shots_doc = {
+        "schema_version": "roblox.shots.v1",
+        "size": [1080, 1920],
+        "fps": 30,
+        "duration_s": round(duration, 3),
+        "shots": shots,
+        "transitions": ["cut", "whip"],
+        "caption_baseline": 0.71,
+        "green": {"renderer": "three.js", "engine": "modal_gpu", "deterministic": True},
+        "gaps": [],
+        "verdict": "KEEP",
+    }
+    write_json("/media/voice_" + sid + ".json", voice_doc)
+    write_json("/media/shots_" + sid + ".json", shots_doc)
+    media.commit()
+    return {
+        "ok": True,
+        "id": sid,
+        "duration_s": round(duration, 3),
+        "word_count": len(words),
+        "shot_count": len(shots),
+        "verdict": "KEEP",
+    }

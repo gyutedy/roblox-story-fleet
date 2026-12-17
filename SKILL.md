@@ -75,7 +75,7 @@ Le MP3 peut venir du chat Gemini (variante `-gemini`) ; dans ce cas le transfert
 
 **IN** : `roblox.shots.v1` · **OUT** : `review_<sid>.json`, puis frames et vidéo.
 
-État actuel : contrat prêt, moteur three.js **non branché** — `verdict: REJECT`, `gaps: [renderer_engine_next_phase]`. Rien n'est rendu tant que ce moteur n'existe pas.
+État actuel : moteur de test `blocky_v1` branché (three.js + Chromium sur CPU Modal) — frames JPEG + `review_<sid>.json`, `verdict: KEEP` quand les frames sont produites. Le kit Roblox complet (`CODEBASE/kit/`) reste à intégrer pour le look définitif.
 
 Règles verrouillées pour le moteur : caméra `fit(box)` avec safe area (6 % haut/côtés, captions sous 66,5 %), deux transitions seulement (coupe, whip pan), lentille 24-50, caméra jamais à moins de 0,4 d'un mesh, soleil blanc / ciel bleu / ombres grises douces, `NoToneMapping`, bloom ≥ 1,15, matériaux mats, clé à 45° + rim light, visages Roblox acceptés avec couche `talk / blink / look`, tout le reste généré en code.
 
@@ -83,7 +83,7 @@ Règles verrouillées pour le moteur : caméra `fit(box)` avec safe area (6 % ha
 
 **IN** : revue F03 · **OUT** : `roblox.render.v1`, MP4 9:16 et 16:9, rapport QA.
 
-État actuel : contrat prêt, `verdict: REJECT`, `gaps: [render_engine_next_phase]`.
+État actuel : assemblage et mux opérationnels — MP4 9:16/16:9 + planche + `render_<sid>.json`, `verdict: KEEP` quand les frames et l'audio sont présents.
 
 Règles : captions 3 mots à ~71 % de la hauteur, mot actif coloré ; QA sur **chaque** frame en planches de 30 (6×5), catégories `CLIP`, `POSE`, `FACE`, `DETAIL`, `CAMERA`, `LIGHT`, `CONTINUITY` ; verdict `KEEP` seulement après correction de tout ; garder le dernier bon jeton ; H.264 `+faststart`, AAC -14 LUFS ; ne jamais publier soi-même.
 
