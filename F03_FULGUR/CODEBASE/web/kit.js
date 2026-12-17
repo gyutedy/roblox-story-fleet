@@ -3,13 +3,13 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { loadingManager } from '/roblox_shorts/three/lib.js';
 import { loadTemplates, makeChar, crowdOutfits, momOutfit } from '/roblox_shorts/three/chars.js';
 import { shadingLook } from '/roblox_shorts/three/look.js';
 import { buildSuburb } from '/roblox_shorts/examples/suburb.js';
 
 const WID = 1080;
 const HEI = 1920;
+const SWINGS_PER_SEC = 1.6;
 const glCanvas = document.getElementById('v');
 const outCanvas = document.getElementById('o');
 const out = outCanvas.getContext('2d');
@@ -77,18 +77,22 @@ function clamp01(v) {
   return Math.max(0, Math.min(1, v));
 }
 
-function act(char, index, t, expression) {
-  const phase = t * 2.6 + index * 1.7;
-  const sway = Math.sin(phase) * 3.2;
+function act(char, index, t, expression, u) {
+  const phase = t * Math.PI * 2 * SWINGS_PER_SEC + index * 0.9;
+  const envelope = 0.35 + 0.65 * Math.sin(Math.PI * clamp01(u));
+  const swing = Math.sin(phase) * 7.5 * envelope;
+  const step = Math.sin(phase) * 9 * envelope;
+  const bob = Math.abs(Math.sin(phase)) * 0.045 * envelope;
   char.pose({
-    hips: [0, 0, Math.sin(phase * 0.5) * 1.5],
-    torso: [0, sway * 0.5, 0],
-    head: [Math.sin(phase * 0.8) * 4, sway * 0.6, Math.sin(phase * 0.4) * 2],
-    arm_L: [Math.sin(phase * 1.4) * 8 - 4, 0, 18],
-    arm_R: [-Math.sin(phase * 1.4) * 8 + 4, 0, -18],
-    leg_L: [Math.sin(phase * 1.2) * 6, 0, 0],
-    leg_R: [-Math.sin(phase * 1.2) * 6, 0, 0],
+    hips: [0, 0, Math.sin(phase * 0.5) * 1.2],
+    torso: [0, Math.sin(phase * 0.5) * 1.8, 0],
+    head: [Math.sin(phase * 0.7) * 3, Math.sin(phase * 0.4) * 2, 0],
+    arm_L: [swing, 0, 18],
+    arm_R: [-swing, 0, -18],
+    leg_L: [step, 0, 0],
+    leg_R: [-step, 0, 0],
   });
+  char.root.position.z = bob;
   const blink = (t + index * 0.37) % 3.8 < 0.12;
   char.setFace(blink ? 'sleepy' : expression);
 }
@@ -138,12 +142,25 @@ window.renderFrame = (f) => {
   else if (move === 'craneUp') pitch += 0.28 * u;
   else if (move === 'craneDown') pitch -= 0.22 * u;
   else if (move === 'whip') yaw += 1.2 * Math.pow(u, 6);
+
   const visible = shot.cast || [];
   const n = visible.length;
-  const spacing = 2.35;
-  const dist = 12 * (35 / lens) + Math.max(0, n - 1) * 2.6;
-  const loc = [Math.sin(yaw) * dist, -Math.cos(yaw) * dist, 2.8 + pitch * 3.2];
-  const look = [0, 0, 1.8];
+  const interior = String(shot.set || '').includes('interior');
+  const establishing = shot.id <= 2 || /in this town/i.test(shot.caption || '');
+  let loc;
+  let look;
+  if (interior) {
+    loc = [-5, 0.8 + yaw * 0.5, 2.6 + pitch];
+    look = [-13.5, 0.8, 2.2];
+  } else if (establishing) {
+    const dist = 30;
+    loc = [Math.sin(yaw) * dist, -Math.cos(yaw) * dist, 7 + pitch * 3];
+    look = [0, 0, 1.8];
+  } else {
+    const dist = 12 * (35 / lens) + Math.max(0, n - 1) * 2.6;
+    loc = [Math.sin(yaw) * dist, -Math.cos(yaw) * dist, 2.8 + pitch * 3.2];
+    look = [0, 0, 1.8];
+  }
   camera.position.copy(b2t(loc));
   camera.lookAt(b2t(look));
   camera.fov = 2 * Math.atan(12 / lens) * 180 / Math.PI;
@@ -154,11 +171,13 @@ window.renderFrame = (f) => {
     const char = cast[name];
     if (!char) return;
     char.root.visible = true;
-    const x = (i - (n - 1) / 2) * spacing;
-    const depth = (i % 2) * 1.1;
+    const spacing = interior ? 1.7 : 2.35;
+    const x = (interior ? -13 : 0) + (i - (n - 1) / 2) * spacing;
+    const depth = interior ? 0.8 : (i % 2) * 1.1;
     char.root.position.set(x, depth, 0);
+    char.root.rotation.z = interior ? Math.PI / 2 : 0;
     const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
-    act(char, i, t, expression);
+    act(char, i, t, expression, u);
   });
 
   composer.render();
