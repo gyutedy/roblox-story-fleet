@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Brother Race (three.js)</title>
+<style>html,body{margin:0;background:#111;color:#ddd;font:14px sans-serif}#v{height:90vh;display:block}#log{position:fixed;top:4px;left:4px;background:#000a;padding:4px}</style>
+<script type="importmap">{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><canvas id="v"></canvas><div id="log">loading…</div>
+<script type="module">
+window.onerror = (m, s, l) => { document.getElementById("log").textContent = "ERR " + m + " @" + l; document.title = "ERROR"; };
+window.addEventListener("unhandledrejection", (e) => { document.getElementById("log").textContent = "ERR " + e.reason; document.title = "ERROR"; console.error(e.reason); });
+import({ studio: "./studio.js", mom: "../mom666/mom.js" }[new URLSearchParams(location.search).get("app")] || "../mom666/mom.js").catch((e) => { document.getElementById("log").textContent = "ERR " + e.message; document.title = "ERROR"; console.error(e); });
+</script></body></html>
