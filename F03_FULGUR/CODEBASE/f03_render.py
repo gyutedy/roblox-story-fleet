@@ -101,7 +101,7 @@ def f03_render(sid, limit=60):
         "frames": written,
         "expected_frames": total,
         "resolution": [1080, 1920],
-        "engine": "roblox_kit_v1",
+        "engine": "roblox_kit_v3",
         "fps": fps,
         "verdict": "KEEP" if written == total and not errors else "REJECT",
         "gaps": errors[:20],
