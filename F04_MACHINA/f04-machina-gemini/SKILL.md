@@ -35,4 +35,4 @@ Refuser si `review_<sid>.json` indique `renderer_engine_next_phase` : F03 n'a pa
 
 ## Références
 
-`REFERENCE.md`, `../references/QA_RULES.md`, `DELIVERY.md`, `../../../CONTRACTS.md`.
+Voir `../../../SKILL.md` (contrat unique), `../references/QA_RULES.md`, `../references/DELIVERY.md` et `../../../CONTRACTS.md`.

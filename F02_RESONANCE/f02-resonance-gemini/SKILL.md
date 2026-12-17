@@ -34,4 +34,4 @@ Fichier MP3 + texte lu. Le reste (`voice.json`, `shots.json`) est produit par Mo
 
 ## Références
 
-`REFERENCE.md`, `../references/VOICE_RULES.md`.
+Voir `../../../SKILL.md` (contrat unique) et `../references/VOICE_RULES.md`.

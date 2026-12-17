@@ -36,4 +36,4 @@ Storyboard textuel + extraits de code. Aucun MP4.
 
 ## Références
 
-`REFERENCE.md`, `../references/*`, `../../../CONTRACTS.md`.
+Voir `../../../SKILL.md` (contrat unique), `../references/*` et `../../../CONTRACTS.md`.

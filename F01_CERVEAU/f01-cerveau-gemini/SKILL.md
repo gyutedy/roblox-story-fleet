@@ -35,4 +35,4 @@ Objet JSON `roblox.story.v1`. L'utilisateur le colle dans Telegram avec `/script
 
 ## Références
 
-`REFERENCE.md`, `../references/*`, `../../../CONTRACTS.md`.
+Voir `../../../SKILL.md` (contrat unique), `../references/*` et `../../../CONTRACTS.md`.

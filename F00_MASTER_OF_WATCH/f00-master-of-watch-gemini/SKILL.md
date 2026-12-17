@@ -29,4 +29,4 @@ Liste de commandes + rappel du gate. Aucun fichier.
 
 ## Références
 
-`REFERENCE.md` (table des commandes, vocabulaire de statut, blockers).
+Voir `../../../SKILL.md` (contrat unique) et `../../../RITES.md` (commandes, gates, interdits).

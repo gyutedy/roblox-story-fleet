@@ -2,22 +2,24 @@
 
 ## Frégates
 
-Une frégate = un dossier `F0X_NOM` avec une variante Gemini :
+**Un seul `SKILL.md` canonique à la racine du projet**, comme CRUSADER. Il contient le pipeline complet, les contrats, les gates et les règles. Les dossiers de frégates et leurs variantes `-gemini` ne sont que des pointeurs vers ce fichier.
 
 ```
-F0X_NOM/
-├── SKILL.md                 # mission, règles bloquantes, séquence, sorties (Modal)
-├── REFERENCE.md             # contrats et détails techniques
-├── IN/ OUT/ CODEBASE/
-└── nom-gemini/
-    ├── SKILL.md             # même mission, exécutée dans le chat Gemini
-    └── REFERENCE.md         # contrats, transfert vers Telegram, garde-fous
+roblox-story-fleet/
+├── SKILL.md                 ← contrat unique, remplace le code
+├── RITES.md, CONTRACTS.md, BLUEPRINT.md
+└── F0X_NOM/
+    ├── SKILL.md             ← vue courte de la frégate (Modal)
+    ├── REFERENCE.md         ← détails techniques de la frégate
+    ├── IN/ OUT/ CODEBASE/
+    └── nom-gemini/
+        └── SKILL.md         ← même mission dans le chat Gemini, pointe vers la racine
 ```
 
 - Nom de dossier `F0X_NOM` en majuscules ; nom de skill lowercase-dashed.
-- La variante `-gemini` ne lance jamais de job : elle produit du texte, du JSON ou du code que l'utilisateur transfère via Telegram (`/script`, `/audio`).
+- La variante `-gemini` ne lance jamais de job : elle produit du texte, du JSON, un MP3 ou du code que l'utilisateur transfère via Telegram (`/script`, `/audio`, `/align` à câbler).
 - Modal reste en retrait : exécution, alignement, rendu, gates et retry ; la variante Gemini utilise le compte Google de l'utilisateur, sans clé API.
-- `SKILL.md` < 500 lignes ; le détail part dans `REFERENCE.md` ou `references/*.md`.
+- Le `SKILL.md` racine fait autorité ; en cas de conflit, c'est lui qui gagne.
 - `schema_version` dans tout fichier échangé.
 - Une frégate ne lit que son `IN/`, n'écrit que son `OUT/`. Aucun échange direct entre frégates : tout passe par le gardien.
 - Une seule frégate active à la fois. Le bot refuse `/run` si `busy`.
