@@ -20,7 +20,8 @@ description: >-
 
 ```
 roblox-story-fleet/
-├── SKILL.md                 ← ce fichier, contrat unique
+├── SKILL.md                 ← règle, pipeline, gates (autorité)
+├── REFERENCE.md             ← détails techniques (autorité technique)
 ├── RITES.md                 ← commandes déclarées et interdits
 ├── CONTRACTS.md             ← schémas roblox.story.v1 / voice / shots / render
 ├── BLUEPRINT.md, CODEX.md   ← contexte

@@ -6,7 +6,8 @@
 
 ```
 roblox-story-fleet/
-├── SKILL.md                 ← contrat unique, remplace le code
+├── SKILL.md                 ← règle, pipeline, gates (autorité)
+├── REFERENCE.md             ← détails techniques (autorité technique)
 ├── RITES.md, CONTRACTS.md, BLUEPRINT.md
 └── F0X_NOM/
     ├── SKILL.md             ← vue courte de la frégate (Modal)
