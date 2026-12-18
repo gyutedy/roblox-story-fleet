@@ -32,6 +32,7 @@ const b2t = (v) => new THREE.Vector3(v[0], v[2], -v[1]);
 
 const sun = new THREE.DirectionalLight('#ffffff', 2.2);
 sun.position.set(10, 20, 8);
+sun.castShadow = true;
 scene.add(sun);
 scene.add(new THREE.HemisphereLight('#dcecff', '#6b7a55', 1.5));
 
@@ -68,31 +69,106 @@ for (const name of names) {
   cast[name] = char;
 }
 
+function part(group, size, pos, color) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), new THREE.MeshLambertMaterial({ color }));
+  mesh.position.set(pos[0], pos[1], pos[2]);
+  mesh.castShadow = true;
+  group.add(mesh);
+  return mesh;
+}
+function clockTexture(text) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#f5f1e6';
+  g.fillRect(0, 0, 512, 256);
+  g.fillStyle = '#202020';
+  g.font = '900 140px Arial, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(text || '12:00', 256, 128);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+function makeClock() {
+  const group = new THREE.Group();
+  part(group, [2.6, 2.2, 0.3], [0, 0, 0], '#3a2f26');
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.7), new THREE.MeshBasicMaterial({ map: clockTexture('12:00'), side: THREE.DoubleSide }));
+  face.position.set(0, 0, 0.17);
+  group.add(face);
+  group.userData.face = face;
+  world.add(group);
+  return group;
+}
+function makeBed() {
+  const group = new THREE.Group();
+  part(group, [3.4, 0.5, 2.2], [0, 0.25, 0], '#4b3b2e');
+  part(group, [3.2, 0.35, 2.0], [0, 0.42, 0], '#8fb8df');
+  part(group, [1.0, 0.25, 1.6], [-0.9, 0.7, 0], '#f3efe4');
+  world.add(group);
+  return group;
+}
+function makeLantern() {
+  const group = new THREE.Group();
+  part(group, [0.18, 3.2, 0.18], [0, 1.6, 0], '#3b2c24');
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffe9a8' }));
+  bulb.position.set(0, 3.2, 0);
+  bulb.add(new THREE.PointLight('#ffe9a8', 1.5, 8, 2));
+  group.add(bulb);
+  world.add(group);
+  return group;
+}
+function makeDog() {
+  const group = new THREE.Group();
+  part(group, [0.9, 0.5, 0.45], [0, 0.4, 0], '#b98a52');
+  part(group, [0.45, 0.45, 0.4], [0.6, 0.72, 0], '#c79a61');
+  part(group, [0.12, 0.4, 0.12], [-0.3, 0.15, 0.18], '#8c663c');
+  part(group, [0.12, 0.4, 0.12], [0.25, 0.15, 0.18], '#8c663c');
+  world.add(group);
+  return group;
+}
+function makeMarker() {
+  const group = new THREE.Group();
+  part(group, [0.65, 0.18, 0.18], [0, 0, 0], '#e0483a');
+  world.add(group);
+  return group;
+}
+const OBJECTS = { clock: makeClock(), bed: makeBed(), lantern: makeLantern(), dog: makeDog(), marker: makeMarker() };
+
 function activeShot(t) {
   for (const shot of shots.shots) if (t >= shot.t0 && t < shot.t1) return shot;
   return shots.shots[shots.shots.length - 1];
 }
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 
-function clamp01(v) {
-  return Math.max(0, Math.min(1, v));
-}
-
-function act(char, index, t, expression, u) {
+function applyPose(char, pose, index, t, u, expression) {
   const phase = t * Math.PI * 2 * SWINGS_PER_SEC + index * 0.9;
   const envelope = 0.35 + 0.65 * Math.sin(Math.PI * clamp01(u));
-  const swing = Math.sin(phase) * 7.5 * envelope;
-  const step = Math.sin(phase) * 9 * envelope;
-  const bob = Math.abs(Math.sin(phase)) * 0.045 * envelope;
+  const swing = Math.sin(phase) * (pose === 'walk' ? 11 : 7.5) * envelope;
+  const step = Math.sin(phase) * (pose === 'walk' ? 13 : 9) * envelope;
+  char.root.rotation.y = 0;
+  char.root.position.z = 0;
+  if (pose === 'lie' || pose === 'sleep') {
+    char.root.rotation.y = Math.PI / 2;
+    char.root.position.z = 0.75;
+    char.pose({ hips: [0, 0, 0], torso: [0, 0, 0], head: [0, 0, 0], arm_L: [0, 0, 25], arm_R: [0, 0, -25], leg_L: [0, 0, 0], leg_R: [0, 0, 0] });
+    char.setFace(pose === 'sleep' ? 'sleepy' : expression);
+    return;
+  }
+  if (pose === 'sit') {
+    char.root.position.z = -0.45;
+    char.pose({ hips: [0, 0, 0], torso: [0, 0, 0], head: [Math.sin(phase * 0.5) * 2, 0, 0], arm_L: [0, 0, 22], arm_R: [0, 0, -22], leg_L: [70, 0, 0], leg_R: [70, 0, 0] });
+    char.setFace(expression);
+    return;
+  }
+  char.root.position.z = Math.abs(Math.sin(phase)) * 0.045 * envelope;
   char.pose({
-    hips: [0, 0, Math.sin(phase * 0.5) * 1.2],
-    torso: [0, Math.sin(phase * 0.5) * 1.8, 0],
+    hips: [0, 0, Math.sin(phase * 0.5) * 1.2], torso: [0, Math.sin(phase * 0.5) * 1.8, 0],
     head: [Math.sin(phase * 0.7) * 3, Math.sin(phase * 0.4) * 2, 0],
-    arm_L: [swing, 0, 18],
-    arm_R: [-swing, 0, -18],
-    leg_L: [step, 0, 0],
-    leg_R: [-step, 0, 0],
+    arm_L: [swing, 0, 18], arm_R: [-swing, 0, -18], leg_L: [step, 0, 0], leg_R: [-step, 0, 0],
   });
-  char.root.position.z = bob;
   const blink = (t + index * 0.37) % 3.8 < 0.12;
   char.setFace(blink ? 'sleepy' : expression);
 }
@@ -112,12 +188,8 @@ function drawCaption(text) {
   let current = '';
   for (const word of words) {
     const candidate = current ? current + ' ' + word : word;
-    if (out.measureText(candidate).width > 900 && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = candidate;
-    }
+    if (out.measureText(candidate).width > 900 && current) { lines.push(current); current = word; }
+    else current = candidate;
   }
   if (current) lines.push(current);
   lines.forEach((line, i) => {
@@ -132,9 +204,8 @@ window.renderFrame = (f) => {
   const shot = activeShot(t);
   const u = clamp01((t - shot.t0) / Math.max(0.001, shot.t1 - shot.t0));
   const cam = shot.camera || {};
-  let yaw = cam.yaw || 0;
-  let pitch = cam.pitch || 0;
-  let lens = cam.lens || 35;
+  const sceneInfo = shot.scene || {};
+  let yaw = cam.yaw || 0, pitch = cam.pitch || 0, lens = cam.lens || 35;
   const move = cam.move || '';
   if (move === 'pushIn') lens *= 1 + 0.28 * u;
   else if (move === 'pullOut') lens *= 1 - 0.22 * u;
@@ -145,26 +216,29 @@ window.renderFrame = (f) => {
 
   const visible = shot.cast || [];
   const n = visible.length;
-  const interior = String(shot.set || '').includes('interior');
-  const establishing = shot.id <= 2 || /in this town/i.test(shot.caption || '');
-  let loc;
-  let look;
-  if (interior) {
-    loc = [-5, 0.8 + yaw * 0.5, 2.6 + pitch];
-    look = [-13.5, 0.8, 2.2];
-  } else if (establishing) {
-    const dist = 30;
-    loc = [Math.sin(yaw) * dist, -Math.cos(yaw) * dist, 7 + pitch * 3];
-    look = [0, 0, 1.8];
-  } else {
-    const dist = 12 * (35 / lens) + Math.max(0, n - 1) * 2.6;
-    loc = [Math.sin(yaw) * dist, -Math.cos(yaw) * dist, 2.8 + pitch * 3.2];
-    look = [0, 0, 1.8];
-  }
+  const interior = String(shot.set || '').includes('interior') || sceneInfo.pose === 'lie' || sceneInfo.pose === 'sleep';
+  const establishing = shot.id <= 2 || /in this town/i.test(shot.caption || '') || sceneInfo.action === 'establish';
+  let loc, look;
+  if (interior) { loc = [-5, 0.8 + yaw * 0.5, 2.6 + pitch]; look = [-13.5, 0.8, 2.2]; }
+  else if (establishing) { const dist = 30; loc = [Math.sin(yaw) * dist, -Math.cos(yaw) * dist, 7 + pitch * 3]; look = [0, 0, 1.8]; }
+  else { const dist = 12 * (35 / lens) + Math.max(0, n - 1) * 2.6; loc = [Math.sin(yaw) * dist, -Math.cos(yaw) * dist, 2.8 + pitch * 3.2]; look = [0, 0, 1.8]; }
   camera.position.copy(b2t(loc));
   camera.lookAt(b2t(look));
   camera.fov = 2 * Math.atan(12 / lens) * 180 / Math.PI;
   camera.updateProjectionMatrix();
+
+  for (const key of Object.keys(OBJECTS)) OBJECTS[key].visible = false;
+  const objectName = sceneInfo.object || 'none';
+  if (OBJECTS[objectName]) {
+    OBJECTS[objectName].visible = true;
+    if (objectName === 'bed') OBJECTS[objectName].position.set(-13, 0.8, 0);
+    else if (interior) OBJECTS[objectName].position.set(-11.5, 0.8, 1.2);
+    else OBJECTS[objectName].position.set(1.5, 1.5, objectName === 'clock' ? 2.6 : 0);
+    if (objectName === 'clock') {
+      OBJECTS.clock.userData.face.material.map = clockTexture(sceneInfo.text || '12:00');
+      OBJECTS.clock.userData.face.material.needsUpdate = true;
+    }
+  }
 
   for (const name of names) cast[name].root.visible = false;
   visible.forEach((name, i) => {
@@ -174,10 +248,11 @@ window.renderFrame = (f) => {
     const spacing = interior ? 1.7 : 2.35;
     const x = (interior ? -13 : 0) + (i - (n - 1) / 2) * spacing;
     const depth = interior ? 0.8 : (i % 2) * 1.1;
-    char.root.position.set(x, depth, 0);
-    char.root.rotation.z = interior ? Math.PI / 2 : 0;
+    char.root.position.x = x;
+    char.root.position.y = depth;
+    char.root.rotation.z = interior && !['lie', 'sleep'].includes(sceneInfo.pose) ? Math.PI / 2 : 0;
     const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
-    act(char, i, t, expression, u);
+    applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression);
   });
 
   composer.render();

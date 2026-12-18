@@ -26,6 +26,25 @@ ATEMPO = SPEED / PITCH
 SR = 24000
 
 
+def scene_for(caption):
+    text = str(caption or "").lower()
+    if any(k in text for k in ("12", "midnight", "bell", "clock", "hour")):
+        return {"object": "clock", "text": "12:00", "action": "watch", "pose": "stand", "light": "night"}
+    if any(k in text for k in ("sleep", "slept", "bed", "woke", "dream")):
+        return {"object": "bed", "text": "", "action": "sleep", "pose": "lie", "light": "night"}
+    if any(k in text for k in ("dog", "biscuit", "foot")):
+        return {"object": "dog", "text": "", "action": "sit", "pose": "sit", "light": "day"}
+    if any(k in text for k in ("lantern", "men", "hunt")):
+        return {"object": "lantern", "text": "", "action": "walk", "pose": "walk", "light": "night"}
+    if any(k in text for k in ("marker", "wrote", "arm", "remember")):
+        return {"object": "marker", "text": "", "action": "write", "pose": "stand", "light": "day"}
+    if any(k in text for k in ("door", "knocked", "shut")):
+        return {"object": "door", "text": "", "action": "open", "pose": "stand", "light": "night"}
+    if "town" in text:
+        return {"object": "street", "text": "", "action": "establish", "pose": "stand", "light": "day"}
+    return {"object": "none", "text": "", "action": "idle", "pose": "stand", "light": "day"}
+
+
 def read_json(path):
     with open(path, "r", encoding="utf-8") as fh:
         return json.load(fh)
@@ -203,6 +222,7 @@ def f02_voice(sid, language="en"):
             "face": {"expression": "neutral", "talk": True, "blink": True, "look": [0, 0]},
             "props": [],
             "sfx": [],
+            "scene": scene_for(" ".join(w["text"] for w in group)),
             "caption": " ".join(w["text"] for w in group),
         })
 
@@ -322,6 +342,7 @@ def f02_align(sid):
             "face": beat.get("face", {"expression": "neutral", "talk": True, "blink": True, "look": [0, 0]}),
             "props": beat.get("props", []),
             "sfx": beat.get("sfx", []),
+            "scene": scene_for(" ".join(w["text"] for w in group)),
             "caption": " ".join(w["text"] for w in group),
         })
     duration = len(audio) / float(rate) + 0.5
