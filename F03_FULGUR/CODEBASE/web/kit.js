@@ -81,22 +81,30 @@ function clockTexture(text) {
   canvas.width = 512;
   canvas.height = 256;
   const g = canvas.getContext('2d');
-  g.fillStyle = '#f5f1e6';
+  g.fillStyle = '#15161c';
   g.fillRect(0, 0, 512, 256);
-  g.fillStyle = '#202020';
-  g.font = '900 140px Arial, sans-serif';
+  g.strokeStyle = '#ffcc55';
+  g.lineWidth = 10;
+  g.strokeRect(8, 8, 496, 240);
+  g.save();
+  g.translate(256, 168);
+  g.rotate(0);
+  g.fillStyle = '#ffffff';
+  g.font = '900 110px Arial, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(text || '12:00', 256, 128);
+  g.fillText(text || '12:00', 0, 0);
+  g.restore();
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
 function makeClock() {
   const group = new THREE.Group();
-  part(group, [2.6, 2.2, 0.3], [0, 0, 0], '#3a2f26');
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.7), new THREE.MeshBasicMaterial({ map: clockTexture('12:00'), side: THREE.DoubleSide }));
-  face.position.set(0, 0, 0.17);
+  part(group, [1.6, 1.2, 0.25], [0, 0, 0], '#15161c');
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.0), new THREE.MeshBasicMaterial({ map: clockTexture('12:00'), side: THREE.DoubleSide }));
+  face.position.set(0, 0, 0.18);
+  face.rotation.y = Math.PI / 2;
   group.add(face);
   group.userData.face = face;
   world.add(group);
@@ -177,10 +185,10 @@ function drawCaption(text) {
   out.clearRect(0, 0, WID, HEI);
   out.drawImage(glCanvas, 0, 0, WID, HEI);
   if (!text) return;
-  out.font = '900 82px Arial, sans-serif';
+  out.font = '900 58px Arial, sans-serif';
   out.textAlign = 'center';
   out.textBaseline = 'middle';
-  out.lineWidth = 18;
+  out.lineWidth = 12;
   out.strokeStyle = '#000000';
   out.fillStyle = '#ffffff';
   const words = String(text).split(/\s+/);
@@ -232,8 +240,8 @@ window.renderFrame = (f) => {
   if (OBJECTS[objectName]) {
     OBJECTS[objectName].visible = true;
     if (objectName === 'bed') OBJECTS[objectName].position.set(-13, 0.8, 0);
-    else if (interior) OBJECTS[objectName].position.set(-11.5, 0.8, 1.2);
-    else OBJECTS[objectName].position.set(1.5, 1.5, objectName === 'clock' ? 2.6 : 0);
+    else if (interior) OBJECTS[objectName].position.set(-8.5, 0.8, 3.8);
+    else OBJECTS[objectName].position.set(1.5, 4.2, objectName === 'clock' ? 2.6 : 0);
     if (objectName === 'clock') {
       OBJECTS.clock.userData.face.material.map = clockTexture(sceneInfo.text || '12:00');
       OBJECTS.clock.userData.face.material.needsUpdate = true;
