@@ -1,0 +1,61 @@
+name: Deploy Modal
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Modal
+        run: pip install modal
+
+      - name: Check syntax
+        run: |
+          python -m compileall -q F00_MASTER_OF_WATCH/CODEBASE F01_CERVEAU/CODEBASE F02_RESONANCE/CODEBASE F03_FULGUR/CODEBASE F04_MACHINA/CODEBASE
+
+      - name: Check secrets
+        run: |
+          if git grep -I -n -E 'ghp_[A-Za-z0-9]{20}|AIza[A-Za-z0-9_-]{20}|nvapi-[A-Za-z0-9_-]{20}|ak-[A-Za-z0-9]{16}|as-[A-Za-z0-9]{16}'; then
+            echo "secret détecté dans le dépôt"
+            exit 1
+          fi
+
+      - name: Deploy apps
+        run: |
+          modal deploy F00_MASTER_OF_WATCH/CODEBASE/modal_bot_web.py
+          modal deploy F00_MASTER_OF_WATCH/CODEBASE/modal_files.py
+          modal deploy F01_CERVEAU/CODEBASE/f01_story.py
+          modal deploy F02_RESONANCE/CODEBASE/f02_voice.py
+          modal deploy F03_FULGUR/CODEBASE/f03_render.py
+          modal deploy F04_MACHINA/CODEBASE/f04_deliver.py
+          modal deploy F03_FULGUR/CODEBASE/roblox_assets.py
+
+      - name: Commit inventory
+        run: |
+          python - <<'PY' > F03_FULGUR/CODEBASE/sets.json
+          import modal
+          f = modal.Function.from_name("roblox-assets", "build_inventory")
+          print(f.remote())
+          PY
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add F03_FULGUR/CODEBASE/sets.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update decor inventory [skip ci]"
+            git push
+          fi

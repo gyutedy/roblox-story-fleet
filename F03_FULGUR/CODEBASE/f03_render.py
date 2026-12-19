@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 app = modal.App("roblox-f03")
 stories = modal.Volume.from_name("roblox-stories", create_if_missing=True)
 media = modal.Volume.from_name("roblox-media", create_if_missing=True)
+assets_volume = modal.Volume.from_name("roblox-assets", create_if_missing=True)
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -25,6 +26,7 @@ image = (
     .pip_install("playwright", "pillow", "numpy")
     .run_commands("python -m playwright install --with-deps chromium")
     .add_local_file(os.path.join(HERE, "package.json"), "/app/package.json", copy=True)
+    .add_local_file(os.path.join(HERE, "assets", "brookhaven_rp.glb"), "/app/web/brookhaven.glb", copy=True)
     .add_local_dir(os.path.join(HERE, "web"), "/app/web", copy=True)
     .add_local_dir(os.path.join(HERE, "kit"), "/app/roblox_shorts", copy=True)
     .run_commands("cd /app && npm i three@0.170.0")
@@ -32,7 +34,7 @@ image = (
 )
 
 
-@app.function(image=image, volumes={"/stories": stories, "/media": media}, timeout=3600)
+@app.function(image=image, volumes={"/stories": stories, "/media": media, "/assets": assets_volume}, timeout=3600)
 def f03_render(sid, limit=60):
     from playwright.sync_api import sync_playwright
 
@@ -46,6 +48,12 @@ def f03_render(sid, limit=60):
     os.makedirs(web_dir, exist_ok=True)
     with open(os.path.join(web_dir, "shots.json"), "w", encoding="utf-8") as fh:
         json.dump(shots, fh, ensure_ascii=False)
+    if not os.path.isfile("/assets/sets.json"):
+        return {"ok": False, "error": "inventaire sets.json absent", "verdict": "REJECT"}
+    with open("/assets/sets.json", "r", encoding="utf-8") as fh:
+        inventory = fh.read()
+    with open(os.path.join(web_dir, "sets.json"), "w", encoding="utf-8") as fh:
+        fh.write(inventory)
 
     server = subprocess.Popen(
         [sys.executable, "-m", "http.server", "8099", "--bind", "127.0.0.1", "--directory", "/app"],
