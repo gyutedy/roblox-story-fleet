@@ -7,11 +7,11 @@
   "busy": false,
   "current": "",
   "gate": "ouvert",
-  "status": "error",
-  "last": "F01 REJECT\ntitle_count: 10\nchosen_title: The Last Sleeper\nurl: https://raw.githubusercontent.com/gyutedy/roblox-story-fleet/main/runs/e91d9961086d/story_e91d9961086d.json\ntitres :\n  1. The Last Sleeper\n  2. Memory Eraser\n  3. Don't Be Last\n  4. Vanishing Act\n  5. Midnight Reset\n  6. Fading Memories\n  7. Last Awake\n  8. Forgotten Player\n  9. Morning Silence\n  10. Final Watcher\nChoisis avec /titre N\ngaps: ['bed_flipper_item', 'sandbag_prop', 'lullaby_sound_effect']",
+  "status": "done",
+  "last": "F01 KEEP\ntitle_count: 10\nchosen_title: The Last Awake\nduration_s: 36.8\nword_count: 92\nblocking_gaps: []\nurl: https://raw.githubusercontent.com/gyutedy/roblox-story-fleet/main/runs/e91d9961086d/story_e91d9961086d.json\ntitres :\n  1. The Last Awake\n  2. Forgotten Sunrise\n  3. Memory Eraser\n  4. Vanishing Act\n  5. Don't Stay Up\n  6. The Midnight Void\n  7. Blank Pages\n  8. Nightly Erasure\n  9. Nobody Remembers\n  10. Silence at Dawn\nChoisis avec /titre N\ngaps: ['custom_lead_helmet_model', 'duct_tape_texture']",
   "alert_threshold_usd": 1.0,
   "total_usd": 0.0,
-  "runs": 2,
-  "last_elapsed_s": 4.4,
-  "updated_at": "2026-12-20T15:17:35.852234+00:00"
+  "runs": 3,
+  "last_elapsed_s": 65.3,
+  "updated_at": "2026-12-20T15:57:50.757644+00:00"
 }

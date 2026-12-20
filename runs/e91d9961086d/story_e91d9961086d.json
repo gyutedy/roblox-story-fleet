@@ -4,96 +4,96 @@
   "titles": [
     {
       "rank": 1,
-      "title": "The Last Sleeper",
-      "world": "A city where memories vanish with sleep.",
+      "title": "The Last Awake",
+      "world": "A town where being the last one up makes you vanish from reality.",
       "sets": [
         "bedroom",
-        "clock_tower"
+        "street"
       ]
     },
     {
       "rank": 2,
-      "title": "Memory Eraser",
-      "world": "A town where being awake costs your existence.",
+      "title": "Forgotten Sunrise",
+      "world": "A town where being the last one up makes you vanish from reality.",
       "sets": [
-        "street",
-        "cafe"
+        "living_room",
+        "park"
       ]
     },
     {
       "rank": 3,
-      "title": "Don't Be Last",
-      "world": "Midnight is the deadline for erasing minds.",
+      "title": "Memory Eraser",
+      "world": "A town where being the last one up makes you vanish from reality.",
       "sets": [
-        "bedroom",
-        "rooftop"
+        "school_hall",
+        "kitchen"
       ]
     },
     {
       "rank": 4,
       "title": "Vanishing Act",
-      "world": "Waking up last deletes your identity.",
+      "world": "A town where being the last one up makes you vanish from reality.",
+      "sets": [
+        "bedroom",
+        "store"
+      ]
+    },
+    {
+      "rank": 5,
+      "title": "Don't Stay Up",
+      "world": "A town where being the last one up makes you vanish from reality.",
+      "sets": [
+        "street",
+        "library"
+      ]
+    },
+    {
+      "rank": 6,
+      "title": "The Midnight Void",
+      "world": "A town where being the last one up makes you vanish from reality.",
       "sets": [
         "bedroom",
         "playground"
       ]
     },
     {
-      "rank": 5,
-      "title": "Midnight Reset",
-      "world": "The last person awake is forgotten.",
-      "sets": [
-        "street",
-        "bedroom"
-      ]
-    },
-    {
-      "rank": 6,
-      "title": "Fading Memories",
-      "world": "Nobody remembers the one who stays up.",
+      "rank": 7,
+      "title": "Blank Pages",
+      "world": "A town where being the last one up makes you vanish from reality.",
       "sets": [
         "house",
         "park"
       ]
     },
     {
-      "rank": 7,
-      "title": "Last Awake",
-      "world": "Being the last player deletes your profile.",
+      "rank": 8,
+      "title": "Nightly Erasure",
+      "world": "A town where being the last one up makes you vanish from reality.",
       "sets": [
         "bedroom",
-        "city"
-      ]
-    },
-    {
-      "rank": 8,
-      "title": "Forgotten Player",
-      "world": "The last one awake is a ghost.",
-      "sets": [
-        "house",
-        "street"
+        "backyard"
       ]
     },
     {
       "rank": 9,
-      "title": "Morning Silence",
-      "world": "The last sleeper loses their name.",
+      "title": "Nobody Remembers",
+      "world": "A town where being the last one up makes you vanish from reality.",
       "sets": [
-        "bedroom",
-        "square"
+        "kitchen",
+        "street"
       ]
     },
     {
       "rank": 10,
-      "title": "Final Watcher",
-      "world": "Keep sleeping to stay remembered.",
+      "title": "Silence at Dawn",
+      "world": "A town where being the last one up makes you vanish from reality.",
       "sets": [
         "bedroom",
-        "hallway"
+        "school"
       ]
     }
   ],
-  "chosen_title": "The Last Sleeper",
+  "chosen_title": "The Last Awake",
   "rule": "In this town, the last awake person vanishes.",
   "price_known_by_s": 8,
   "hero": {
@@ -103,35 +103,35 @@
   "beats": [
     {
       "kind": "workaround_gag",
-      "sentence": "I use an automatic bed-flipper to ensure I crash at sunset.",
-      "visual": "Hero hits a button and the bed tilts him into deep sleep instantly.",
+      "sentence": "I wear a heavy lead helmet to stay anchored.",
+      "visual": "Hero walking with a massive lead bucket on head.",
       "bigger_than_previous": false
     },
     {
       "kind": "workaround_gag",
-      "sentence": "When the neighbors try to stay up, I set a trap that triggers my snooze.",
-      "visual": "Hero drops a bag of heavy sand that hits his head, forcing him to sleep.",
+      "sentence": "I glue my sneakers to the floorboards.",
+      "visual": "Hero struggling to lift feet from the sticky ground.",
       "bigger_than_previous": true
     },
     {
       "kind": "workaround_gag",
-      "sentence": "I even rigged a lullaby speaker to blast white noise at the slightest movement.",
-      "visual": "Hero falls asleep mid-stride in the street while everyone else is frantic.",
+      "sentence": "I tie my hand to my pet dog's collar.",
+      "visual": "Dog dragging hero across the floor in circles.",
       "bigger_than_previous": true
     },
     {
       "kind": "workaround_gag",
-      "sentence": "Tonight, everyone is fighting to stay awake, but my eyes are already rolling back.",
-      "visual": "Hero collapses on his sofa hours before anyone else, snoring loudly.",
+      "sentence": "I finally decide to duct-tape my eyelids shut.",
+      "visual": "Hero applying silver tape over eyes while laughing.",
       "bigger_than_previous": true
     }
   ],
   "twist": {
     "shown_not_told": true,
-    "image": "The town wakes up; everyone searches for their missing friends, but they look directly through the hero who is standing right in front of them, completely forgotten.",
-    "reason": "Because he fell asleep first, he became the only one who didn't exist to them."
+    "image": "Sun rises, everyone wakes up, but they immediately ignore the empty spot where the hero was standing.",
+    "reason": "The hero fell asleep early due to his narcolepsy, thus he was never the 'last' one awake and remains visible to everyone."
   },
-  "ending_question": "Would you rather be forgotten or never exist at all?",
+  "ending_question": "What would you do to avoid being the last one up?",
   "narration": [
     {
       "speaker": "narrator",
@@ -140,35 +140,69 @@
     },
     {
       "speaker": "narrator",
-      "text": "If you stay up past midnight, you lose your life and memory for a cost of zero.",
-      "fr_control": "Si tu restes debout après minuit, tu perds ta vie et ta mémoire pour un prix de zéro."
+      "text": "The price is everything you ever were.",
+      "fr_control": "Le prix est tout ce que vous étiez."
     },
     {
       "speaker": "narrator",
-      "text": "My narcolepsy is usually a curse, but here, it is my ultimate shield.",
-      "fr_control": "Ma narcolepsie est un fardeau, mais ici, c'est mon bouclier ultime."
+      "text": "I try to sleep early every single night.",
+      "fr_control": "J'essaie de dormir tôt chaque nuit."
     },
     {
       "speaker": "narrator",
-      "text": "While they struggle to keep their eyelids open, I am already dreaming.",
-      "fr_control": "Pendant qu'ils luttent pour garder les yeux ouverts, je rêve déjà."
+      "text": "My heavy lead hat keeps me grounded.",
+      "fr_control": "Mon chapeau en plomb me garde ancré."
     },
     {
       "speaker": "narrator",
-      "text": "They all wake up to a world where I am nothing but a ghost in the frame.",
-      "fr_control": "Ils se réveillent dans un monde où je ne suis qu'un fantôme dans le cadre."
+      "text": "I even glue my shoes to the carpet.",
+      "fr_control": "Je colle même mes chaussures au tapis."
+    },
+    {
+      "speaker": "narrator",
+      "text": "My dog drags me around the kitchen.",
+      "fr_control": "Mon chien me traîne dans la cuisine."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Duct tape on my eyes works best.",
+      "fr_control": "Le ruban adhésif sur mes yeux fonctionne mieux."
+    },
+    {
+      "speaker": "narrator",
+      "text": "The sun rises and reality returns.",
+      "fr_control": "Le soleil se lève et la réalité revient."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Everyone forgets the one who stayed up.",
+      "fr_control": "Tout le monde oublie celui qui est resté debout."
+    },
+    {
+      "speaker": "narrator",
+      "text": "But my narcolepsy always knocks me out first.",
+      "fr_control": "Mais ma narcolepsie m'endort toujours en premier."
+    },
+    {
+      "speaker": "narrator",
+      "text": "So I am the only one left here.",
+      "fr_control": "Donc je suis le seul restant ici."
+    },
+    {
+      "speaker": "narrator",
+      "text": "What would you do to avoid being the last one up?",
+      "fr_control": "Que feriez-vous pour éviter d'être le dernier ?"
     }
   ],
-  "word_count": 165,
-  "duration_target_s": 90,
+  "word_count": 92,
+  "duration_target_s": 36.8,
   "loop_back_to_shot": 1,
   "jaw_drop_test": "en attente de validation humaine (/oui ou /non)",
   "gaps": [
-    "bed_flipper_item",
-    "sandbag_prop",
-    "lullaby_sound_effect"
+    "custom_lead_helmet_model",
+    "duct_tape_texture"
   ],
-  "verdict": "REJECT",
+  "verdict": "KEEP",
   "language": "en",
   "model": "gemini-3.1-flash-lite",
   "provider": "hydrogen",
@@ -177,6 +211,7 @@
   "checks": {
     "five_word": "n=5 fingerprint: 0 collision(s)",
     "titles": "10/10",
-    "timeline": "non calculée (F02)"
-  }
+    "narration": "12 phrases / 92 mots"
+  },
+  "blocking_gaps": []
 }
