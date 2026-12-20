@@ -62,28 +62,48 @@ await loadTemplates();
 const decor = { ready: false, fallback: false, source: 'none', meshes: [], byNode: new Map(), sets: {}, bounds: null, scale: 1 };
 try {
   const inventory = await fetch(SETS_URL).then((r) => (r.ok ? r.json() : null));
-  const gltf = await new GLTFLoader().loadAsync(DECOR_URL);
-  const root = gltf.scene;
-  root.rotation.x = Math.PI / 2;                    // le GLB est en Z-up
-  world.add(root);
-  root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root);
-  const size = box.getSize(new THREE.Vector3());
-  const scale = DECOR_WIDTH / Math.max(1, size.x, size.z);
-  root.scale.setScalar(scale);
-  root.position.set(-(box.min.x + size.x / 2) * scale, -box.min.y * scale, -(box.min.z + size.z / 2) * scale);
-  root.updateMatrixWorld(true);
+  const root = (await new GLTFLoader().loadAsync(DECOR_URL)).scene;
+  // Échelle et centrage calculés sur le DÉCOR SEUL (l'inventaire exclut le sol, qui fait 18 000 unités
+  // et écraserait tout si on prenait la boîte complète : c'est ce qui rendait la ville minuscule).
+  const ib = inventory && inventory.bounds;
+  const holder = new THREE.Group();
+  holder.add(root);
+  let scale;
+  if (ib && ib.min && ib.max) {
+    const sx = ib.max[0] - ib.min[0];
+    const sz = ib.max[2] - ib.min[2];
+    scale = DECOR_WIDTH / Math.max(1, sx, sz);
+    root.position.set(-(ib.min[0] + ib.max[0]) / 2, -ib.min[1], -(ib.min[2] + ib.max[2]) / 2);
+    decor.decorSize = [+sx.toFixed(1), +(ib.max[1] - ib.min[1]).toFixed(1), +sz.toFixed(1)];
+  } else {
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3());
+    scale = DECOR_WIDTH / Math.max(1, size.x, size.z);
+    root.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+  }
+  holder.scale.setScalar(scale);
+  holder.rotation.x = Math.PI / 2;        // GLB en Y-up -> convention Z-up du monde
+  world.add(holder);
+  holder.updateMatrixWorld(true);
   const ground = new Set((inventory && inventory.ground_nodes) || []);
+  const hidden = new Set((inventory && inventory.hidden_nodes) || []);
+  const byName = new Map(((inventory && inventory.meshes) || []).map((m) => [m.name, m.node]));
   root.traverse((object) => {
     if (!object.isMesh) return;
     object.receiveShadow = true;
     object.castShadow = false;
-    const nodeIndex = (inventory && inventory.meshes || []).find((m) => m.name === object.name)?.node;
+    const nodeIndex = byName.get(object.name);
     if (nodeIndex !== undefined) decor.byNode.set(nodeIndex, object);
+    if (nodeIndex !== undefined && hidden.has(nodeIndex)) {
+      object.visible = false;          // socle / terrain plus grand que la ville : il écrase tout
+      decor.hidden = (decor.hidden || 0) + 1;
+      return;
+    }
+    // le sol reste rendu (routes, pelouses) mais ne bloque pas la caméra
     if (nodeIndex !== undefined && ground.has(nodeIndex)) object.userData.ground = true;
     if (!object.userData.ground) decor.meshes.push(object);
   });
-  const scaled = new THREE.Box3().setFromObject(root);
+  const scaled = new THREE.Box3().setFromObject(holder);
   decor.ready = true;
   decor.source = 'brookhaven';
   decor.sets = (inventory && inventory.sets) || {};
@@ -419,6 +439,8 @@ window.probeShot = (index) => {
     decorScale: +decor.scale.toFixed(5),
     decorBounds: decor.bounds,
     decorMeshes: decor.meshes.length,
+    decorHidden: decor.hidden || 0,
+    decorSize: decor.decorSize || null,
     data: outCanvas.toDataURL('image/jpeg', 0.88),
   };
 };

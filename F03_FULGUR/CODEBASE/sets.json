@@ -1,5 +1,13 @@
 {
   "schema_version": "roblox.sets.v3",
+  "decor_size": [
+    230.7,
+    35.5,
+    229.1
+  ],
+  "hidden_nodes": [
+    101
+  ],
   "version": "v3-no-ground",
   "source": "brookhaven_rp.glb",
   "credit": "Brookhaven_RP by austinmead06182012 (https://sketchfab.com/3d-models/brookhaven-rp-7bb93145f32c4d60a6d5a5c457ceccae) licensed CC-BY-4.0",

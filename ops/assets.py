@@ -187,8 +187,21 @@ def build(glb_path):
     for entry in decor:
         sets.setdefault(entry["zone"], {"nodes": []})["nodes"].append(entry["node"])
 
+    # Socles et terrains plus grands que la ville : ils écrasent l'échelle et remplissent l'image.
+    scale_x = max(1e-6, bounds["max"][0] - bounds["min"][0])
+    scale_z = max(1e-6, bounds["max"][2] - bounds["min"][2])
+    decor_area = scale_x * scale_z
+    hidden = []
+    for entry in meshes:
+        width = entry["max"][0] - entry["min"][0]
+        depth = entry["max"][2] - entry["min"][2]
+        if width * depth > 1.2 * decor_area:
+            hidden.append(entry["node"])
+
     inventory = {
         "schema_version": "roblox.sets.v3",
+        "decor_size": [round(scale_x, 1), round(bounds["max"][1] - bounds["min"][1], 1), round(scale_z, 1)],
+        "hidden_nodes": hidden,
         "version": "v3-no-ground",
         "source": "brookhaven_rp.glb",
         "credit": CREDIT,
