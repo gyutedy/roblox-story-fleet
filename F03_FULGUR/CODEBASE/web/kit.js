@@ -456,7 +456,7 @@ function baseView(shot) {
   if (currentStage.kind && currentStage.base) {
     const b = currentStage.base;
     const entry = {
-      view: { cand: { loc: [b.x - 1.1, b.y - 3.5, b.z + 1.85], look: [b.x + 0.3, b.y - 0.6, b.z + 1.3] },
+      view: { cand: { loc: [b.x - 2.2, b.y - 6.2, b.z + 2.0], look: [b.x + 0.2, b.y - 0.6, b.z + 1.25] },
               blocked: false, framed: true, fallback: false },
       lens: cam.lens || 32, target,
     };
@@ -466,7 +466,7 @@ function baseView(shot) {
   if (!currentStage.kind && currentStage.base) {
     const b = currentStage.base;
     const entry = {
-      view: { cand: { loc: [b.x + 1.4, b.y - 9.5, b.z + 3.4], look: [b.x, b.y, b.z + 1.6] },
+      view: { cand: { loc: [b.x + 2.0, b.y - 12.0, b.z + 3.8], look: [b.x, b.y, b.z + 1.5] },
               blocked: false, framed: true, fallback: false },
       lens: cam.lens || 38, target,
     };

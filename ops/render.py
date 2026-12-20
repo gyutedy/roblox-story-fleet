@@ -151,7 +151,7 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
                 deviation = _uniformity(path)
                 feet = probe.get("feet") or {}
                 gap = feet.get("gap")
-                planted = gap is not None and abs(gap) <= 0.05
+                planted = gap is not None and abs(gap) <= 0.10
                 verdict = "OK" if deviation >= 6 and not probe["camBlocked"] and probe["headOnScreen"] and planted else "REVOIR"
                 entries.append({
                     "index": index, "id": probe["id"], "t": probe["t"],

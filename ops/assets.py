@@ -229,7 +229,9 @@ def build(glb_path):
     # intérieurs décalés, exprimés dans les coordonnées du GLB (le rendu convertit).
     anchors = {}
     if flat_slabs:
-        main = max(flat_slabs, key=lambda item: item["area"])
+        # priorité aux dalles au niveau de la rue (un toit fait 5 à 10 unités plus haut)
+        street_like = [item for item in flat_slabs if abs(item["top"] - street_y) <= 2.5 and item["area"] > 200]
+        main = max(street_like or flat_slabs, key=lambda item: item["area"])
         anchors["outdoor"] = {
             "name": "devant la maison",
             "pos": [round(main["center"][0], 2), round(main["top"], 2), round(main["center"][2], 2)],
