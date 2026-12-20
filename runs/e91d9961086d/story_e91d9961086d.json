@@ -197,7 +197,7 @@
   "word_count": 119,
   "duration_target_s": 47.6,
   "loop_back_to_shot": 1,
-  "jaw_drop_test": "en attente de validation humaine (/oui ou /non)",
+  "jaw_drop_test": "validé par l'opérateur via /oui le 2026-12-20T16:22:25.300102+00:00",
   "gaps": [
     "custom_animation_for_vibrating_character",
     "alarm_clock_tower_model"
