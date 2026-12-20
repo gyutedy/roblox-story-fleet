@@ -12,6 +12,7 @@ from playwright.sync_api import sync_playwright
 
 def _report(sid, frames, expected, fps, errors):
     return {
+        "ok": True,
         "schema_version": "roblox.render.v1",
         "id": sid,
         "frames": frames,

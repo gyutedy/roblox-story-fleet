@@ -113,6 +113,7 @@ def run(sid, runs_dir="", release_base=""):
     duration = float((info.get("format") or {}).get("duration", 0) or 0)
     captions = _captions_present(base_dir, sid)
     result = {
+        "ok": True,
         "schema_version": "roblox.render.v1",
         "id": sid,
         "video_url": _url(release_base, "video_916_" + sid + ".mp4"),
