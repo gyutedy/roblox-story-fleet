@@ -7,8 +7,11 @@ import { loadingManager, canvasTex } from "./lib.js";
 import * as T from "./textures.js";
 import { buildHair } from "./hair.js";
 
-const CH = "/roblox_shorts/characters/";
-const AS = "/roblox_shorts/three/assets/";
+// chemins relatifs au dossier du kit : fonctionne aussi bien monté sur
+// /kit/ (GitHub Actions) que sur /roblox_shorts/ (aperçu local du kit).
+const KIT_ROOT = new URL("../", import.meta.url).href;
+const CH = KIT_ROOT + "characters/";
+const AS = KIT_ROOT + "three/assets/";
 const FACE_SET = new URLSearchParams(location.search).get("faceset") || "faces_rb";  // classic Roblox-style faces (user ref: R6 Roblox shorts)
 const FACES = ["angry", "cry", "dizzy", "evil", "gritted", "happy", "nervous", "sad", "scared", "shocked", "silly", "sleepy", "smile", "smug"];
 const tl = new THREE.TextureLoader(loadingManager);
