@@ -87,7 +87,7 @@ def five_word_check(narration):
     return hits[:20], "n=5 fingerprint"
 
 
-MIN_WORDS = 130  # 52 s à 150 mots/minute : plancher du format
+MIN_WORDS = 100  # 40 s à 150 mots/minute : plancher réel du format (référence testée : 43 s)
 
 BLOCKING_PREFIXES = (
     "missing_rule",
