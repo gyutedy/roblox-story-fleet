@@ -7,11 +7,11 @@
   "busy": false,
   "current": "",
   "gate": "ouvert",
-  "status": "attente",
-  "last": "F01 REJECT\nerror: réponse Hydrogen vide\ngaps: ['hydrogen_unavailable']\nRelance /run F01 après correction.",
+  "status": "error",
+  "last": "F01 REJECT\ntitle_count: 10\nchosen_title: The Last Sleeper\nurl: https://raw.githubusercontent.com/gyutedy/roblox-story-fleet/main/runs/e91d9961086d/story_e91d9961086d.json\ntitres :\n  1. The Last Sleeper\n  2. Memory Eraser\n  3. Don't Be Last\n  4. Vanishing Act\n  5. Midnight Reset\n  6. Fading Memories\n  7. Last Awake\n  8. Forgotten Player\n  9. Morning Silence\n  10. Final Watcher\nChoisis avec /titre N\ngaps: ['bed_flipper_item', 'sandbag_prop', 'lullaby_sound_effect']",
   "alert_threshold_usd": 1.0,
   "total_usd": 0.0,
-  "runs": 1,
-  "last_elapsed_s": 6.3,
-  "updated_at": "2026-12-20T15:05:09.902169+00:00"
+  "runs": 2,
+  "last_elapsed_s": 4.4,
+  "updated_at": "2026-12-20T15:17:35.852234+00:00"
 }
