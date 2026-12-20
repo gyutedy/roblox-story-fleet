@@ -572,18 +572,21 @@ window.probeShot = (index) => {
 window.feetCheck = (index) => {
   const shot = shots.shots[index];
   if (!shot) return { error: 'plan inconnu' };
-  const planned = planActors(shot);
-  const first = planned[0];
-  if (!first) return { error: 'aucun acteur' };
-  const feet = new THREE.Vector3(first.x, first.z, -first.y);   // blender -> three
-  const down = new THREE.Vector3(0, -1, 0);
-  const from = feet.clone().add(new THREE.Vector3(0, 1.5, 0));
-  raycaster.set(from, down);
-  raycaster.far = 8;
-  const targets = decor.allMeshes.concat(stageGroup.children);
-  const hits = raycaster.intersectObjects(targets, true);
-  const gap = hits.length ? +(1.5 - hits[0].distance).toFixed(3) : null;
-  return { feetZ: +first.z.toFixed(3), gap, hit: hits.length ? (hits[0].object?.name || 'mesh') : null };
+  const name = (shot.cast || ['narrator'])[0];
+  const character = cast[name];
+  if (!character) return { error: 'acteur absent' };
+  const foot = character.root.position;                 // monde (blender)
+  const feet = new THREE.Vector3(foot.x, foot.z, -foot.y);   // -> three
+  const from = feet.clone().add(new THREE.Vector3(0, 2.5, 0));
+  raycaster.set(from, new THREE.Vector3(0, -1, 0));
+  raycaster.far = 10;
+  const hits = raycaster.intersectObjects(decor.allMeshes.concat(stageGroup.children), true);
+  const gap = hits.length ? +(2.5 - hits[0].distance).toFixed(3) : null;
+  return {
+    feetZ: +foot.z.toFixed(3),
+    gap,
+    hit: hits.length ? (hits[0].object && hits[0].object.name ? hits[0].object.name : 'mesh') : null,
+  };
 };
 
 window.sceneInfo = () => ({

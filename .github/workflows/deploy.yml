@@ -27,6 +27,9 @@ jobs:
           python -m compileall -q ops
           node --check edge/worker.js
 
+      - name: Self-test dependencies
+        run: python -m pip install --quiet pillow numpy
+
       - name: Timeline self-test
         run: python ops/timeline.py --selftest
 
