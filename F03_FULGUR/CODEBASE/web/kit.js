@@ -234,6 +234,11 @@ const OBJECTS = { clock: makeClock(), bed: makeBed(), lantern: makeLantern(), do
 const stageGroup = new THREE.Group();
 world.add(stageGroup);
 const ROOM = { width: 8.6, depth: 7.4, height: 4.6 };
+// Les intérieurs sont bâtis dans un "studio" à l'écart de la ville : la caméra est dedans,
+// donc rien du décor extérieur n'entre dans le cadre et le sol de la pièce est le seul sol.
+const STUDIO = new THREE.Vector3(0, -420, 0);
+let currentStage = { kind: null, base: null };
+function isInterior(kind) { return kind === 'bedroom' || kind === 'living' || kind === 'bed'; }
 
 function wallPanel(size, loc, color) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]),
@@ -291,6 +296,7 @@ function buildRoom(kind, base) {
 const groundRay = new THREE.Raycaster();
 const snapCache = new Map();
 function snapFeet(x, yBlender, zBlender) {
+  if (currentStage.kind && currentStage.base) return +(currentStage.base.z + 0.02).toFixed(3);
   // renvoie la hauteur (z monde) de la première surface sous les pieds, +2 cm
   const key = x.toFixed(2) + "|" + yBlender.toFixed(2) + "|" + zBlender.toFixed(2);
   if (snapCache.has(key)) return snapCache.get(key);
@@ -307,212 +313,20 @@ function snapFeet(x, yBlender, zBlender) {
 }
 
 function setupStage(shot) {
-  const base = shot.anchor ? decorPoint(shot.anchor) : null;
-  if (!base) return null;
+  const kind = shot.stage || null;
   snapCache.clear();
-  const kind = shot.stage === 'living' ? 'living' : (shot.stage === 'bedroom' || shot.stage === 'bed') ? 'bedroom' : null;
-  if (kind) buildRoom(kind, base);
-  else while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
+  if (isInterior(kind)) {
+    const base = STUDIO.clone();
+    buildRoom(kind === 'living' ? 'living' : 'bedroom', base);
+    currentStage = { kind, base };
+    return base;
+  }
+  while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
+  const base = shot.anchor ? decorPoint(shot.anchor) : null;
+  currentStage = { kind: null, base };
   return base;
 }
 
-function activeShot(t) {
-  let current = shots.shots[0];
-  for (const shot of shots.shots) {
-    if (t >= shot.t0 - 1e-6) current = shot;
-    if (t >= shot.t0 - 1e-6 && t < shot.t1 - 1e-6) return shot;
-  }
-  return current || shots.shots[shots.shots.length - 1];
-}
-
-function shotWords(shot) {
-  if (!words.length) return [];
-  if (Number.isInteger(shot.w0) && Number.isInteger(shot.w1)) return words.slice(shot.w0, shot.w1);
-  return (shot.caption || '').split(/\s+/).filter(Boolean).map((text) => ({ text, start: shot.t0, end: shot.t1 }));
-}
-function clamp01(v) { return Math.max(0, Math.min(1, v)); }
-
-// ------------------------------------------------------------------ mise en scène d'un plan
-function planActors(shot) {
-  const visible = (shot.cast || []).filter((name) => cast[name]);
-  const n = visible.length || 1;
-  const sceneInfo = shot.scene || {};
-  const interior = String(shot.set || '').includes('interior') || sceneInfo.pose === 'lie' || sceneInfo.pose === 'sleep';
-  if (shot.anchor) {
-    const base = decorPoint(shot.anchor);
-    return visible.map((name, i) => ({
-      name, interior: true,
-      x: base.x + (i - (n - 1) / 2) * 1.6,
-      y: base.y,
-      z: base.z + 0.02,
-    }));
-  }
-  const spacing = interior ? 1.7 : 2.35;
-  return visible.map((name, i) => ({
-    name,
-    interior,
-    x: (i - (n - 1) / 2) * spacing,
-    y: interior ? 0.8 : (i % 2) * 1.1,
-  }));
-}
-
-function setupShot(shot, t, u) {
-  const sceneInfo = shot.scene || {};
-  for (const key of Object.keys(OBJECTS)) OBJECTS[key].visible = false;
-  const objectName = sceneInfo.object || 'none';
-  if (OBJECTS[objectName]) {
-    OBJECTS[objectName].visible = true;
-    OBJECTS[objectName].position.set(3.2, 0, objectName === 'clock' ? 2.6 : 0.6);
-    if (objectName === 'clock') {
-      OBJECTS.clock.userData.face.material.map = clockTexture(sceneInfo.text || '12:00');
-      OBJECTS.clock.userData.face.material.needsUpdate = true;
-    }
-  }
-  for (const name of names) cast[name].root.visible = false;
-  const planned = planActors(shot);
-  planned.forEach((actor, i) => {
-    const char = cast[actor.name];
-    char.root.visible = true;
-    char.root.position.x = actor.x;
-    char.root.position.y = actor.y;
-    char.root.position.z = snapFeet(actor.x, actor.y, typeof actor.z === 'number' ? actor.z : 0);
-    char.root.rotation.z = actor.interior && !['lie', 'sleep'].includes(sceneInfo.pose) ? Math.PI / 2 : 0;
-    const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
-    applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression, char.root.position.z);
-  });
-  return planned;
-}
-
-function applyPose(char, pose, index, t, u, expression, floorZ) {
-  const baseZ = typeof floorZ === 'number' ? floorZ : 0;
-  const phase = t * Math.PI * 2 * SWINGS_PER_SEC + index * 0.9;
-  const envelope = 0.35 + 0.65 * Math.sin(Math.PI * clamp01(u));
-  const swing = Math.sin(phase) * (pose === 'walk' ? 11 : 6) * envelope;
-  const step = Math.sin(phase) * (pose === 'walk' ? 13 : 8) * envelope;
-  char.root.rotation.y = 0;
-  char.root.position.z = baseZ;
-  if (pose === 'lie' || pose === 'sleep') {
-    char.root.rotation.y = Math.PI / 2;
-    char.root.position.z = baseZ + 0.75;
-    char.pose({ hips: [0, 0, 0], torso: [0, 0, 0], head: [0, 0, 0], arm_L: [0, 0, 25], arm_R: [0, 0, -25], leg_L: [0, 0, 0], leg_R: [0, 0, 0] });
-    char.setFace(pose === 'sleep' ? 'sleepy' : expression);
-    return;
-  }
-  if (pose === 'sit') {
-    char.root.position.z = baseZ - 0.05;
-    char.pose({ hips: [0, 0, 0], torso: [0, 0, 0], head: [Math.sin(phase * 0.5) * 2, 0, 0], arm_L: [0, 0, 22], arm_R: [0, 0, -22], leg_L: [70, 0, 0], leg_R: [70, 0, 0] });
-    char.setFace(expression);
-    return;
-  }
-  char.root.position.z = baseZ + Math.abs(Math.sin(phase)) * 0.045 * envelope;
-  char.pose({
-    hips: [0, 0, Math.sin(phase * 0.5) * 1.2], torso: [0, Math.sin(phase * 0.5) * 1.8, 0],
-    head: [Math.sin(phase * 0.7) * 3, Math.sin(phase * 0.4) * 2, 0],
-    arm_L: [swing, 0, 4], arm_R: [-swing, 0, -4], leg_L: [step, 0, 0], leg_R: [-step, 0, 0],
-  });
-  const blink = (t + index * 0.37) % 3.8 < 0.12;
-  char.setFace(blink ? 'sleepy' : expression);
-}
-
-// ------------------------------------------------------------------ caméra
-const raycaster = new THREE.Raycaster();
-const viewCache = new Map();
-
-function headOf(planned) {
-  const first = planned[0];
-  const height = 2.35;
-  if (!first) return [0, 0, height];
-  return [first.x * 0.6, first.y, height];
-}
-
-function baseView(shot) {
-  if (viewCache.has(shot.id)) return viewCache.get(shot.id);
-  const planned = planActors(shot);
-  const sceneInfo = shot.scene || {};
-  const cam = shot.camera || {};
-  const lens = cam.lens || 35;
-  const target = headOf(planned);
-  let view;
-  if (cam.loc && cam.look) {
-    view = { cand: { loc: cam.loc, look: cam.look }, blocked: false, framed: true, fallback: false };
-  } else {
-    const establishing = shot.id <= 1 || /in this town/i.test(shot.caption || '') || sceneInfo.action === 'establish';
-    const indoor = Boolean(shot.anchor);
-    const radius = indoor ? 3.1 : (establishing ? 13 : 7.5) * (35 / lens) + Math.max(0, planned.length - 1) * 1.2;
-    world.updateMatrixWorld(true);
-    view = pickView({
-      raycaster, meshes: decor.meshes, camera,
-      headThree: b2t(target), target, radius,
-      count: indoor ? 8 : 10, heights: indoor ? [0.55, 0.9, 0.2] : [1.0, 1.35, 0.65],
-    });
-  }
-  const entry = { view, lens, target };
-  viewCache.set(shot.id, entry);
-  return entry;
-}
-
-function placeCamera(shot, u) {
-  const { view, lens, target } = baseView(shot);
-  const cam = shot.camera || {};
-  let { loc, look } = view.cand;
-  let useLens = cam.lens || lens;
-  const move = cam.move || '';
-  // clés explicites si le plan en fournit (F02 pourra en écrire)
-  if (Array.isArray(cam.keys) && cam.keys.length) {
-    const keyed = camAt(cam.keys, u);
-    if (keyed) { loc = keyed.loc; look = keyed.look; useLens = keyed.lens || useLens; }
-  } else if (move === 'pushIn') useLens *= 1 + 0.22 * u;
-  else if (move === 'pullOut') useLens *= 1 - 0.18 * u;
-  else if (move === 'orbit') {
-    const a = 0.45 * u;
-    const dx = loc[0] - target[0], dy = loc[1] - target[1];
-    loc = [target[0] + dx * Math.cos(a) - dy * Math.sin(a), target[1] + dx * Math.sin(a) + dy * Math.cos(a), loc[2]];
-  } else if (move === 'craneUp') loc = [loc[0], loc[1], loc[2] + 1.6 * u];
-  else if (move === 'craneDown') loc = [loc[0], loc[1], loc[2] - 1.1 * u];
-  else if (move === 'whip') {
-    const a = 0.9 * Math.pow(u, 5);
-    const dx = loc[0] - target[0], dy = loc[1] - target[1];
-    loc = [target[0] + dx * Math.cos(a) - dy * Math.sin(a), target[1] + dx * Math.sin(a) + dy * Math.cos(a), loc[2]];
-  }
-  if (loc[2] < 0.6) loc = [loc[0], loc[1], 0.6];
-  applyView(camera, { loc, look }, useLens);
-  return { loc, look, lens: useLens, blocked: view.blocked, fallback: view.fallback };
-}
-
-// ------------------------------------------------------------------ captions
-const CAPTION_FONT = '900 58px Arial, sans-serif';
-const CAPTION_ACTIVE = '#ffd34d';
-
-function drawCaption(shot, t) {
-  out.clearRect(0, 0, WID, HEI);
-  out.drawImage(glCanvas, 0, 0, WID, HEI);
-  const shotWordList = shotWords(shot);
-  if (!shotWordList.length) return;
-  let active = 0;
-  for (let i = 0; i < shotWordList.length; i += 1) {
-    if (t >= (shotWordList[i].start || 0) - 1e-6) active = i;
-  }
-  const start = Math.floor(active / 3) * 3;
-  const window = shotWordList.slice(start, start + 3);
-  out.font = CAPTION_FONT;
-  out.textAlign = 'left';
-  out.textBaseline = 'middle';
-  out.lineWidth = 12;
-  out.strokeStyle = '#000000';
-  const space = out.measureText(' ').width;
-  const widths = window.map((w) => out.measureText(w.text).width);
-  const total = widths.reduce((a, b) => a + b, 0) + space * Math.max(0, window.length - 1);
-  let cursor = WID / 2 - total / 2;
-  const y = HEI * 0.71;
-  window.forEach((w, i) => {
-    out.fillStyle = start + i === active ? CAPTION_ACTIVE : '#ffffff';
-    out.strokeText(w.text, cursor, y);
-    out.fillText(w.text, cursor, y);
-    cursor += widths[i] + space;
-  });
-}
-
-// ------------------------------------------------------------------ rendu
 function renderShot(shot, t, withCaption = true) {
   const u = clamp01((t - shot.t0) / Math.max(0.001, shot.t1 - shot.t0));
   refreshDecorMatrix();
