@@ -172,6 +172,29 @@ def test_fleet_state():
         fleet.RUNS, fleet.STATE_PATH = runs, state_path
 
 
+def test_probe_helpers():
+    """Sonde F03 : tirage des plans + détection d'une frame unie (caméra dans un objet)."""
+    import render
+    print("[sonde de cadrage]")
+    shots = [{"caption": "x"}] * 12
+    check("sonde : 10 plans au hasard", len(render._probe_indexes(shots, "10")) == 10)
+    check("sonde : liste explicite", render._probe_indexes(shots, "1,4,9") == [1, 4, 9])
+    check("sonde : index hors bornes ignoré", render._probe_indexes(shots, "0,99") == [0])
+
+    from PIL import Image, ImageDraw
+    tmp = Path(tempfile.mkdtemp())
+    flat = tmp / "flat.jpg"
+    Image.new("RGB", (1080, 1920), (90, 60, 40)).save(flat)
+    scene = tmp / "scene.jpg"
+    image = Image.new("RGB", (1080, 1920), (150, 190, 230))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 1100, 1080, 1920), fill=(70, 70, 75))
+    draw.rectangle((100, 900, 400, 1200), fill=(180, 90, 60))
+    image.save(scene)
+    check("frame unie rejetée (< 6)", render._uniformity(str(flat)) < 6, render._uniformity(str(flat)))
+    check("frame structurée acceptée", render._uniformity(str(scene)) > 20, render._uniformity(str(scene)))
+
+
 def test_frames_handoff():
     """F03 et F04 sont deux runs CI : les frames doivent passer par la Release."""
     import deliver, tarfile
@@ -264,6 +287,7 @@ def main():
     test_copy_check()
     test_gap_severity()
     test_fleet_state()
+    test_probe_helpers()
     test_frames_handoff()
     test_deliver_guards()
     if FAILURES:

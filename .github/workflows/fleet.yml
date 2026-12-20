@@ -48,6 +48,10 @@ on:
         description: "Rang du titre choisi (1-10) pour action=title"
         required: false
         default: ""
+      frames:
+        description: "Sonde F03 : nombre de plans au hasard (ou liste 3,7,12). Vide = rendu complet"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -110,7 +114,8 @@ jobs:
             --limit "${{ inputs.limit }}" \
             --gate-choice "${{ inputs.gate_choice }}" \
             --threshold "${{ inputs.threshold }}" \
-            --title "${{ inputs.title }}"
+            --title "${{ inputs.title }}" \
+            --frames "${{ inputs.frames }}"
 
       - name: Resolve sid
         id: resolve

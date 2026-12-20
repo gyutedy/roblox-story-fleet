@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -6,10 +7,14 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { loadTemplates, makeChar, crowdOutfits, momOutfit } from '/kit/three/chars.js';
 import { shadingLook } from '/kit/three/look.js';
 import { buildSuburb } from '/kit/examples/suburb.js';
+import { camAt, pickView, applyView } from './camera.js';
 
 const WID = 1080;
 const HEI = 1920;
 const SWINGS_PER_SEC = 1.6;
+const DECOR_URL = '/assets/brookhaven_rp.glb';
+const SETS_URL = '/sets.json';
+const DECOR_WIDTH = 120;          // largeur de la ville : bâtiments ≈ 18 unités, personnage 2,65
 const glCanvas = document.getElementById('v');
 const outCanvas = document.getElementById('o');
 const out = outCanvas.getContext('2d');
@@ -24,29 +29,72 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#bcdcff');
-scene.fog = new THREE.Fog('#bcdcff', 25, 110);
+scene.fog = new THREE.Fog('#bcdcff', 40, 180);
 const world = new THREE.Group();
 world.rotation.x = -Math.PI / 2;
 scene.add(world);
 const b2t = (v) => new THREE.Vector3(v[0], v[2], -v[1]);
 
-const sun = new THREE.DirectionalLight('#ffffff', 2.2);
-sun.position.set(10, 20, 8);
+const sun = new THREE.DirectionalLight('#ffffff', 2.4);
+sun.position.set(30, 60, 24);
 sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -60;
+sun.shadow.camera.right = 60;
+sun.shadow.camera.top = 60;
+sun.shadow.camera.bottom = -60;
+sun.shadow.camera.far = 260;
 scene.add(sun);
-scene.add(new THREE.HemisphereLight('#dcecff', '#6b7a55', 1.5));
+scene.add(new THREE.HemisphereLight('#dcecff', '#6b7a55', 1.35));
 
-const camera = new THREE.PerspectiveCamera(42, WID / HEI, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(42, WID / HEI, 0.1, 400);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 composer.addPass(new OutputPass());
 composer.addPass(new ShaderPass(shadingLook({ g: 1.18, sat: 1.05, vig: 0.28 })));
 
 const shots = await fetch('./shots.json').then((r) => r.json());
-// mots réels (start/end) pour les captions : produit par ops/render.py depuis voice_<sid>.json
 const words = await fetch('./words.json').then((r) => r.json()).then((d) => d.words || []).catch(() => []);
 await loadTemplates();
-buildSuburb(world);
+
+// ------------------------------------------------------------------ décor
+// Brookhaven (GLB + inventaire de zones) ; suburb.js reste le secours si le GLB manque.
+const decor = { ready: false, fallback: false, source: 'none', meshes: [], byNode: new Map(), sets: {}, bounds: null, scale: 1 };
+try {
+  const inventory = await fetch(SETS_URL).then((r) => (r.ok ? r.json() : null));
+  const gltf = await new GLTFLoader().loadAsync(DECOR_URL);
+  const root = gltf.scene;
+  root.rotation.x = Math.PI / 2;                    // le GLB est en Z-up
+  world.add(root);
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const size = box.getSize(new THREE.Vector3());
+  const scale = DECOR_WIDTH / Math.max(1, size.x, size.z);
+  root.scale.setScalar(scale);
+  root.position.set(-(box.min.x + size.x / 2) * scale, -box.min.y * scale, -(box.min.z + size.z / 2) * scale);
+  root.updateMatrixWorld(true);
+  const ground = new Set((inventory && inventory.ground_nodes) || []);
+  root.traverse((object) => {
+    if (!object.isMesh) return;
+    object.receiveShadow = true;
+    object.castShadow = false;
+    const nodeIndex = (inventory && inventory.meshes || []).find((m) => m.name === object.name)?.node;
+    if (nodeIndex !== undefined) decor.byNode.set(nodeIndex, object);
+    if (nodeIndex !== undefined && ground.has(nodeIndex)) object.userData.ground = true;
+    if (!object.userData.ground) decor.meshes.push(object);
+  });
+  const scaled = new THREE.Box3().setFromObject(root);
+  decor.ready = true;
+  decor.source = 'brookhaven';
+  decor.sets = (inventory && inventory.sets) || {};
+  decor.bounds = { min: scaled.min.toArray().map((v) => +v.toFixed(2)), max: scaled.max.toArray().map((v) => +v.toFixed(2)) };
+  decor.scale = scale;
+} catch (error) {
+  decor.fallback = true;
+  decor.source = 'suburb_fallback';
+  buildSuburb(world);
+}
+
 const outfits = crowdOutfits();
 const robe = momOutfit();
 
@@ -88,15 +136,11 @@ function clockTexture(text) {
   g.strokeStyle = '#ffcc55';
   g.lineWidth = 10;
   g.strokeRect(8, 8, 496, 240);
-  g.save();
-  g.translate(256, 168);
-  g.rotate(0);
   g.fillStyle = '#ffffff';
   g.font = '900 110px Arial, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(text || '12:00', 0, 0);
-  g.restore();
+  g.fillText(text || '12:00', 256, 128);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
@@ -106,7 +150,6 @@ function makeClock() {
   part(group, [1.6, 1.2, 0.25], [0, 0, 0], '#15161c');
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.0), new THREE.MeshBasicMaterial({ map: clockTexture('12:00'), side: THREE.DoubleSide }));
   face.position.set(0, 0, 0.18);
-  face.rotation.y = Math.PI / 2;
   group.add(face);
   group.userData.face = face;
   world.add(group);
@@ -148,7 +191,6 @@ function makeMarker() {
 const OBJECTS = { clock: makeClock(), bed: makeBed(), lantern: makeLantern(), dog: makeDog(), marker: makeMarker() };
 
 function activeShot(t) {
-  // robuste aux bornes flottantes : dernier plan commencé, et respect de t1
   let current = shots.shots[0];
   for (const shot of shots.shots) {
     if (t >= shot.t0 - 1e-6) current = shot;
@@ -164,11 +206,52 @@ function shotWords(shot) {
 }
 function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 
+// ------------------------------------------------------------------ mise en scène d'un plan
+function planActors(shot) {
+  const visible = (shot.cast || []).filter((name) => cast[name]);
+  const n = visible.length || 1;
+  const sceneInfo = shot.scene || {};
+  const interior = String(shot.set || '').includes('interior') || sceneInfo.pose === 'lie' || sceneInfo.pose === 'sleep';
+  const spacing = interior ? 1.7 : 2.35;
+  return visible.map((name, i) => ({
+    name,
+    interior,
+    x: (i - (n - 1) / 2) * spacing,
+    y: interior ? 0.8 : (i % 2) * 1.1,
+  }));
+}
+
+function setupShot(shot, t, u) {
+  const sceneInfo = shot.scene || {};
+  for (const key of Object.keys(OBJECTS)) OBJECTS[key].visible = false;
+  const objectName = sceneInfo.object || 'none';
+  if (OBJECTS[objectName]) {
+    OBJECTS[objectName].visible = true;
+    OBJECTS[objectName].position.set(3.2, 0, objectName === 'clock' ? 2.6 : 0.6);
+    if (objectName === 'clock') {
+      OBJECTS.clock.userData.face.material.map = clockTexture(sceneInfo.text || '12:00');
+      OBJECTS.clock.userData.face.material.needsUpdate = true;
+    }
+  }
+  for (const name of names) cast[name].root.visible = false;
+  const planned = planActors(shot);
+  planned.forEach((actor, i) => {
+    const char = cast[actor.name];
+    char.root.visible = true;
+    char.root.position.x = actor.x;
+    char.root.position.y = actor.y;
+    char.root.rotation.z = actor.interior && !['lie', 'sleep'].includes(sceneInfo.pose) ? Math.PI / 2 : 0;
+    const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
+    applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression);
+  });
+  return planned;
+}
+
 function applyPose(char, pose, index, t, u, expression) {
   const phase = t * Math.PI * 2 * SWINGS_PER_SEC + index * 0.9;
   const envelope = 0.35 + 0.65 * Math.sin(Math.PI * clamp01(u));
-  const swing = Math.sin(phase) * (pose === 'walk' ? 11 : 7.5) * envelope;
-  const step = Math.sin(phase) * (pose === 'walk' ? 13 : 9) * envelope;
+  const swing = Math.sin(phase) * (pose === 'walk' ? 11 : 6) * envelope;
+  const step = Math.sin(phase) * (pose === 'walk' ? 13 : 8) * envelope;
   char.root.rotation.y = 0;
   char.root.position.z = 0;
   if (pose === 'lie' || pose === 'sleep') {
@@ -188,12 +271,77 @@ function applyPose(char, pose, index, t, u, expression) {
   char.pose({
     hips: [0, 0, Math.sin(phase * 0.5) * 1.2], torso: [0, Math.sin(phase * 0.5) * 1.8, 0],
     head: [Math.sin(phase * 0.7) * 3, Math.sin(phase * 0.4) * 2, 0],
-    arm_L: [swing, 0, 18], arm_R: [-swing, 0, -18], leg_L: [step, 0, 0], leg_R: [-step, 0, 0],
+    arm_L: [swing, 0, 4], arm_R: [-swing, 0, -4], leg_L: [step, 0, 0], leg_R: [-step, 0, 0],
   });
   const blink = (t + index * 0.37) % 3.8 < 0.12;
   char.setFace(blink ? 'sleepy' : expression);
 }
 
+// ------------------------------------------------------------------ caméra
+const raycaster = new THREE.Raycaster();
+const viewCache = new Map();
+
+function headOf(planned) {
+  const first = planned[0];
+  const height = 2.35;
+  if (!first) return [0, 0, height];
+  return [first.x * 0.6, first.y, height];
+}
+
+function baseView(shot) {
+  if (viewCache.has(shot.id)) return viewCache.get(shot.id);
+  const planned = planActors(shot);
+  const sceneInfo = shot.scene || {};
+  const cam = shot.camera || {};
+  const lens = cam.lens || 35;
+  const target = headOf(planned);
+  let view;
+  if (cam.loc && cam.look) {
+    view = { cand: { loc: cam.loc, look: cam.look }, blocked: false, framed: true, fallback: false };
+  } else {
+    const establishing = shot.id <= 1 || /in this town/i.test(shot.caption || '') || sceneInfo.action === 'establish';
+    const radius = (establishing ? 13 : 7.5) * (35 / lens) + Math.max(0, planned.length - 1) * 1.2;
+    world.updateMatrixWorld(true);
+    view = pickView({
+      raycaster, meshes: decor.meshes, camera,
+      headThree: b2t(target), target, radius,
+      count: 10, heights: [1.0, 1.35, 0.65],
+    });
+  }
+  const entry = { view, lens, target };
+  viewCache.set(shot.id, entry);
+  return entry;
+}
+
+function placeCamera(shot, u) {
+  const { view, lens, target } = baseView(shot);
+  const cam = shot.camera || {};
+  let { loc, look } = view.cand;
+  let useLens = cam.lens || lens;
+  const move = cam.move || '';
+  // clés explicites si le plan en fournit (F02 pourra en écrire)
+  if (Array.isArray(cam.keys) && cam.keys.length) {
+    const keyed = camAt(cam.keys, u);
+    if (keyed) { loc = keyed.loc; look = keyed.look; useLens = keyed.lens || useLens; }
+  } else if (move === 'pushIn') useLens *= 1 + 0.22 * u;
+  else if (move === 'pullOut') useLens *= 1 - 0.18 * u;
+  else if (move === 'orbit') {
+    const a = 0.45 * u;
+    const dx = loc[0] - target[0], dy = loc[1] - target[1];
+    loc = [target[0] + dx * Math.cos(a) - dy * Math.sin(a), target[1] + dx * Math.sin(a) + dy * Math.cos(a), loc[2]];
+  } else if (move === 'craneUp') loc = [loc[0], loc[1], loc[2] + 1.6 * u];
+  else if (move === 'craneDown') loc = [loc[0], loc[1], loc[2] - 1.1 * u];
+  else if (move === 'whip') {
+    const a = 0.9 * Math.pow(u, 5);
+    const dx = loc[0] - target[0], dy = loc[1] - target[1];
+    loc = [target[0] + dx * Math.cos(a) - dy * Math.sin(a), target[1] + dx * Math.sin(a) + dy * Math.cos(a), loc[2]];
+  }
+  if (loc[2] < 0.6) loc = [loc[0], loc[1], 0.6];
+  applyView(camera, { loc, look }, useLens);
+  return { loc, look, lens: useLens, blocked: view.blocked, fallback: view.fallback };
+}
+
+// ------------------------------------------------------------------ captions
 const CAPTION_FONT = '900 58px Arial, sans-serif';
 const CAPTION_ACTIVE = '#ffd34d';
 
@@ -202,7 +350,6 @@ function drawCaption(shot, t) {
   out.drawImage(glCanvas, 0, 0, WID, HEI);
   const shotWordList = shotWords(shot);
   if (!shotWordList.length) return;
-  // fenêtre de 3 mots alignée, mot actif coloré d'après les temps réels
   let active = 0;
   for (let i = 0; i < shotWordList.length; i += 1) {
     if (t >= (shotWordList[i].start || 0) - 1e-6) active = i;
@@ -220,74 +367,72 @@ function drawCaption(shot, t) {
   let cursor = WID / 2 - total / 2;
   const y = HEI * 0.71;
   window.forEach((w, i) => {
-    const isActive = start + i === active;
-    out.fillStyle = isActive ? CAPTION_ACTIVE : '#ffffff';
+    out.fillStyle = start + i === active ? CAPTION_ACTIVE : '#ffffff';
     out.strokeText(w.text, cursor, y);
     out.fillText(w.text, cursor, y);
     cursor += widths[i] + space;
   });
 }
 
-window.renderFrame = (f) => {
-  const t = f / shots.fps;
-  const shot = activeShot(t);
+// ------------------------------------------------------------------ rendu
+function renderShot(shot, t, withCaption = true) {
   const u = clamp01((t - shot.t0) / Math.max(0.001, shot.t1 - shot.t0));
-  const cam = shot.camera || {};
-  const sceneInfo = shot.scene || {};
-  let yaw = cam.yaw || 0, pitch = cam.pitch || 0, lens = cam.lens || 35;
-  const move = cam.move || '';
-  if (move === 'pushIn') lens *= 1 + 0.28 * u;
-  else if (move === 'pullOut') lens *= 1 - 0.22 * u;
-  else if (move === 'orbit') yaw += 0.55 * u;
-  else if (move === 'craneUp') pitch += 0.28 * u;
-  else if (move === 'craneDown') pitch -= 0.22 * u;
-  else if (move === 'whip') yaw += 1.2 * Math.pow(u, 6);
-
-  const visible = shot.cast || [];
-  const n = visible.length;
-  const interior = String(shot.set || '').includes('interior') || sceneInfo.pose === 'lie' || sceneInfo.pose === 'sleep';
-  const establishing = shot.id <= 2 || /in this town/i.test(shot.caption || '') || sceneInfo.action === 'establish';
-  let loc, look;
-  if (interior) { loc = [-5, 0.8 + yaw * 0.5, 2.6 + pitch]; look = [-13.5, 0.8, 2.2]; }
-  else if (establishing) { const dist = 30; loc = [Math.sin(yaw) * dist, -Math.cos(yaw) * dist, 7 + pitch * 3]; look = [0, 0, 1.8]; }
-  else { const dist = 12 * (35 / lens) + Math.max(0, n - 1) * 2.6; loc = [Math.sin(yaw) * dist, -Math.cos(yaw) * dist, 2.8 + pitch * 3.2]; look = [0, 0, 1.8]; }
-  camera.position.copy(b2t(loc));
-  camera.lookAt(b2t(look));
-  camera.fov = 2 * Math.atan(12 / lens) * 180 / Math.PI;
-  camera.updateProjectionMatrix();
-
-  for (const key of Object.keys(OBJECTS)) OBJECTS[key].visible = false;
-  const objectName = sceneInfo.object || 'none';
-  if (OBJECTS[objectName]) {
-    OBJECTS[objectName].visible = true;
-    if (objectName === 'bed') OBJECTS[objectName].position.set(-13, 0.8, 0);
-    else if (interior) OBJECTS[objectName].position.set(-8.5, 0.8, 3.8);
-    else OBJECTS[objectName].position.set(1.5, 4.2, objectName === 'clock' ? 2.6 : 0);
-    if (objectName === 'clock') {
-      OBJECTS.clock.userData.face.material.map = clockTexture(sceneInfo.text || '12:00');
-      OBJECTS.clock.userData.face.material.needsUpdate = true;
-    }
-  }
-
-  for (const name of names) cast[name].root.visible = false;
-  visible.forEach((name, i) => {
-    const char = cast[name];
-    if (!char) return;
-    char.root.visible = true;
-    const spacing = interior ? 1.7 : 2.35;
-    const x = (interior ? -13 : 0) + (i - (n - 1) / 2) * spacing;
-    const depth = interior ? 0.8 : (i % 2) * 1.1;
-    char.root.position.x = x;
-    char.root.position.y = depth;
-    char.root.rotation.z = interior && !['lie', 'sleep'].includes(sceneInfo.pose) ? Math.PI / 2 : 0;
-    const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
-    applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression);
-  });
-
+  const planned = setupShot(shot, t, u);
+  const shotInfo = placeCamera(shot, u);
   composer.render();
-  drawCaption(shot, t);
+  if (withCaption) drawCaption(shot, t);
+  else { out.clearRect(0, 0, WID, HEI); out.drawImage(glCanvas, 0, 0, WID, HEI); }
+  return shotInfo;
+}
+
+window.renderFrame = (f) => {
+  const t = f / (shots.fps || 30);
+  renderShot(activeShot(t), t, true);
   return outCanvas.toDataURL('image/jpeg', 0.9);
 };
+
+// Sonde : une frame au milieu du plan + verdict de cadrage (pour le contrôle avant rendu)
+window.probeShot = (index) => {
+  const shot = shots.shots[index];
+  if (!shot) return { error: 'plan inconnu', index };
+  const t = (shot.t0 + shot.t1) / 2;
+  const info = renderShot(shot, t, true);
+  const planned = planActors(shot);
+  const head = b2t(headOf(planned));
+  camera.updateMatrixWorld(true);
+  const p = head.clone().project(camera);
+  return {
+    index,
+    id: shot.id,
+    t: +t.toFixed(2),
+    caption: shot.caption,
+    scene: shot.scene,
+    cast: shot.cast,
+    loc: info.loc.map((v) => +v.toFixed(2)),
+    look: info.look.map((v) => +v.toFixed(2)),
+    lens: +info.lens.toFixed(1),
+    camBlocked: Boolean(info.blocked),
+    camFallback: Boolean(info.fallback),
+    headOnScreen: Math.abs(p.x) < 0.92 && Math.abs(p.y) < 0.92 && p.z > -1 && p.z < 1,
+    decor: decor.source,
+    decorFallback: decor.fallback,
+    decorScale: +decor.scale.toFixed(5),
+    decorBounds: decor.bounds,
+    decorMeshes: decor.meshes.length,
+    data: outCanvas.toDataURL('image/jpeg', 0.88),
+  };
+};
+
+window.sceneInfo = () => ({
+  decor: decor.source,
+  fallback: decor.fallback,
+  scale: decor.scale,
+  bounds: decor.bounds,
+  meshes: decor.meshes.length,
+  shotCount: shots.shots.length,
+  fps: shots.fps,
+  duration: shots.duration_s,
+});
 
 await new Promise((resolve) => setTimeout(resolve, 100));
 document.title = 'DONE';

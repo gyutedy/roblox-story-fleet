@@ -88,6 +88,8 @@ Ops : `gh workflow run fleet.yml` (ou `workflow_dispatch` depuis l'onglet Action
 - Rendu par parties, reprise des parties existantes, concaténation avec ré-encode, vérification frames/durée.
 - Planches de 30 frames (6×5) numérotées (`storyboard_<sid>.jpg`), une par tranche de 30 frames.
 - Final 1080×1920, 30 fps, AAC -14 LUFS ; variante 16:9 par **recadrage** d'une bande 16:9 (`crop=1080:608`, calée à 30 % du haut), jamais par étirement.
+- Caméra : `web/camera.js` — clés `camera.keys` (`[u, loc, look, lens]`) quand le plan en fournit, sinon cadrage automatique par couronne de points de vue avec **raycast** : un point de vue qui traverse un mesh du décor ou qui sort la tête du cadre est rejeté.
+- Mode sonde : `python ops/render.py --sid <sid> --frames 10` rend N plans au hasard (ou une liste) et publie `probe_<sid>.jpg` + verdicts (frame unie, caméra bloquée, tête hors cadre) — aucun rendu complet.
 - Captions : brûlées par F03 dans le canvas (fenêtre de 3 mots, mot actif en jaune) à partir des temps réels `voice_<sid>.json → words[]` ; F04 les vérifie, il ne les rajoute pas.
 - Timeline : `ops/timeline.py` garantit des plans contigus (aucun chevauchement), 18–30 plans/minute, aucun plan > 4,5 s, bornes alignées sur la grille de 30 fps, mouvement de caméra différent d'un plan à l'autre.
 - Honnêteté F04 : refus si les frames rendues ne couvrent pas la voix (`frames/30 + 0,5 < durée audio`), et `not_verified[]` liste explicitement ce qui n'a pas été contrôlé à l'œil.
@@ -120,7 +122,7 @@ Voix : le TTS sort en 24 kHz, donc le filtre est `asetrate=24000*1,35` (et non `
 - **Auto-tests** : `python ops/selftest.py` (timeline, anti-copie, état flotte, garde-fous de livraison) et `python ops/timeline.py --selftest`, exécutés par `deploy.yml` à chaque push.
 - **Inventaire des décors** : `python ops/assets.py` régénère `F03_FULGUR/CODEBASE/sets.json` depuis le GLB, sans Modal (sortie identique à l'ancienne app).
 - **Non câblés** : `/script`, `/audio`, `/align`, `/deploy`, la revue visuelle automatisée des planches, les dossiers `IN/` et `OUT/`.
-- Le rendu de décor reste `kit/examples/suburb.js` (100 % code) ; Brookhaven n'est qu'un inventaire de référence, pas la scène rendue.
+- **Décor de rendu : Brookhaven** (`assets/brookhaven_rp.glb`, 218 meshes, normalisé à 120 unités de large, zones de `sets.json`). `kit/examples/suburb.js` n'est plus que le **secours** si le GLB ne charge pas (`decor: suburb_fallback`).
 
 ## 8. Dette et incohérences à résoudre
 
@@ -129,7 +131,7 @@ Voix : le TTS sort en 24 kHz, donc le filtre est `asetrate=24000*1,35` (et non `
 3. `CONTRACTS.md` : `silence_crosscheck` encore décrit en `-38 dB` ; `en_us` non modélisé.
 4. La revue visuelle des planches n'est pas automatisée : F04 déclare honnêtement `not_verified[]`.
 5. `GEMINI_MODEL` par défaut `gemini-4-hydrogen` n'est pas le modèle réellement observé (`gemini-3.1-flash-lite`) : à fixer dans les variables du dépôt.
-6. Le GLB Brookhaven (28 Mo) est commité alors que le rendu ne l'utilise pas : à déplacer vers une Release.
+6. Le GLB Brookhaven (28 Mo) est commité : le déplacer vers une Release allégerait le dépôt (le serveur le lit à `/assets/`).
 7. Règle de branche dédiée (OMNIS `codex/light-*`) non adoptée.
 8. Sources externes (`transcritpt.txt`, ZIP, MURUS, OMNIS) citées mais non embarquées.
 

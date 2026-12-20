@@ -93,7 +93,7 @@ def summarize(result, stage, sid):
         return stage + " " + str(result)[:400]
     parts = [stage + " " + str(result.get("verdict", "done"))]
     for key in ("title_count", "chosen_title", "title_rank", "duration_s", "word_count", "shot_count",
-                "frames", "expected_frames", "timeline_gaps", "blocking_gaps", "url", "video_url", "wide_url", "sheet_url"):
+                "frames", "expected_frames", "timeline_gaps", "blocking_gaps", "mode", "all_ok", "sheet", "url", "video_url", "wide_url", "sheet_url"):
         if key in result:
             parts.append(key + ": " + str(result[key]))
     titles = result.get("titles")
@@ -109,7 +109,7 @@ def summarize(result, stage, sid):
     return "\n".join(parts)
 
 
-def run_stage(state, stage, premise, language, sid, limit):
+def run_stage(state, stage, premise, language, sid, limit, frames=""):
     if state.get("busy") and state.get("status") in ("running", "started"):
         state["status"] = "busy"
         state["last"] = "Une frégate est déjà en cours. Tape /statut."
@@ -159,7 +159,10 @@ def run_stage(state, stage, premise, language, sid, limit):
             result = voice.run(sid, language, str(RUNS), raw_base())
         elif stage == "F03":
             import render
-            result = render.run(sid, int(limit or 0), str(RUNS), str(CODEBASE))
+            if frames:
+                result = render.run_probe(sid, frames, str(RUNS), str(CODEBASE))
+            else:
+                result = render.run(sid, int(limit or 0), str(RUNS), str(CODEBASE))
         else:
             import deliver
             result = deliver.run(sid, str(RUNS), release_base(sid))
@@ -192,7 +195,7 @@ def apply_action(args):
     state = load_state()
     action = args.action
     if action == "run":
-        state = run_stage(state, args.stage.upper(), args.premise, args.language, args.sid, args.limit)
+        state = run_stage(state, args.stage.upper(), args.premise, args.language, args.sid, args.limit, args.frames)
     elif action == "langue":
         if args.language in LANGUAGES:
             state["language"] = args.language
@@ -282,6 +285,7 @@ def main():
     parser.add_argument("--gate-choice", default="")
     parser.add_argument("--threshold", default="")
     parser.add_argument("--title", default="")
+    parser.add_argument("--frames", default="")
     args = parser.parse_args()
 
     state = apply_action(args)

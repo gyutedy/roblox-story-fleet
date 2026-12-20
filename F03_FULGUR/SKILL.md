@@ -20,13 +20,14 @@ Construire le monde et rendre les frames. Tout est géométrie et matériaux gé
 
 ## Séquence
 
-1. Lire `roblox.shots.v1`, charger le kit (corps, tête, cheveux, ville, expressions).
-2. Construire le **kit partagé** une fois, puis poser les acteurs et accessoires plan par plan.
-3. Cadrer chaque plan avec les clés explicites de `shots[].camera` (`move`, `yaw`, `pitch`, `lens`) : la caméra se place librement pour voir la ligne voulue ; `fit(box)` reste la cible à long terme, pas un prérequis du rendu actuel.
-4. Rendre une still au milieu de chaque plan ; planche 8–12 frames, corrections en une passe.
-5. Storyboard complet : une frame par plan avec caption ; envoyer au gate `/oui`.
-6. Captions brûlées par le canvas F03 à partir des temps réels (`voice_<sid>.json` → `words[]`, index `w0`/`w1`) : fenêtre de 3 mots, mot actif en jaune, baseline 71 %.
-7. Rendu complet sur GitHub Actions (Chromium/SwiftShader CPU), puis écrire `roblox.render.v1` partiel dans `runs/<sid>/` pour F04.
+1. Lire `roblox.shots.v1`, charger le kit (corps, tête, cheveux, expressions) puis le décor : `assets/brookhaven_rp.glb` normalisé à 120 unités de large, zones de `sets.json`. Si le GLB manque, `buildSuburb()` prend le relais et le rapport porte `decor: suburb_fallback`.
+2. Construire le **kit partagé** une fois, puis poser les acteurs et accessoires plan par plan (les accessoires sont placés dans le décor, plus dans le vide).
+3. Cadrage : `web/camera.js`. Si le plan porte `camera.keys` (`[u, loc, look, lens]`) la caméra suit ces clés ; sinon elle choisit sur une couronne de points de vue autour de la tête, en rejetant tout point de vue qui traverse un mesh du décor (raycast) ou qui sort la tête du cadre (marge 8 %).
+4. **Sonde obligatoire avant tout rendu** : `--frames 10` (ou `/sonde 10`) rend 10 plans au hasard ; chaque frame est rejetée si elle est quasi unie (écart-type < 6), si la caméra est bloquée ou si la tête est hors cadre.
+5. Rendre une still au milieu de chaque plan ; planche 8–12 frames, corrections en une passe.
+6. Storyboard complet : une frame par plan avec caption ; envoyer au gate `/oui`.
+7. Captions brûlées par le canvas F03 à partir des temps réels (`voice_<sid>.json` → `words[]`, index `w0`/`w1`) : fenêtre de 3 mots, mot actif en jaune, baseline 71 %.
+8. Rendu complet sur GitHub Actions (Chromium/SwiftShader CPU), puis écrire `roblox.render.v1` partiel dans `runs/<sid>/` pour F04.
 
 ## Références
 

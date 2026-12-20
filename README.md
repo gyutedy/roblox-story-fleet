@@ -22,7 +22,7 @@ node --check edge/worker.js
 - `F00_MASTER_OF_WATCH` : bot Telegram hébergé sur un Cloudflare Worker gratuit, gates, attente, budget.
 - `F01_CERVEAU` : script original (Hydrogen) et validation.
 - `F02_RESONANCE` : voix, alignement Whisper, scènes.
-- `F03_FULGUR` : rendu three.js sur GitHub Actions ; décor `suburb.js` (100 % code) et acteurs du kit, captions synchronisées mot à mot.
+- `F03_FULGUR` : rendu three.js sur GitHub Actions ; **décor Brookhaven** (GLB + zones) avec `suburb.js` en secours, caméra vérifiée par raycast, captions synchronisées mot à mot.
 - `F04_MACHINA` : assemblage MP4 9:16 + 16:9 recadré, vérifications honnêtes (refus si les frames ne couvrent pas la voix).
 - `ops/assets.py` : inventaire des décors (`sets.json`) à partir du GLB, sans service distant.
 
@@ -56,4 +56,6 @@ Cycle : `/langue en` → `/run F01 In this town, ...` → (les 10 titres arriven
 | Titre choisi par l'humain + test du menton horodaté | `/titre N`, `/oui`, `ops/story.py` |
 | Pas de MP4 déclaré KEEP s'il ne couvre pas la voix | `ops/deliver.py` |
 | 16:9 recadré, jamais étiré | `ops/deliver.py` (`crop` puis `scale`) |
+| Caméra qui ne rentre dans rien | `web/camera.js` (raycast + marge de cadre) |
+| Sonde : 10 plans au hasard avant toute vidéo | `/sonde 10` ou `ops/render.py --frames 10` |
 | Ce qui n'a pas été vérifié est écrit noir sur blanc | `render.checks`, `not_verified[]` |

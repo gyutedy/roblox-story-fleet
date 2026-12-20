@@ -4,6 +4,7 @@ const HELP = `*ROBLOX STORY FLEET — EDGE*
 /run F01 <règle> — 10 titres + script original
 /titre N — choisir le titre N parmi les 10 proposés
 /recheck — réévalue le script avec les règles actuelles
+/sonde N — rend N plans au hasard pour juger décor et cadrage (pas de vidéo)
 /run F02 — voix et alignement
 /run F03 — storyboard et frames three.js
 /run F04 — captions, QA, livraison
@@ -101,6 +102,7 @@ function inputs(action, extra = {}) {
     gate_choice: extra.gate_choice || "",
     threshold: extra.threshold === undefined || extra.threshold === null ? "" : String(extra.threshold),
     title: extra.title === undefined || extra.title === null ? "" : String(extra.title),
+    frames: extra.frames === undefined || extra.frames === null ? "" : String(extra.frames),
     limit: extra.limit === undefined || extra.limit === null ? "0" : String(extra.limit)
   };
 }
@@ -284,6 +286,14 @@ export default {
             return json({ ok: true });
           }
           await dispatch(env, inputs("langue", { language: choice }));
+          await started(env, chatId);
+          return json({ ok: true });
+        }
+
+        if (lower.startsWith("/sonde")) {
+          const count = String(parts[1] || "10").replace(/[^0-9,]/g, "") || "10";
+          const current = await state();
+          await dispatch(env, inputs("run", { stage: "F03", sid: sidOf(current), frames: count }));
           await started(env, chatId);
           return json({ ok: true });
         }

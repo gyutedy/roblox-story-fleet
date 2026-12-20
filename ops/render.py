@@ -1,13 +1,12 @@
 import argparse
 import base64
+import hashlib
 import json
 import math
 import os
 import subprocess
 import sys
 import time
-
-from playwright.sync_api import sync_playwright
 
 
 def _report(sid, frames, expected, fps, errors):
@@ -23,6 +22,139 @@ def _report(sid, frames, expected, fps, errors):
         "verdict": "KEEP" if frames == expected and not errors else "REJECT",
         "gaps": errors[:20],
     }
+
+
+def _probe_indexes(shots, spec):
+    """Choisit les plans à sonder. spec = "10" (aléatoire) ou "3,7,12" (explicite)."""
+    import random
+    total = len(shots)
+    if not total:
+        return []
+    if "," in str(spec):
+        wanted = [int(x) for x in str(spec).split(",") if str(x).strip().isdigit()]
+        return [i for i in wanted if 0 <= i < total]
+    count = max(1, int(float(spec or 10)))
+    seed = int(hashlib.sha1((shots[0].get("caption", "") + str(total)).encode("utf-8")).hexdigest()[:8], 16)
+    return sorted(random.Random(seed).sample(range(total), min(count, total)))
+
+
+def _uniformity(path):
+    """Écart-type d'une vignette en niveaux de gris : une frame quasi unie = caméra dans un objet."""
+    from PIL import Image
+    import numpy as np
+    with Image.open(path) as image:
+        small = image.convert("L").resize((64, 114))
+        return float(np.asarray(small, dtype="float32").std())
+
+
+def _probe_sheet(entries, out_path, cols=5, cell=(216, 384)):
+    """Planche numérotée des frames sondées."""
+    from PIL import Image, ImageDraw
+    rows = (len(entries) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * cell[0], rows * (cell[1] + 22)), (12, 12, 16))
+    draw = ImageDraw.Draw(sheet)
+    for i, entry in enumerate(entries):
+        with Image.open(entry["path"]) as image:
+            thumb = image.convert("RGB").resize(cell)
+        x = (i % cols) * cell[0]
+        y = (i // cols) * (cell[1] + 22)
+        sheet.paste(thumb, (x, y))
+        draw.text((x + 4, y + cell[1] + 4),
+                  "plan %d  t=%.1fs  %s%s" % (entry["id"], entry["t"], entry["verdict"],
+                                              "  CAM!" if entry["camBlocked"] else ""),
+                  fill=(255, 220, 90) if entry["verdict"] == "OK" else (255, 90, 90))
+    sheet.save(out_path, "JPEG", quality=88)
+    return out_path
+
+
+def run_probe(sid, frames, runs_dir="", codebase_dir="") -> dict:
+    """Rend quelques frames choisies pour juger décor + proportions + cadrage, sans vidéo."""
+    from playwright.sync_api import sync_playwright
+
+    shots_path = os.path.join(runs_dir, sid, "shots_" + sid + ".json")
+    if not os.path.isfile(shots_path):
+        return {"ok": False, "error": "plan de plans introuvable", "verdict": "REJECT"}
+    with open(shots_path, "r", encoding="utf-8") as fh:
+        shots = json.load(fh)
+    web_dir = os.path.join(codebase_dir, "web")
+    with open(os.path.join(web_dir, "shots.json"), "w", encoding="utf-8") as fh:
+        json.dump(shots, fh, ensure_ascii=False)
+    voice_path = os.path.join(runs_dir, sid, "voice_" + sid + ".json")
+    if os.path.isfile(voice_path):
+        with open(voice_path, "r", encoding="utf-8") as fh:
+            voice_doc = json.load(fh)
+        with open(os.path.join(web_dir, "words.json"), "w", encoding="utf-8") as fh:
+            json.dump({"words": voice_doc.get("words") or []}, fh, ensure_ascii=False)
+
+    indexes = _probe_indexes(shots["shots"], frames)
+    probe_dir = os.path.join(runs_dir, sid, "probe")
+    os.makedirs(probe_dir, exist_ok=True)
+    server = subprocess.Popen(
+        [sys.executable, "-m", "http.server", "8099", "--bind", "127.0.0.1", "--directory", codebase_dir],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    time.sleep(1)
+    entries, errors, scene_info = [], [], {}
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(args=[
+                "--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader",
+                "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist",
+            ])
+            page = browser.new_page(viewport={"width": 1080, "height": 1920})
+            page.on("pageerror", lambda exc: errors.append("pageerror: " + str(exc)[:300]))
+            page.on("requestfailed", lambda req: errors.append("requestfailed: " + str(req.url)[:160]))
+            page.goto("http://127.0.0.1:8099/web/kit.html?sid=" + sid, timeout=180000)
+            page.wait_for_function("document.title === 'DONE'", timeout=240000)
+            scene_info = page.evaluate("() => window.sceneInfo()")
+            for index in indexes:
+                probe = page.evaluate("(i) => window.probeShot(i)", index)
+                path = os.path.join(probe_dir, "probe_%02d.jpg" % index)
+                import base64
+                with open(path, "wb") as fh:
+                    fh.write(base64.b64decode(probe["data"].split(",", 1)[1]))
+                deviation = _uniformity(path)
+                verdict = "OK" if deviation >= 6 and not probe["camBlocked"] and probe["headOnScreen"] else "REVOIR"
+                entries.append({
+                    "index": index, "id": probe["id"], "t": probe["t"],
+                    "caption": probe["caption"], "scene": probe.get("scene"),
+                    "cast": probe.get("cast"), "loc": probe["loc"], "look": probe["look"],
+                    "lens": probe["lens"], "camBlocked": probe["camBlocked"],
+                    "camFallback": probe["camFallback"], "headOnScreen": probe["headOnScreen"],
+                    "deviation": round(deviation, 2), "verdict": verdict, "path": path,
+                })
+    except Exception as exc:  # noqa: BLE001
+        errors.append(str(exc)[:600])
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            server.kill()
+
+    sheet = os.path.join(runs_dir, sid, "probe_" + sid + ".jpg")
+    if entries:
+        try:
+            _probe_sheet(entries, sheet)
+        except Exception as exc:  # noqa: BLE001
+            errors.append("planche: " + str(exc)[:200])
+    review = [dict(entry, path=os.path.basename(entry["path"])) for entry in entries]
+    report = {
+        "ok": not errors,
+        "id": sid,
+        "mode": "probe",
+        "requested": frames,
+        "frames": len(entries),
+        "scene": scene_info,
+        "entries": review,
+        "sheet": os.path.basename(sheet) if entries else "",
+        "all_ok": bool(entries) and all(entry["verdict"] == "OK" for entry in entries),
+        "gaps": errors[:20],
+        "verdict": "KEEP" if entries and not errors and all(e["verdict"] == "OK" for e in entries) else "REJECT",
+    }
+    with open(os.path.join(runs_dir, sid, "probe_" + sid + ".json"), "w", encoding="utf-8") as fh:
+        json.dump(report, fh, ensure_ascii=False, indent=2)
+    return report
 
 
 def run(sid, limit=0, runs_dir="", codebase_dir="") -> dict:
@@ -57,12 +189,6 @@ def run(sid, limit=0, runs_dir="", codebase_dir="") -> dict:
     else:
         errors.append("voice_" + sid + ".json introuvable : captions non synchronisées")
 
-    sets_path = os.path.join(codebase_dir, "sets.json")
-    if os.path.isfile(sets_path):
-        with open(sets_path, "r", encoding="utf-8") as fh:
-            inventory = fh.read()
-        with open(os.path.join(web_dir, "sets.json"), "w", encoding="utf-8") as fh:
-            fh.write(inventory)
 
     if shots is not None:
         fps = shots.get("fps", 30)
@@ -162,8 +288,13 @@ def main():
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--runs-dir", default="")
     parser.add_argument("--codebase-dir", default="")
+    parser.add_argument("--frames", default="", help="mode sonde : N plans au hasard, ou une liste 3,7,12")
     args = parser.parse_args()
-    print(json.dumps(run(args.sid, args.limit, args.runs_dir, args.codebase_dir), ensure_ascii=False))
+    if args.frames:
+        result = run_probe(args.sid, args.frames, args.runs_dir, args.codebase_dir)
+    else:
+        result = run(args.sid, args.limit, args.runs_dir, args.codebase_dir)
+    print(json.dumps(result, ensure_ascii=False))
 
 
 if __name__ == "__main__":
