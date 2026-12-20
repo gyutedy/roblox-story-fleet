@@ -68,16 +68,22 @@ def _probe_sheet(entries, out_path, cols=5, cell=(216, 384)):
     return out_path
 
 
-def staged_shots(codebase_dir, fps=30):
-    """Quatre plans de contrôle posés sur les ancres du décor (devant la maison, chambre, salon, lit)."""
+def staged_shots(codebase_dir, mode="indoor", fps=30):
+    """Plans de contrôle posés sur les ancres du décor (intérieurs ou extérieurs)."""
     with open(os.path.join(codebase_dir, "sets.json"), "r", encoding="utf-8") as fh:
         anchors = (json.load(fh) or {}).get("anchors") or {}
-    plan = [
-        ("devant la maison", "outdoor", anchors.get("outdoor"), "stand"),
-        ("dans la chambre", "bedroom", anchors.get("bedroom"), "stand"),
-        ("dans le salon", "living", anchors.get("living"), "stand"),
-        ("au lit il dort", "bed", anchors.get("bed"), "lie"),
-    ]
+    if mode == "outdoor":
+        plan = [
+            ("devant la maison", "street", anchors.get("house_front"), "stand"),
+            ("dans un espace vert", "green", anchors.get("green"), "stand"),
+        ]
+    else:
+        plan = [
+            ("devant la maison", "outdoor", anchors.get("outdoor"), "stand"),
+            ("dans la chambre", "bedroom", anchors.get("bedroom"), "stand"),
+            ("dans le salon", "living", anchors.get("living"), "stand"),
+            ("au lit il dort", "bed", anchors.get("bed"), "lie"),
+        ]
     shots = []
     for index, (label, stage, anchor, pose) in enumerate(plan):
         if not anchor:
@@ -89,7 +95,7 @@ def staged_shots(codebase_dir, fps=30):
             "face": {"expression": "sleepy" if pose == "lie" else "neutral", "talk": False, "blink": True, "look": [0, 0]},
             "props": [], "sfx": [],
             "scene": {"object": "none", "pose": pose, "action": "establish" if stage == "outdoor" else "idle"},
-            "stage": stage, "anchor": anchor.get("pos"),
+            "stage": stage, "anchor": anchor.get("pos"), "facing": anchor.get("facing"),
             "caption": label, "w0": 0, "w1": 0,
         })
     return {"schema_version": "roblox.shots.v1", "size": [1080, 1920], "fps": fps,
@@ -330,8 +336,12 @@ def main():
     parser.add_argument("--codebase-dir", default="")
     parser.add_argument("--frames", default="", help="mode sonde : N plans au hasard, ou une liste 3,7,12")
     parser.add_argument("--anchors", action="store_true", help="mode ancres : devant la maison, chambre, salon, lit")
+    parser.add_argument("--outdoor", action="store_true", help="mode extérieur : devant la maison + espace vert")
     args = parser.parse_args()
-    if args.anchors:
+    if args.outdoor:
+        result = run_probe(args.sid, "2", args.runs_dir, args.codebase_dir,
+                           shots_doc=staged_shots(args.codebase_dir, mode="outdoor"))
+    elif args.anchors:
         result = run_probe(args.sid, "4", args.runs_dir, args.codebase_dir,
                            shots_doc=staged_shots(args.codebase_dir))
     elif args.frames:

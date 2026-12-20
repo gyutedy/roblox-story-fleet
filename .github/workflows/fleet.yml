@@ -56,6 +56,10 @@ on:
         description: "Ancres F03 : 1 = devant la maison, chambre, salon, lit"
         required: false
         default: ""
+      outdoor:
+        description: "Extérieur F03 : 1 = devant la maison + espace vert"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -120,7 +124,7 @@ jobs:
             --threshold "${{ inputs.threshold }}" \
             --title "${{ inputs.title }}" \
             --frames "${{ inputs.frames }}" \
-            ${{ inputs.anchors == '1' && '--anchors' || '' }}
+            ${{ inputs.anchors == '1' && '--anchors' || '' }}             ${{ inputs.outdoor == '1' && '--outdoor' || '' }}
 
       - name: Resolve sid
         id: resolve

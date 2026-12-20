@@ -465,10 +465,18 @@ function baseView(shot) {
   }
   if (!currentStage.kind && currentStage.base) {
     const b = currentStage.base;
+    // facing (coordonnées du GLB) -> direction monde : (dx, dz) devient (dx, dz, 0)
+    let fx = 0, fy = 1;
+    if (Array.isArray(shot.facing)) {
+      const len = Math.hypot(shot.facing[0], shot.facing[1]) || 1;
+      fx = shot.facing[0] / len;
+      fy = shot.facing[1] / len;
+    }
+    const dist = cam.lens ? 9 : 11.5;
     const entry = {
-      view: { cand: { loc: [b.x + 2.0, b.y - 12.0, b.z + 3.8], look: [b.x, b.y, b.z + 1.5] },
+      view: { cand: { loc: [b.x - fx * dist, b.y - fy * dist, b.z + 3.4], look: [b.x, b.y, b.z + 1.5] },
               blocked: false, framed: true, fallback: false },
-      lens: cam.lens || 38, target,
+      lens: cam.lens || 36, target,
     };
     viewCache.set(shot.id, entry);
     return entry;

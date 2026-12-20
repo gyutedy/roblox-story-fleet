@@ -33,6 +33,32 @@
         48.92,
         358.37
       ]
+    },
+    "house_front": {
+      "name": "devant la maison",
+      "pos": [
+        -324.35,
+        43.79,
+        328.11
+      ],
+      "facing": [
+        0.222,
+        0.975
+      ],
+      "building": 110
+    },
+    "green": {
+      "name": "espace vert",
+      "pos": [
+        -314.04,
+        43.79,
+        323.65
+      ],
+      "facing": [
+        -0.984,
+        -0.178
+      ],
+      "slab": 158
     }
   },
   "decor_size": [

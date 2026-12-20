@@ -187,6 +187,19 @@ def build(glb_path):
     for entry in decor:
         sets.setdefault(entry["zone"], {"nodes": []})["nodes"].append(entry["node"])
 
+    # Couleur dominante par mesh : distingue l'herbe des bâtiments.
+    material_of = {}
+    for index, node in enumerate(gltf.get("nodes", [])):
+        if "mesh" in node:
+            primitive = gltf["meshes"][node["mesh"]]["primitives"][0]
+            material_of[index] = primitive.get("material")
+    def colour_of(node_index):
+        material_index = material_of.get(node_index)
+        if material_index is None:
+            return None
+        factor = gltf["materials"][material_index].get("pbrMetallicRoughness", {}).get("baseColorFactor")
+        return factor[:3] if factor else None
+
     # Dalles plates (sols praticables) : support des ancres de tournage.
     flat_slabs = []
     for entry in meshes:
@@ -251,6 +264,59 @@ def build(glb_path):
             "name": "au lit",
             "pos": [round(main["center"][0] + main["width"] * 0.18, 2), round(main["top"], 2),
                     round(main["center"][2] + main["width"] * 0.10, 2)],
+        }
+
+    # Espace vert : la plus grande dalle plate verte (herbe), et le bâtiment le plus proche.
+    grass = None
+    for entry in flat_slabs:
+        colour = colour_of(entry["node"])
+        if not colour:
+            continue
+        r, g, b = colour
+        if g > 0.18 and g > r * 1.25 and g > b * 1.25 and entry["area"] > decor_area * 0.2:
+            if grass is None or entry["area"] > grass["area"]:
+                grass = dict(entry, colour=colour)
+    tall = []
+    for entry in meshes:
+        height = entry["max"][1] - entry["min"][1]
+        width = entry["max"][0] - entry["min"][0]
+        depth = entry["max"][2] - entry["min"][2]
+        colour = colour_of(entry["node"])
+        if height > 18 and 40 < width < 220 and 40 < depth < 220 and colour:
+            r, g, b = colour
+            if not (g > r * 1.25 and g > b * 1.25):
+                tall.append(entry)
+    if grass:
+        import math
+        gx, gz = grass["center"][0], grass["center"][2]
+        nearest = min(tall, key=lambda m: (m["center"][0] - gx) ** 2 + (m["center"][2] - gz) ** 2) if tall else None
+        if nearest:
+            dx, dz = nearest["center"][0] - gx, nearest["center"][2] - gz
+            length = math.hypot(dx, dz) or 1.0
+            step = min(length * 0.45, 45)
+            anchors["house_front"] = {
+                "name": "devant la maison",
+                "pos": [round(gx + dx / length * step, 2), round(grass["top"], 2), round(gz + dz / length * step, 2)],
+                "facing": [round(dx / length, 3), round(dz / length, 3)],
+                "building": nearest["node"],
+            }
+        tree = None
+        for entry in meshes:
+            colour = colour_of(entry["node"])
+            if not colour:
+                continue
+            r, g, b = colour
+            if g > 0.5 and g > r * 1.5 and g > b * 1.5:
+                distance = (entry["center"][0] - gx) ** 2 + (entry["center"][2] - gz) ** 2
+                if tree is None or distance < tree[0]:
+                    tree = (distance, entry)
+        dx, dz = (tree[1]["center"][0] - gx, tree[1]["center"][2] - gz) if tree else (1.0, 0.0)
+        length = (dx * dx + dz * dz) ** 0.5 or 1.0
+        anchors["green"] = {
+            "name": "espace vert",
+            "pos": [round(gx - dx / length * 12, 2), round(grass["top"], 2), round(gz - dz / length * 12, 2)],
+            "facing": [round(dx / length, 3), round(dz / length, 3)],
+            "slab": grass["node"],
         }
 
     inventory = {

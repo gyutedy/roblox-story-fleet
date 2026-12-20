@@ -6,6 +6,7 @@ const HELP = `*ROBLOX STORY FLEET — EDGE*
 /recheck — réévalue le script avec les règles actuelles
 /sonde N — rend N plans au hasard pour juger décor et cadrage (pas de vidéo)
 /ancres — 4 plans posés : devant la maison, chambre, salon, au lit
+/dehors — 2 plans extérieurs : devant la maison + espace vert
 /run F02 — voix et alignement
 /run F03 — storyboard et frames three.js
 /run F04 — captions, QA, livraison
@@ -287,6 +288,13 @@ export default {
             return json({ ok: true });
           }
           await dispatch(env, inputs("langue", { language: choice }));
+          await started(env, chatId);
+          return json({ ok: true });
+        }
+
+        if (lower === "/dehors" || lower === "/exterieur") {
+          const current = await state();
+          await dispatch(env, inputs("run", { stage: "F03", sid: sidOf(current), outdoor: "1" }));
           await started(env, chatId);
           return json({ ok: true });
         }
