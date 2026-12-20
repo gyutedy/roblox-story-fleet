@@ -38,7 +38,7 @@ Les avatars, visages, cheveux et vêtements viennent du kit `F03_FULGUR/CODEBASE
 - `.github/workflows/deploy-edge.yml` déploie le Worker Cloudflare depuis `edge/`.
 - Aucun job lourd ne tourne sur le PC. GitHub Actions est gratuit sur repo public ; Cloudflare Workers est gratuit jusqu'à 100 000 requêtes/jour.
 
-Secrets GitHub requis : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GITHUB_DISPATCH_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `REGISTER_SECRET`, `EDGE_URL`. Aucune clé NVIDIA requise.
+Secrets GitHub requis : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `FLEET_DISPATCH_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `REGISTER_SECRET`, `EDGE_URL`. Aucune clé NVIDIA requise.
 
 ## Commandes Telegram
 

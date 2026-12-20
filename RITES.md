@@ -8,8 +8,8 @@
 
 - Le workflow `.github/workflows/fleet.yml` est actif sur `workflow_dispatch` ; le repo public rend les runners standard gratuits.
 - Le bot Telegram est le Cloudflare Worker `edge/worker.js`, déployé par `.github/workflows/deploy-edge.yml`.
-- Secrets GitHub : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GITHUB_DISPATCH_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `REGISTER_SECRET`, `EDGE_URL`. Aucune clé NVIDIA requise : le fallback NIM est désactivé.
-- `GITHUB_DISPATCH_TOKEN` est un PAT avec `actions:write` et `contents:write`, stocké uniquement comme secret Cloudflare `GITHUB_TOKEN`.
+- Secrets GitHub : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `FLEET_DISPATCH_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `REGISTER_SECRET`, `EDGE_URL`. Aucune clé NVIDIA requise : le fallback NIM est désactivé.
+- `FLEET_DISPATCH_TOKEN` est un PAT avec `actions:write` et `contents:write`, stocké uniquement comme secret Cloudflare `GITHUB_TOKEN`.
 - Enregistrer le webhook Telegram une seule fois via `GET <worker>/register?token=<REGISTER_SECRET>`.
 - Un seul token Telegram pour ce projet. Un deuxième bot sur le même token provoque des conflits.
 

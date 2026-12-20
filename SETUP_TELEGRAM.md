@@ -23,7 +23,7 @@ Dans `Settings → Secrets and variables → Actions` du repo :
 - `GEMINI_API_KEY` (clé Google AI Studio / Hydrogen, déjà présente en local)
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
-- `GITHUB_DISPATCH_TOKEN` : PAT avec `actions:write` et `contents:write`
+- `FLEET_DISPATCH_TOKEN` : PAT avec `actions:write` et `contents:write`
 - `TELEGRAM_WEBHOOK_SECRET`
 - `REGISTER_SECRET`
 - `EDGE_URL` : URL du Worker, renseignée après le premier déploiement
