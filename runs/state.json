@@ -7,11 +7,11 @@
   "busy": false,
   "current": "",
   "gate": "valide",
-  "status": "done",
-  "last": "F02 KEEP\nduration_s: 30.897\nword_count: 118\nshot_count: 12",
+  "status": "error",
+  "last": "F03 REJECT\nframes: 0\nexpected_frames: 927\ngaps: ['Page.wait_for_function: Timeout 180000ms exceeded.']",
   "alert_threshold_usd": 1.0,
   "total_usd": 0.0,
-  "runs": 5,
-  "last_elapsed_s": 32.7,
-  "updated_at": "2026-12-20T16:26:33.120169+00:00"
+  "runs": 6,
+  "last_elapsed_s": 181.8,
+  "updated_at": "2026-12-20T16:45:48.419699+00:00"
 }

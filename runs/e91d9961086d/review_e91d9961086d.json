@@ -1,0 +1,16 @@
+{
+  "schema_version": "roblox.render.v1",
+  "id": "e91d9961086d",
+  "frames": 0,
+  "expected_frames": 927,
+  "resolution": [
+    1080,
+    1920
+  ],
+  "engine": "roblox_kit_v8",
+  "fps": 30,
+  "verdict": "REJECT",
+  "gaps": [
+    "Page.wait_for_function: Timeout 180000ms exceeded."
+  ]
+}
