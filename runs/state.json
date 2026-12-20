@@ -6,12 +6,12 @@
   "story_id": "e91d9961086d",
   "busy": false,
   "current": "",
-  "gate": "ouvert",
+  "gate": "valide",
   "status": "done",
-  "last": "F03 KEEP\nframes: 927\nexpected_frames: 927",
+  "last": "Gate validé.\nvalidé par l'opérateur via /oui le 2026-12-20T18:10:39.863244+00:00\nverdict : KEEP",
   "alert_threshold_usd": 1.0,
   "total_usd": 0.0,
   "runs": 8,
   "last_elapsed_s": 838.8,
-  "updated_at": "2026-12-20T17:38:24.820936+00:00"
+  "updated_at": "2026-12-20T18:10:39.863936+00:00"
 }
