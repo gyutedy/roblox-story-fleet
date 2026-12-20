@@ -90,8 +90,17 @@ def run(sid, limit=0, runs_dir="", codebase_dir="") -> dict:
                     ]
                 )
                 page = browser.new_page(viewport={"width": 1080, "height": 1920})
+                page.on("pageerror", lambda exc: errors.append("pageerror: " + str(exc)[:300]))
+                page.on("console", lambda msg: errors.append("console." + msg.type + ": " + msg.text[:200])
+                        if msg.type in ("error", "warning") else None)
+                page.on("requestfailed", lambda req: errors.append(
+                    "requestfailed: " + str(req.url)[:160] + " " + str(req.failure)[:80]))
                 page.goto("http://127.0.0.1:8099/web/kit.html?sid=" + sid, timeout=120000)
-                page.wait_for_function("document.title === 'DONE'", timeout=180000)
+                try:
+                    page.wait_for_function("document.title === 'DONE'", timeout=180000)
+                except Exception as exc:  # noqa: BLE001
+                    detail = " | ".join(dict.fromkeys(errors))[:600]
+                    raise RuntimeError("scène jamais prête (" + str(exc)[:120] + ") : " + detail)
                 for frame in range(total):
                     data = page.evaluate("(f) => window.renderFrame(f)", frame)
                     if "," not in data:
