@@ -1,0 +1,364 @@
+{
+  "ok": true,
+  "id": "e91d9961086d",
+  "mode": "probe",
+  "requested": "10",
+  "frames": 10,
+  "scene": {
+    "decor": "brookhaven",
+    "fallback": false,
+    "scale": 0.08486974467180597,
+    "bounds": {
+      "min": [
+        -60,
+        -0.0,
+        -1.71
+      ],
+      "max": [
+        60,
+        120,
+        1.71
+      ]
+    },
+    "meshes": 187,
+    "shotCount": 12,
+    "fps": 30,
+    "duration": 30.897
+  },
+  "entries": [
+    {
+      "index": 0,
+      "id": 1,
+      "t": 1.28,
+      "caption": "In this town, the last person awake is erased. If",
+      "scene": {
+        "object": "street",
+        "text": "",
+        "action": "establish",
+        "pose": "stand",
+        "light": "day"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        0,
+        -13,
+        3.25
+      ],
+      "look": [
+        0,
+        0,
+        2.35
+      ],
+      "lens": 38.9,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 57.45,
+      "verdict": "OK",
+      "path": "probe_00.jpg"
+    },
+    {
+      "index": 1,
+      "id": 2,
+      "t": 3.92,
+      "caption": "you don't pay 10 coins by midnight, you are gone forever.",
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        1.46,
+        -6.4,
+        3.25
+      ],
+      "look": [
+        0,
+        0,
+        2.35
+      ],
+      "lens": 40,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 52.23,
+      "verdict": "OK",
+      "path": "probe_01.jpg"
+    },
+    {
+      "index": 2,
+      "id": 3,
+      "t": 6.43,
+      "caption": "I am cursed with permanent insomnia. I tape",
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        0,
+        -8.75,
+        3.25
+      ],
+      "look": [
+        0,
+        0,
+        2.35
+      ],
+      "lens": 27.3,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 58.39,
+      "verdict": "OK",
+      "path": "probe_02.jpg"
+    },
+    {
+      "index": 3,
+      "id": 4,
+      "t": 8.9,
+      "caption": "my eyes open with neon duct tape to avoid drifting off.",
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        0,
+        -5.83,
+        4.05
+      ],
+      "look": [
+        0,
+        0,
+        2.35
+      ],
+      "lens": 45,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 29.74,
+      "verdict": "OK",
+      "path": "probe_03.jpg"
+    },
+    {
+      "index": 4,
+      "id": 5,
+      "t": 11.52,
+      "caption": "I drink 500 energy potions until my avatar vibrates",
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        0.15,
+        -5.25,
+        3.25
+      ],
+      "look": [
+        0,
+        0,
+        2.35
+      ],
+      "lens": 50,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 42.46,
+      "verdict": "OK",
+      "path": "probe_04.jpg"
+    },
+    {
+      "index": 5,
+      "id": 6,
+      "t": 13.93,
+      "caption": "through walls. I juggle exploding TNT blocks",
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        0,
+        -7.5,
+        3.25
+      ],
+      "look": [
+        0,
+        0,
+        2.35
+      ],
+      "lens": 38.9,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 54.47,
+      "verdict": "OK",
+      "path": "probe_05.jpg"
+    },
+    {
+      "index": 6,
+      "id": 7,
+      "t": 16.35,
+      "caption": "just to keep my adrenaline pumping. I build a tower of screaming",
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        0,
+        -9.38,
+        2.7
+      ],
+      "look": [
+        0,
+        0,
+        2.35
+      ],
+      "lens": 28,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 60.24,
+      "verdict": "OK",
+      "path": "probe_06.jpg"
+    },
+    {
+      "index": 9,
+      "id": 10,
+      "t": 24.05,
+      "caption": "I am the only one left with a face. My weakness is",
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        1.46,
+        -6.4,
+        3.25
+      ],
+      "look": [
+        0,
+        0,
+        2.35
+      ],
+      "lens": 40,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 52.18,
+      "verdict": "OK",
+      "path": "probe_09.jpg"
+    },
+    {
+      "index": 10,
+      "id": 11,
+      "t": 26.55,
+      "caption": "my only friend. Would you stay awake to keep your identity?",
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        0,
+        -8.75,
+        3.25
+      ],
+      "look": [
+        0,
+        0,
+        2.35
+      ],
+      "lens": 27.3,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 58.3,
+      "verdict": "OK",
+      "path": "probe_10.jpg"
+    },
+    {
+      "index": 11,
+      "id": 12,
+      "t": 29.28,
+      "caption": "In this town, the last person awake is erased.",
+      "scene": {
+        "object": "street",
+        "text": "",
+        "action": "establish",
+        "pose": "stand",
+        "light": "day"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        0,
+        -10.11,
+        4.05
+      ],
+      "look": [
+        0,
+        0,
+        2.35
+      ],
+      "lens": 45,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 47.27,
+      "verdict": "OK",
+      "path": "probe_11.jpg"
+    }
+  ],
+  "sheet": "probe_e91d9961086d.jpg",
+  "all_ok": true,
+  "gaps": [],
+  "verdict": "KEEP"
+}
