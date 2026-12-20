@@ -7,17 +7,17 @@
   "scene": {
     "decor": "brookhaven",
     "fallback": false,
-    "scale": 0.520121901828403,
+    "scale": 1.7337396727613434,
     "bounds": {
       "min": [
-        -371.56,
-        -370.69,
-        -12.27
+        -1238.53,
+        -1235.64,
+        -40.9
       ],
       "max": [
-        363.86,
-        364.72,
-        8.63
+        1212.86,
+        1215.74,
+        28.78
       ]
     },
     "meshes": 187,
@@ -55,7 +55,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 55.24,
+      "deviation": 49.08,
       "verdict": "OK",
       "path": "probe_00.jpg"
     },
@@ -88,7 +88,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 55.36,
+      "deviation": 53.01,
       "verdict": "OK",
       "path": "probe_01.jpg"
     },
@@ -121,7 +121,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 57.06,
+      "deviation": 49.31,
       "verdict": "OK",
       "path": "probe_02.jpg"
     },
@@ -154,7 +154,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 53.35,
+      "deviation": 49.96,
       "verdict": "OK",
       "path": "probe_03.jpg"
     },
@@ -187,7 +187,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 52.83,
+      "deviation": 48.65,
       "verdict": "OK",
       "path": "probe_04.jpg"
     },
@@ -220,7 +220,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 56.62,
+      "deviation": 52.95,
       "verdict": "OK",
       "path": "probe_05.jpg"
     },
@@ -253,7 +253,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 56.49,
+      "deviation": 50.2,
       "verdict": "OK",
       "path": "probe_06.jpg"
     },
@@ -286,7 +286,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 55.48,
+      "deviation": 52.96,
       "verdict": "OK",
       "path": "probe_09.jpg"
     },
@@ -319,7 +319,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 57.05,
+      "deviation": 49.12,
       "verdict": "OK",
       "path": "probe_10.jpg"
     },
@@ -352,7 +352,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 55.06,
+      "deviation": 50.87,
       "verdict": "OK",
       "path": "probe_11.jpg"
     }
