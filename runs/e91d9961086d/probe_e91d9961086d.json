@@ -1,9 +1,9 @@
 {
-  "ok": true,
+  "ok": false,
   "id": "e91d9961086d",
   "mode": "probe",
   "requested": "4",
-  "frames": 4,
+  "frames": 0,
   "scene": {
     "decor": "brookhaven",
     "fallback": false,
@@ -25,146 +25,11 @@
     "fps": 30,
     "duration": 4
   },
-  "entries": [
-    {
-      "index": 0,
-      "id": 1,
-      "t": 0.5,
-      "caption": "devant la maison",
-      "scene": {
-        "object": "none",
-        "pose": "stand",
-        "action": "establish"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "loc": [
-        -18.34,
-        -61.93,
-        4.42
-      ],
-      "look": [
-        -20.34,
-        -49.93,
-        2.12
-      ],
-      "lens": 35,
-      "camBlocked": false,
-      "camFallback": false,
-      "headOnScreen": false,
-      "deviation": 60.51,
-      "feetGap": null,
-      "feetZ": 0.687,
-      "planted": false,
-      "verdict": "REVOIR",
-      "path": "probe_00.jpg"
-    },
-    {
-      "index": 1,
-      "id": 2,
-      "t": 1.5,
-      "caption": "dans la chambre",
-      "scene": {
-        "object": "none",
-        "pose": "stand",
-        "action": "idle"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "loc": [
-        -2.2,
-        -426.2,
-        2
-      ],
-      "look": [
-        0.2,
-        -420.6,
-        1.25
-      ],
-      "lens": 35,
-      "camBlocked": false,
-      "camFallback": false,
-      "headOnScreen": true,
-      "deviation": 15.15,
-      "feetGap": 0.399,
-      "feetZ": 0.046,
-      "planted": false,
-      "verdict": "REVOIR",
-      "path": "probe_01.jpg"
-    },
-    {
-      "index": 2,
-      "id": 3,
-      "t": 2.5,
-      "caption": "dans le salon",
-      "scene": {
-        "object": "none",
-        "pose": "stand",
-        "action": "idle"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "loc": [
-        -2.2,
-        -426.2,
-        2
-      ],
-      "look": [
-        0.2,
-        -420.6,
-        1.25
-      ],
-      "lens": 35,
-      "camBlocked": false,
-      "camFallback": false,
-      "headOnScreen": true,
-      "deviation": 15.15,
-      "feetGap": -0.015,
-      "feetZ": 0.02,
-      "planted": true,
-      "verdict": "OK",
-      "path": "probe_02.jpg"
-    },
-    {
-      "index": 3,
-      "id": 4,
-      "t": 3.5,
-      "caption": "au lit il dort",
-      "scene": {
-        "object": "none",
-        "pose": "lie",
-        "action": "idle"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "loc": [
-        -2.2,
-        -426.2,
-        2
-      ],
-      "look": [
-        0.2,
-        -420.6,
-        1.25
-      ],
-      "lens": 35,
-      "camBlocked": false,
-      "camFallback": false,
-      "headOnScreen": true,
-      "deviation": 15.15,
-      "feetGap": -0.325,
-      "feetZ": 0.77,
-      "planted": false,
-      "verdict": "REVOIR",
-      "path": "probe_03.jpg"
-    }
-  ],
-  "sheet": "probe_e91d9961086d.jpg",
+  "entries": [],
+  "sheet": "",
   "all_ok": false,
-  "gaps": [],
+  "gaps": [
+    "Page.evaluate: ReferenceError: clamp01 is not defined\n    at renderShot (http://127.0.0.1:8099/web/kit.js:331:13)\n    at window.probeShot (http://127.0.0.1:8099/web/kit.js:353:16)\n    at eval (eval at evaluate (:377:30), <anonymous>:1:15)\n    at UtilityScript.evaluate (<anonymous>:384:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)"
+  ],
   "verdict": "REJECT"
 }
