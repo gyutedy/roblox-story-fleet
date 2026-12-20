@@ -2,8 +2,8 @@
   "ok": true,
   "id": "e91d9961086d",
   "mode": "probe",
-  "requested": "10",
-  "frames": 10,
+  "requested": "4",
+  "frames": 4,
   "scene": {
     "decor": "brookhaven",
     "fallback": false,
@@ -21,344 +21,150 @@
       ]
     },
     "meshes": 187,
-    "shotCount": 12,
+    "shotCount": 4,
     "fps": 30,
-    "duration": 30.897
+    "duration": 4
   },
   "entries": [
     {
       "index": 0,
       "id": 1,
-      "t": 1.28,
-      "caption": "In this town, the last person awake is erased. If",
+      "t": 0.5,
+      "caption": "devant la maison",
       "scene": {
-        "object": "street",
-        "text": "",
-        "action": "establish",
+        "object": "none",
         "pose": "stand",
-        "light": "day"
+        "action": "establish"
       },
       "cast": [
         "narrator"
       ],
       "loc": [
         0,
-        -13,
-        3.25
+        -3.1,
+        2.85
       ],
       "look": [
-        0,
-        0,
+        2.14,
+        -1.04,
         2.35
       ],
-      "lens": 38.9,
+      "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 49.08,
-      "verdict": "OK",
+      "deviation": 54.26,
+      "feetGap": -0.787,
+      "feetZ": -8.25,
+      "planted": false,
+      "verdict": "REVOIR",
       "path": "probe_00.jpg"
     },
     {
       "index": 1,
       "id": 2,
-      "t": 3.92,
-      "caption": "you don't pay 10 coins by midnight, you are gone forever.",
+      "t": 1.5,
+      "caption": "dans la chambre",
       "scene": {
-        "object": "clock",
-        "text": "12:00",
-        "action": "watch",
+        "object": "none",
         "pose": "stand",
-        "light": "night"
+        "action": "idle"
       },
       "cast": [
         "narrator"
       ],
       "loc": [
-        1.46,
-        -6.4,
-        3.25
+        0,
+        -3.1,
+        2.85
       ],
       "look": [
-        0,
-        0,
+        38.69,
+        -1.04,
         2.35
       ],
-      "lens": 40,
+      "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 53.01,
+      "deviation": 56.25,
+      "feetGap": -0.015,
+      "feetZ": -8.25,
+      "planted": true,
       "verdict": "OK",
       "path": "probe_01.jpg"
     },
     {
       "index": 2,
       "id": 3,
-      "t": 6.43,
-      "caption": "I am cursed with permanent insomnia. I tape",
+      "t": 2.5,
+      "caption": "dans le salon",
       "scene": {
-        "object": "clock",
-        "text": "12:00",
-        "action": "watch",
+        "object": "none",
         "pose": "stand",
-        "light": "night"
+        "action": "idle"
       },
       "cast": [
         "narrator"
       ],
       "loc": [
         0,
-        -8.75,
-        3.25
+        -3.1,
+        2.85
       ],
       "look": [
-        0,
-        0,
+        -34.42,
+        -1.04,
         2.35
       ],
-      "lens": 27.3,
+      "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 49.31,
+      "deviation": 56.0,
+      "feetGap": 0.05,
+      "feetZ": -8.25,
+      "planted": true,
       "verdict": "OK",
       "path": "probe_02.jpg"
     },
     {
       "index": 3,
       "id": 4,
-      "t": 8.9,
-      "caption": "my eyes open with neon duct tape to avoid drifting off.",
+      "t": 3.5,
+      "caption": "au lit il dort",
       "scene": {
-        "object": "clock",
-        "text": "12:00",
-        "action": "watch",
-        "pose": "stand",
-        "light": "night"
+        "object": "none",
+        "pose": "lie",
+        "action": "idle"
       },
       "cast": [
         "narrator"
       ],
       "loc": [
         0,
-        -5.83,
-        4.05
+        -3.1,
+        2.85
       ],
       "look": [
-        0,
-        0,
+        38.69,
+        -34.88,
         2.35
       ],
-      "lens": 45,
+      "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 49.96,
+      "deviation": 48.9,
+      "feetGap": -0.015,
+      "feetZ": -8.25,
+      "planted": true,
       "verdict": "OK",
       "path": "probe_03.jpg"
-    },
-    {
-      "index": 4,
-      "id": 5,
-      "t": 11.52,
-      "caption": "I drink 500 energy potions until my avatar vibrates",
-      "scene": {
-        "object": "clock",
-        "text": "12:00",
-        "action": "watch",
-        "pose": "stand",
-        "light": "night"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "loc": [
-        0.15,
-        -5.25,
-        3.25
-      ],
-      "look": [
-        0,
-        0,
-        2.35
-      ],
-      "lens": 50,
-      "camBlocked": false,
-      "camFallback": false,
-      "headOnScreen": true,
-      "deviation": 48.65,
-      "verdict": "OK",
-      "path": "probe_04.jpg"
-    },
-    {
-      "index": 5,
-      "id": 6,
-      "t": 13.93,
-      "caption": "through walls. I juggle exploding TNT blocks",
-      "scene": {
-        "object": "clock",
-        "text": "12:00",
-        "action": "watch",
-        "pose": "stand",
-        "light": "night"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "loc": [
-        0,
-        -7.5,
-        3.25
-      ],
-      "look": [
-        0,
-        0,
-        2.35
-      ],
-      "lens": 38.9,
-      "camBlocked": false,
-      "camFallback": false,
-      "headOnScreen": true,
-      "deviation": 52.95,
-      "verdict": "OK",
-      "path": "probe_05.jpg"
-    },
-    {
-      "index": 6,
-      "id": 7,
-      "t": 16.35,
-      "caption": "just to keep my adrenaline pumping. I build a tower of screaming",
-      "scene": {
-        "object": "clock",
-        "text": "12:00",
-        "action": "watch",
-        "pose": "stand",
-        "light": "night"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "loc": [
-        0,
-        -9.38,
-        2.7
-      ],
-      "look": [
-        0,
-        0,
-        2.35
-      ],
-      "lens": 28,
-      "camBlocked": false,
-      "camFallback": false,
-      "headOnScreen": true,
-      "deviation": 50.2,
-      "verdict": "OK",
-      "path": "probe_06.jpg"
-    },
-    {
-      "index": 9,
-      "id": 10,
-      "t": 24.05,
-      "caption": "I am the only one left with a face. My weakness is",
-      "scene": {
-        "object": "clock",
-        "text": "12:00",
-        "action": "watch",
-        "pose": "stand",
-        "light": "night"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "loc": [
-        1.46,
-        -6.4,
-        3.25
-      ],
-      "look": [
-        0,
-        0,
-        2.35
-      ],
-      "lens": 40,
-      "camBlocked": false,
-      "camFallback": false,
-      "headOnScreen": true,
-      "deviation": 52.96,
-      "verdict": "OK",
-      "path": "probe_09.jpg"
-    },
-    {
-      "index": 10,
-      "id": 11,
-      "t": 26.55,
-      "caption": "my only friend. Would you stay awake to keep your identity?",
-      "scene": {
-        "object": "clock",
-        "text": "12:00",
-        "action": "watch",
-        "pose": "stand",
-        "light": "night"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "loc": [
-        0,
-        -8.75,
-        3.25
-      ],
-      "look": [
-        0,
-        0,
-        2.35
-      ],
-      "lens": 27.3,
-      "camBlocked": false,
-      "camFallback": false,
-      "headOnScreen": true,
-      "deviation": 49.12,
-      "verdict": "OK",
-      "path": "probe_10.jpg"
-    },
-    {
-      "index": 11,
-      "id": 12,
-      "t": 29.28,
-      "caption": "In this town, the last person awake is erased.",
-      "scene": {
-        "object": "street",
-        "text": "",
-        "action": "establish",
-        "pose": "stand",
-        "light": "day"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "loc": [
-        0,
-        -10.11,
-        4.05
-      ],
-      "look": [
-        0,
-        0,
-        2.35
-      ],
-      "lens": 45,
-      "camBlocked": false,
-      "camFallback": false,
-      "headOnScreen": true,
-      "deviation": 50.87,
-      "verdict": "OK",
-      "path": "probe_11.jpg"
     }
   ],
   "sheet": "probe_e91d9961086d.jpg",
-  "all_ok": true,
+  "all_ok": false,
   "gaps": [],
-  "verdict": "KEEP"
+  "verdict": "REJECT"
 }
