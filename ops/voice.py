@@ -173,6 +173,18 @@ def _shots_from_words(words, duration=None, beats=None):
         scene_for=scene_for,
         caption_for=caption_for,
     )
+    # anti-répétition de décor : jamais plus de 2 plans de suite avec le même objet
+    run_length = 0
+    previous_object = None
+    for shot in shots:
+        current = (shot.get("scene") or {}).get("object")
+        run_length = run_length + 1 if current == previous_object else 1
+        previous_object = current
+        if run_length > 2 and current not in (None, "none", "street"):
+            shot["scene"] = {"object": "street", "text": "", "action": "establish", "pose": "stand", "light": "day"}
+            run_length = 1
+            previous_object = "street"
+
     if beats:
         for index, shot in enumerate(shots):
             beat = beats[index % len(beats)] or {}
