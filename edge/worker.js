@@ -5,6 +5,7 @@ const HELP = `*ROBLOX STORY FLEET — EDGE*
 /titre N — choisir le titre N parmi les 10 proposés
 /recheck — réévalue le script avec les règles actuelles
 /sonde N — rend N plans au hasard pour juger décor et cadrage (pas de vidéo)
+/ancres — 4 plans posés : devant la maison, chambre, salon, au lit
 /run F02 — voix et alignement
 /run F03 — storyboard et frames three.js
 /run F04 — captions, QA, livraison
@@ -286,6 +287,13 @@ export default {
             return json({ ok: true });
           }
           await dispatch(env, inputs("langue", { language: choice }));
+          await started(env, chatId);
+          return json({ ok: true });
+        }
+
+        if (lower === "/ancres" || lower === "/ancrage") {
+          const current = await state();
+          await dispatch(env, inputs("run", { stage: "F03", sid: sidOf(current), anchors: "1" }));
           await started(env, chatId);
           return json({ ok: true });
         }

@@ -1,5 +1,40 @@
 {
   "schema_version": "roblox.sets.v3",
+  "anchors": {
+    "outdoor": {
+      "name": "devant la maison",
+      "pos": [
+        -325.85,
+        43.79,
+        321.51
+      ],
+      "slab": 158
+    },
+    "bedroom": {
+      "name": "chambre",
+      "pos": [
+        -290.71,
+        43.79,
+        321.51
+      ]
+    },
+    "living": {
+      "name": "salon",
+      "pos": [
+        -360.99,
+        43.79,
+        321.51
+      ]
+    },
+    "bed": {
+      "name": "au lit",
+      "pos": [
+        -290.71,
+        43.79,
+        341.03
+      ]
+    }
+  },
   "decor_size": [
     230.7,
     35.5,

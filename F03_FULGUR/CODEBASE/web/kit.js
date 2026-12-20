@@ -59,7 +59,9 @@ await loadTemplates();
 
 // ------------------------------------------------------------------ décor
 // Brookhaven (GLB + inventaire de zones) ; suburb.js reste le secours si le GLB manque.
-const decor = { ready: false, fallback: false, source: 'none', meshes: [], byNode: new Map(), sets: {}, bounds: null, scale: 1 };
+let decorHolder = null;
+let decorRoot = null;
+const decor = { allMeshes: [], ready: false, fallback: false, source: 'none', meshes: [], byNode: new Map(), sets: {}, bounds: null, scale: 1 };
 try {
   const inventory = await fetch(SETS_URL).then((r) => (r.ok ? r.json() : null));
   const root = (await new GLTFLoader().loadAsync(DECOR_URL)).scene;
@@ -84,6 +86,8 @@ try {
     scale = DECOR_WIDTH / Math.max(1, size.x, size.z);
     root.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
   }
+  decorHolder = holder;
+  decorRoot = root;
   holder.scale.setScalar(scale);
   holder.rotation.x = Math.PI / 2;        // GLB en Y-up -> convention Z-up du monde
   world.add(holder);
@@ -104,6 +108,7 @@ try {
     }
     // le sol reste rendu (routes, pelouses) mais ne bloque pas la caméra
     if (nodeIndex !== undefined && ground.has(nodeIndex)) object.userData.ground = true;
+    decor.allMeshes.push(object);
     if (!object.userData.ground) decor.meshes.push(object);
   });
   const scaled = new THREE.Box3().setFromObject(holder);
@@ -116,6 +121,18 @@ try {
   decor.fallback = true;
   decor.source = 'suburb_fallback';
   buildSuburb(world);
+}
+
+// conversion d'un point du GLB (x, y vers le haut, z) vers les coordonnées du monde
+const decorToWorldMatrix = new THREE.Matrix4();
+function refreshDecorMatrix() {
+  world.updateMatrixWorld(true);
+  decorToWorldMatrix.identity();
+  if (decorHolder) decorToWorldMatrix.multiply(decorHolder.matrix);
+  if (decorRoot) decorToWorldMatrix.multiply(decorRoot.matrix);
+}
+function decorPoint(p, out) {
+  return (out || new THREE.Vector3()).set(p[0], p[1], p[2]).applyMatrix4(decorToWorldMatrix);
 }
 
 const outfits = crowdOutfits();
@@ -213,6 +230,73 @@ function makeMarker() {
 }
 const OBJECTS = { clock: makeClock(), bed: makeBed(), lantern: makeLantern(), dog: makeDog(), marker: makeMarker() };
 
+// ------------------------------------------------------------------ pièces (plans intérieurs)
+const stageGroup = new THREE.Group();
+world.add(stageGroup);
+const ROOM = { width: 8.6, depth: 7.4, height: 4.6 };
+
+function wallPanel(size, loc, color) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]),
+    new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }));
+  mesh.position.set(loc[0], loc[1], loc[2]);
+  mesh.receiveShadow = true;
+  stageGroup.add(mesh);
+  return mesh;
+}
+function buildRoom(kind, base) {
+  while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
+  const w = ROOM.width, d = ROOM.depth, h = ROOM.height;
+  const floorColor = kind === 'bedroom' ? '#b98a5e' : '#c9a06a';
+  wallPanel([w, d, 0.25], [base.x, base.y, base.z - 0.12], floorColor);            // sol
+  wallPanel([0.25, d, h], [base.x - w / 2, base.y, base.z + h / 2 - 0.12], '#e6e0d4');
+  wallPanel([0.25, d, h], [base.x + w / 2, base.y, base.z + h / 2 - 0.12], '#ded8cc');
+  wallPanel([w, 0.25, h], [base.x, base.y + d / 2, base.z + h / 2 - 0.12], '#efe9dd');
+  wallPanel([w, 0.25, h], [base.x, base.y - d / 2, base.z + h / 2 - 0.12], '#e2dccf');
+  wallPanel([w, d, 0.25], [base.x, base.y, base.z + h], '#f4efe6');                  // plafond
+  // fenêtre (encadrement clair) sur le mur du fond
+  wallPanel([2.6, 0.12, 1.9], [base.x, base.y + d / 2 - 0.06, base.z + 2.5], '#9fd0f0');
+  if (kind === 'bedroom') {
+    // lit + chevet + lampe
+    const bed = new THREE.Group();
+    const f = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 0.45), new THREE.MeshLambertMaterial({ color: '#4b3b2e' }));
+    f.position.set(0, 0, 0.22); bed.add(f);
+    const mat = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.0, 0.35), new THREE.MeshLambertMaterial({ color: '#8fb8df' }));
+    mat.position.set(0, 0, 0.55); bed.add(mat);
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.3), new THREE.MeshLambertMaterial({ color: '#f6f2e8' }));
+    pillow.position.set(-0.9, 0, 0.8); bed.add(pillow);
+    bed.position.set(base.x + 0.6, base.y - d / 2 + 2.0, base.z);
+    stageGroup.add(bed);
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.5, 12), new THREE.MeshLambertMaterial({ color: '#f0d9a0' }));
+    lamp.position.set(base.x - w / 2 + 0.9, base.y - d / 2 + 1.6, base.z + 1.0);
+    stageGroup.add(lamp);
+  } else {
+    // canapé + table + tapis
+    const sofa = new THREE.Group();
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.2, 0.7), new THREE.MeshLambertMaterial({ color: '#4f6f8f' }));
+    seat.position.set(0, 0, 0.35); sofa.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.3, 1.3), new THREE.MeshLambertMaterial({ color: '#44627e' }));
+    back.position.set(0, -0.55, 0.65); sofa.add(back);
+    sofa.position.set(base.x - 1.2, base.y - d / 2 + 1.4, base.z);
+    stageGroup.add(sofa);
+    const table = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 0.5), new THREE.MeshLambertMaterial({ color: '#7a5230' }));
+    table.position.set(base.x + 1.4, base.y - 0.6, base.z + 0.55);
+    stageGroup.add(table);
+    const rug = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.0, 0.06), new THREE.MeshLambertMaterial({ color: '#9c4b3f' }));
+    rug.position.set(base.x + 0.4, base.y + 0.9, base.z + 0.04);
+    stageGroup.add(rug);
+  }
+  return base;
+}
+
+function setupStage(shot) {
+  const base = shot.anchor ? decorPoint(shot.anchor) : null;
+  if (!base) return null;
+  const kind = shot.stage === 'living' ? 'living' : (shot.stage === 'bedroom' || shot.stage === 'bed') ? 'bedroom' : null;
+  if (kind) buildRoom(kind, base);
+  else while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
+  return base;
+}
+
 function activeShot(t) {
   let current = shots.shots[0];
   for (const shot of shots.shots) {
@@ -235,6 +319,15 @@ function planActors(shot) {
   const n = visible.length || 1;
   const sceneInfo = shot.scene || {};
   const interior = String(shot.set || '').includes('interior') || sceneInfo.pose === 'lie' || sceneInfo.pose === 'sleep';
+  if (shot.anchor) {
+    const base = decorPoint(shot.anchor);
+    return visible.map((name, i) => ({
+      name, interior: true,
+      x: base.x + (i - (n - 1) / 2) * 1.6,
+      y: base.y,
+      z: base.z + 0.02,
+    }));
+  }
   const spacing = interior ? 1.7 : 2.35;
   return visible.map((name, i) => ({
     name,
@@ -263,34 +356,36 @@ function setupShot(shot, t, u) {
     char.root.visible = true;
     char.root.position.x = actor.x;
     char.root.position.y = actor.y;
+    if (typeof actor.z === 'number') char.root.position.z = actor.z;
     char.root.rotation.z = actor.interior && !['lie', 'sleep'].includes(sceneInfo.pose) ? Math.PI / 2 : 0;
     const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
-    applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression);
+    applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression, actor.z);
   });
   return planned;
 }
 
-function applyPose(char, pose, index, t, u, expression) {
+function applyPose(char, pose, index, t, u, expression, floorZ) {
+  const baseZ = typeof floorZ === 'number' ? floorZ : 0;
   const phase = t * Math.PI * 2 * SWINGS_PER_SEC + index * 0.9;
   const envelope = 0.35 + 0.65 * Math.sin(Math.PI * clamp01(u));
   const swing = Math.sin(phase) * (pose === 'walk' ? 11 : 6) * envelope;
   const step = Math.sin(phase) * (pose === 'walk' ? 13 : 8) * envelope;
   char.root.rotation.y = 0;
-  char.root.position.z = 0;
+  char.root.position.z = baseZ;
   if (pose === 'lie' || pose === 'sleep') {
     char.root.rotation.y = Math.PI / 2;
-    char.root.position.z = 0.75;
+    char.root.position.z = baseZ + 0.75;
     char.pose({ hips: [0, 0, 0], torso: [0, 0, 0], head: [0, 0, 0], arm_L: [0, 0, 25], arm_R: [0, 0, -25], leg_L: [0, 0, 0], leg_R: [0, 0, 0] });
     char.setFace(pose === 'sleep' ? 'sleepy' : expression);
     return;
   }
   if (pose === 'sit') {
-    char.root.position.z = -0.45;
+    char.root.position.z = baseZ - 0.05;
     char.pose({ hips: [0, 0, 0], torso: [0, 0, 0], head: [Math.sin(phase * 0.5) * 2, 0, 0], arm_L: [0, 0, 22], arm_R: [0, 0, -22], leg_L: [70, 0, 0], leg_R: [70, 0, 0] });
     char.setFace(expression);
     return;
   }
-  char.root.position.z = Math.abs(Math.sin(phase)) * 0.045 * envelope;
+  char.root.position.z = baseZ + Math.abs(Math.sin(phase)) * 0.045 * envelope;
   char.pose({
     hips: [0, 0, Math.sin(phase * 0.5) * 1.2], torso: [0, Math.sin(phase * 0.5) * 1.8, 0],
     head: [Math.sin(phase * 0.7) * 3, Math.sin(phase * 0.4) * 2, 0],
@@ -323,12 +418,13 @@ function baseView(shot) {
     view = { cand: { loc: cam.loc, look: cam.look }, blocked: false, framed: true, fallback: false };
   } else {
     const establishing = shot.id <= 1 || /in this town/i.test(shot.caption || '') || sceneInfo.action === 'establish';
-    const radius = (establishing ? 13 : 7.5) * (35 / lens) + Math.max(0, planned.length - 1) * 1.2;
+    const indoor = Boolean(shot.anchor);
+    const radius = indoor ? 3.1 : (establishing ? 13 : 7.5) * (35 / lens) + Math.max(0, planned.length - 1) * 1.2;
     world.updateMatrixWorld(true);
     view = pickView({
       raycaster, meshes: decor.meshes, camera,
       headThree: b2t(target), target, radius,
-      count: 10, heights: [1.0, 1.35, 0.65],
+      count: indoor ? 8 : 10, heights: indoor ? [0.55, 0.9, 0.2] : [1.0, 1.35, 0.65],
     });
   }
   const entry = { view, lens, target };
@@ -400,6 +496,8 @@ function drawCaption(shot, t) {
 // ------------------------------------------------------------------ rendu
 function renderShot(shot, t, withCaption = true) {
   const u = clamp01((t - shot.t0) / Math.max(0.001, shot.t1 - shot.t0));
+  refreshDecorMatrix();
+  setupStage(shot);
   const planned = setupShot(shot, t, u);
   const shotInfo = placeCamera(shot, u);
   composer.render();
@@ -442,10 +540,31 @@ window.probeShot = (index) => {
     decorScale: +decor.scale.toFixed(5),
     decorBounds: decor.bounds,
     decorMeshes: decor.meshes.length,
+    feet: window.feetCheck(index),
+    stage: shot.stage || null,
+    anchor: shot.anchor || null,
+    feetZ: +(cast[(shot.cast || ['narrator'])[0]] ? cast[(shot.cast || ['narrator'])[0]].root.position.z : 0).toFixed(2),
     decorHidden: decor.hidden || 0,
     decorSize: decor.decorSize || null,
     data: outCanvas.toDataURL('image/jpeg', 0.88),
   };
+};
+
+window.feetCheck = (index) => {
+  const shot = shots.shots[index];
+  if (!shot) return { error: 'plan inconnu' };
+  const planned = planActors(shot);
+  const first = planned[0];
+  if (!first) return { error: 'aucun acteur' };
+  const feet = new THREE.Vector3(first.x, first.z, -first.y);   // blender -> three
+  const down = new THREE.Vector3(0, -1, 0);
+  const from = feet.clone().add(new THREE.Vector3(0, 1.5, 0));
+  raycaster.set(from, down);
+  raycaster.far = 8;
+  const targets = decor.allMeshes.concat(stageGroup.children);
+  const hits = raycaster.intersectObjects(targets, true);
+  const gap = hits.length ? +(1.5 - hits[0].distance).toFixed(3) : null;
+  return { feetZ: +first.z.toFixed(3), gap, hit: hits.length ? (hits[0].object?.name || 'mesh') : null };
 };
 
 window.sceneInfo = () => ({

@@ -187,6 +187,19 @@ def build(glb_path):
     for entry in decor:
         sets.setdefault(entry["zone"], {"nodes": []})["nodes"].append(entry["node"])
 
+    # Dalles plates (sols praticables) : support des ancres de tournage.
+    flat_slabs = []
+    for entry in meshes:
+        width = entry["max"][0] - entry["min"][0]
+        depth = entry["max"][2] - entry["min"][2]
+        height = entry["max"][1] - entry["min"][1]
+        if height <= 3 and width > 4 and depth > 4:
+            flat_slabs.append({
+                "node": entry["node"], "width": width, "depth": depth,
+                "center": entry["center"], "top": entry["max"][1],
+                "area": width * depth,
+            })
+
     # Socles et terrains plus grands que la ville : ils écrasent l'échelle et remplissent l'image.
     scale_x = max(1e-6, bounds["max"][0] - bounds["min"][0])
     scale_z = max(1e-6, bounds["max"][2] - bounds["min"][2])
@@ -212,8 +225,35 @@ def build(glb_path):
             tops.append(entry["max"][1])
     street_y = round(statistics.median(tops), 2) if tops else round(bounds["min"][1], 2)
 
+    # Ancres de tournage : un point extérieur sûr (plus grande dalle plate) et des points
+    # intérieurs décalés, exprimés dans les coordonnées du GLB (le rendu convertit).
+    anchors = {}
+    if flat_slabs:
+        main = max(flat_slabs, key=lambda item: item["area"])
+        anchors["outdoor"] = {
+            "name": "devant la maison",
+            "pos": [round(main["center"][0], 2), round(main["top"], 2), round(main["center"][2], 2)],
+            "slab": main["node"],
+        }
+        anchors["bedroom"] = {
+            "name": "chambre",
+            "pos": [round(main["center"][0] + main["width"] * 0.18, 2), round(main["top"], 2),
+                    round(main["center"][2], 2)],
+        }
+        anchors["living"] = {
+            "name": "salon",
+            "pos": [round(main["center"][0] - main["width"] * 0.18, 2), round(main["top"], 2),
+                    round(main["center"][2], 2)],
+        }
+        anchors["bed"] = {
+            "name": "au lit",
+            "pos": [round(main["center"][0] + main["width"] * 0.18, 2), round(main["top"], 2),
+                    round(main["center"][2] + main["width"] * 0.10, 2)],
+        }
+
     inventory = {
         "schema_version": "roblox.sets.v3",
+        "anchors": anchors,
         "decor_size": [round(scale_x, 1), round(bounds["max"][1] - bounds["min"][1], 1), round(scale_z, 1)],
         "street_y": street_y,
         "ground_slabs": len(tops),

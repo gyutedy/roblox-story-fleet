@@ -60,22 +60,57 @@ def _probe_sheet(entries, out_path, cols=5, cell=(216, 384)):
         y = (i // cols) * (cell[1] + 22)
         sheet.paste(thumb, (x, y))
         draw.text((x + 4, y + cell[1] + 4),
-                  "plan %d  t=%.1fs  %s%s" % (entry["id"], entry["t"], entry["verdict"],
-                                              "  CAM!" if entry["camBlocked"] else ""),
+                  "%d. %s  %s%s%s" % (entry["id"], str(entry.get("caption") or "")[:20], entry["verdict"],
+                                      "  CAM!" if entry["camBlocked"] else "",
+                                      "" if entry.get("feetGap") is None else "  pieds %+.2f" % entry["feetGap"]),
                   fill=(255, 220, 90) if entry["verdict"] == "OK" else (255, 90, 90))
     sheet.save(out_path, "JPEG", quality=88)
     return out_path
 
 
-def run_probe(sid, frames, runs_dir="", codebase_dir="") -> dict:
+def staged_shots(codebase_dir, fps=30):
+    """Quatre plans de contrôle posés sur les ancres du décor (devant la maison, chambre, salon, lit)."""
+    with open(os.path.join(codebase_dir, "sets.json"), "r", encoding="utf-8") as fh:
+        anchors = (json.load(fh) or {}).get("anchors") or {}
+    plan = [
+        ("devant la maison", "outdoor", anchors.get("outdoor"), "stand"),
+        ("dans la chambre", "bedroom", anchors.get("bedroom"), "stand"),
+        ("dans le salon", "living", anchors.get("living"), "stand"),
+        ("au lit il dort", "bed", anchors.get("bed"), "lie"),
+    ]
+    shots = []
+    for index, (label, stage, anchor, pose) in enumerate(plan):
+        if not anchor:
+            continue
+        shots.append({
+            "id": index + 1, "t0": float(index), "t1": float(index) + 1.0,
+            "set": "brookhaven", "camera": {"lens": 35, "move": "none"},
+            "cast": ["narrator"],
+            "face": {"expression": "sleepy" if pose == "lie" else "neutral", "talk": False, "blink": True, "look": [0, 0]},
+            "props": [], "sfx": [],
+            "scene": {"object": "none", "pose": pose, "action": "establish" if stage == "outdoor" else "idle"},
+            "stage": stage, "anchor": anchor.get("pos"),
+            "caption": label, "w0": 0, "w1": 0,
+        })
+    return {"schema_version": "roblox.shots.v1", "size": [1080, 1920], "fps": fps,
+            "duration_s": float(len(shots)), "shots": shots}
+
+
+def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict:
     """Rend quelques frames choisies pour juger décor + proportions + cadrage, sans vidéo."""
     from playwright.sync_api import sync_playwright
 
-    shots_path = os.path.join(runs_dir, sid, "shots_" + sid + ".json")
-    if not os.path.isfile(shots_path):
-        return {"ok": False, "error": "plan de plans introuvable", "verdict": "REJECT"}
-    with open(shots_path, "r", encoding="utf-8") as fh:
-        shots = json.load(fh)
+    if shots_doc is not None:
+        shots = shots_doc
+        os.makedirs(os.path.join(runs_dir, sid), exist_ok=True)
+        with open(os.path.join(runs_dir, sid, "shots_" + sid + ".json"), "w", encoding="utf-8") as fh:
+            json.dump(shots, fh, ensure_ascii=False, indent=2)
+    else:
+        shots_path = os.path.join(runs_dir, sid, "shots_" + sid + ".json")
+        if not os.path.isfile(shots_path):
+            return {"ok": False, "error": "plan de plans introuvable", "verdict": "REJECT"}
+        with open(shots_path, "r", encoding="utf-8") as fh:
+            shots = json.load(fh)
     web_dir = os.path.join(codebase_dir, "web")
     with open(os.path.join(web_dir, "shots.json"), "w", encoding="utf-8") as fh:
         json.dump(shots, fh, ensure_ascii=False)
@@ -114,14 +149,19 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="") -> dict:
                 with open(path, "wb") as fh:
                     fh.write(base64.b64decode(probe["data"].split(",", 1)[1]))
                 deviation = _uniformity(path)
-                verdict = "OK" if deviation >= 6 and not probe["camBlocked"] and probe["headOnScreen"] else "REVOIR"
+                feet = probe.get("feet") or {}
+                gap = feet.get("gap")
+                planted = gap is not None and abs(gap) <= 0.05
+                verdict = "OK" if deviation >= 6 and not probe["camBlocked"] and probe["headOnScreen"] and planted else "REVOIR"
                 entries.append({
                     "index": index, "id": probe["id"], "t": probe["t"],
                     "caption": probe["caption"], "scene": probe.get("scene"),
                     "cast": probe.get("cast"), "loc": probe["loc"], "look": probe["look"],
                     "lens": probe["lens"], "camBlocked": probe["camBlocked"],
                     "camFallback": probe["camFallback"], "headOnScreen": probe["headOnScreen"],
-                    "deviation": round(deviation, 2), "verdict": verdict, "path": path,
+                    "deviation": round(deviation, 2), "feetGap": gap,
+                    "feetZ": feet.get("feetZ"), "planted": planted,
+                    "verdict": verdict, "path": path,
                 })
     except Exception as exc:  # noqa: BLE001
         errors.append(str(exc)[:600])
@@ -289,8 +329,12 @@ def main():
     parser.add_argument("--runs-dir", default="")
     parser.add_argument("--codebase-dir", default="")
     parser.add_argument("--frames", default="", help="mode sonde : N plans au hasard, ou une liste 3,7,12")
+    parser.add_argument("--anchors", action="store_true", help="mode ancres : devant la maison, chambre, salon, lit")
     args = parser.parse_args()
-    if args.frames:
+    if args.anchors:
+        result = run_probe(args.sid, "4", args.runs_dir, args.codebase_dir,
+                           shots_doc=staged_shots(args.codebase_dir))
+    elif args.frames:
         result = run_probe(args.sid, args.frames, args.runs_dir, args.codebase_dir)
     else:
         result = run(args.sid, args.limit, args.runs_dir, args.codebase_dir)

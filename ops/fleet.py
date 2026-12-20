@@ -109,7 +109,7 @@ def summarize(result, stage, sid):
     return "\n".join(parts)
 
 
-def run_stage(state, stage, premise, language, sid, limit, frames=""):
+def run_stage(state, stage, premise, language, sid, limit, frames="", anchors=False):
     if state.get("busy") and state.get("status") in ("running", "started"):
         state["status"] = "busy"
         state["last"] = "Une frégate est déjà en cours. Tape /statut."
@@ -159,7 +159,10 @@ def run_stage(state, stage, premise, language, sid, limit, frames=""):
             result = voice.run(sid, language, str(RUNS), raw_base())
         elif stage == "F03":
             import render
-            if frames:
+            if anchors:
+                result = render.run_probe(sid, "4", str(RUNS), str(CODEBASE),
+                                          shots_doc=render.staged_shots(str(CODEBASE)))
+            elif frames:
                 result = render.run_probe(sid, frames, str(RUNS), str(CODEBASE))
             else:
                 result = render.run(sid, int(limit or 0), str(RUNS), str(CODEBASE))
@@ -195,7 +198,7 @@ def apply_action(args):
     state = load_state()
     action = args.action
     if action == "run":
-        state = run_stage(state, args.stage.upper(), args.premise, args.language, args.sid, args.limit, args.frames)
+        state = run_stage(state, args.stage.upper(), args.premise, args.language, args.sid, args.limit, args.frames, args.anchors)
     elif action == "langue":
         if args.language in LANGUAGES:
             state["language"] = args.language
@@ -286,6 +289,7 @@ def main():
     parser.add_argument("--threshold", default="")
     parser.add_argument("--title", default="")
     parser.add_argument("--frames", default="")
+    parser.add_argument("--anchors", action="store_true")
     args = parser.parse_args()
 
     state = apply_action(args)

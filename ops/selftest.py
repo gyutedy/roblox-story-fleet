@@ -194,6 +194,13 @@ def test_probe_helpers():
     check("frame unie rejetée (< 6)", render._uniformity(str(flat)) < 6, render._uniformity(str(flat)))
     check("frame structurée acceptée", render._uniformity(str(scene)) > 20, render._uniformity(str(scene)))
 
+    staged = render.staged_shots(str(Path(__file__).resolve().parent.parent / "F03_FULGUR" / "CODEBASE"))
+    stages = [shot["stage"] for shot in staged["shots"]]
+    check("ancres : 4 plans posés", stages == ["outdoor", "bedroom", "living", "bed"], stages)
+    check("ancres : le lit couche l'acteur",
+          [s["scene"]["pose"] for s in staged["shots"] if s["stage"] == "bed"] == ["lie"])
+    check("ancres : chaque plan a une position", all(shot.get("anchor") for shot in staged["shots"]))
+
 
 def test_frames_handoff():
     """F03 et F04 sont deux runs CI : les frames doivent passer par la Release."""
