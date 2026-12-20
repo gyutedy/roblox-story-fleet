@@ -1,16 +1,17 @@
 {
   "schema_version": "roblox.fleet.v1",
-  "language": "",
-  "premise": "",
-  "sid": "",
-  "story_id": "",
+  "language": "en",
+  "premise": "In this town, the last person awake is erased from every memory by morning.",
+  "sid": "e91d9961086d",
+  "story_id": "e91d9961086d",
   "busy": false,
   "current": "",
   "gate": "ouvert",
-  "status": "done",
-  "last": "",
+  "status": "attente",
+  "last": "F01 REJECT\nerror: réponse Hydrogen vide\ngaps: ['hydrogen_unavailable']\nRelance /run F01 après correction.",
   "alert_threshold_usd": 1.0,
   "total_usd": 0.0,
-  "runs": 0,
-  "updated_at": ""
+  "runs": 1,
+  "last_elapsed_s": 6.3,
+  "updated_at": "2026-12-20T15:05:09.902169+00:00"
 }
