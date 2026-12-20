@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "schema_version": "roblox.render.v1",
+  "id": "e91d9961086d",
+  "video_url": "https://github.com/gyutedy/roblox-story-fleet/releases/download/e91d9961086d/video_916_e91d9961086d.mp4",
+  "wide_url": "https://github.com/gyutedy/roblox-story-fleet/releases/download/e91d9961086d/video_169_e91d9961086d.mp4",
+  "sheet_url": "https://github.com/gyutedy/roblox-story-fleet/releases/download/e91d9961086d/sheet_e91d9961086d.jpg",
+  "duration_s": 30.397,
+  "audio_duration_s": 30.397,
+  "frames": 927,
+  "resolution": [
+    1080,
+    1920
+  ],
+  "wide_resolution": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "variants": [
+    "9:16",
+    "16:9"
+  ],
+  "audio": "AAC -14 LUFS",
+  "checks": {
+    "captions_in_frame": true,
+    "duration_verified": true,
+    "audio_covered": true,
+    "resolution_verified": true,
+    "wide_verified": true,
+    "categories": [
+      "CLIP",
+      "POSE",
+      "FACE",
+      "DETAIL",
+      "CAMERA",
+      "LIGHT",
+      "CONTINUITY"
+    ],
+    "every_frame_previewed": false,
+    "sheets_opened": 0
+  },
+  "qa_score": 0,
+  "qa_note": "assemblement vérifié (mesures), revue visuelle des planches non exécutée",
+  "not_verified": [
+    "revue visuelle des planches de 30 frames (agent)",
+    "mouvement vu à vitesse réelle",
+    "mix écouté par l'opérateur"
+  ],
+  "last_good_version_kept": true,
+  "gaps": [],
+  "verdict": "KEEP"
+}

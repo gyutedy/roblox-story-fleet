@@ -8,10 +8,10 @@
   "current": "",
   "gate": "valide",
   "status": "done",
-  "last": "Gate validé.\nvalidé par l'opérateur via /oui le 2026-12-20T20:09:48.217778+00:00\nverdict : KEEP",
+  "last": "F04 KEEP\nduration_s: 30.397\nframes: 927\nvideo_url: https://github.com/gyutedy/roblox-story-fleet/releases/download/e91d9961086d/video_916_e91d9961086d.mp4\nwide_url: https://github.com/gyutedy/roblox-story-fleet/releases/download/e91d9961086d/video_169_e91d9961086d.mp4\nsheet_url: https://github.com/gyutedy/roblox-story-fleet/releases/download/e91d9961086d/sheet_e91d9961086d.jpg",
   "alert_threshold_usd": 1.0,
   "total_usd": 0.0,
-  "runs": 10,
-  "last_elapsed_s": 1538.9,
-  "updated_at": "2026-12-20T20:09:48.218336+00:00"
+  "runs": 11,
+  "last_elapsed_s": 33.2,
+  "updated_at": "2026-12-20T20:17:59.166221+00:00"
 }

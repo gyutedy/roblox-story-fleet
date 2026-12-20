@@ -1,0 +1,17 @@
+{
+  "schema_version": "roblox.fleet.v1",
+  "language": "en",
+  "premise": "In this town, the last person awake is erased from every memory by morning.",
+  "sid": "e91d9961086d",
+  "story_id": "e91d9961086d",
+  "busy": false,
+  "current": "",
+  "gate": "valide",
+  "status": "done",
+  "last": "F04 KEEP\nduration_s: 30.397\nframes: 927\nvideo_url: https://github.com/gyutedy/roblox-story-fleet/releases/download/e91d9961086d/video_916_e91d9961086d.mp4\nwide_url: https://github.com/gyutedy/roblox-story-fleet/releases/download/e91d9961086d/video_169_e91d9961086d.mp4\nsheet_url: https://github.com/gyutedy/roblox-story-fleet/releases/download/e91d9961086d/sheet_e91d9961086d.jpg",
+  "alert_threshold_usd": 1.0,
+  "total_usd": 0.0,
+  "runs": 11,
+  "last_elapsed_s": 33.2,
+  "updated_at": "2026-12-20T20:17:59.166221+00:00"
+}
