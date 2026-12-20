@@ -5,7 +5,7 @@
     1920
   ],
   "fps": 30,
-  "duration_s": 2.0,
+  "duration_s": 4.0,
   "shots": [
     {
       "id": 1,
@@ -33,18 +33,15 @@
       "scene": {
         "object": "none",
         "pose": "stand",
-        "action": "idle"
+        "action": "establish"
       },
-      "stage": "street",
+      "stage": "outdoor",
       "anchor": [
-        -324.35,
-        43.79,
-        328.11
+        -339.64,
+        48.92,
+        349.71
       ],
-      "facing": [
-        0.222,
-        0.975
-      ],
+      "facing": null,
       "caption": "devant la maison",
       "w0": 0,
       "w1": 0
@@ -77,17 +74,92 @@
         "pose": "stand",
         "action": "idle"
       },
-      "stage": "green",
+      "stage": "bedroom",
       "anchor": [
-        -314.04,
-        43.79,
-        323.65
+        -324.06,
+        48.92,
+        349.71
       ],
-      "facing": [
-        -0.984,
-        -0.178
+      "facing": null,
+      "caption": "dans la chambre",
+      "w0": 0,
+      "w1": 0
+    },
+    {
+      "id": 3,
+      "t0": 2.0,
+      "t1": 3.0,
+      "set": "brookhaven",
+      "camera": {
+        "lens": 35,
+        "move": "none"
+      },
+      "cast": [
+        "narrator"
       ],
-      "caption": "dans un espace vert",
+      "face": {
+        "expression": "neutral",
+        "talk": false,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "none",
+        "pose": "stand",
+        "action": "idle"
+      },
+      "stage": "living",
+      "anchor": [
+        -355.22,
+        48.92,
+        349.71
+      ],
+      "facing": null,
+      "caption": "dans le salon",
+      "w0": 0,
+      "w1": 0
+    },
+    {
+      "id": 4,
+      "t0": 3.0,
+      "t1": 4.0,
+      "set": "brookhaven",
+      "camera": {
+        "lens": 35,
+        "move": "none"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "face": {
+        "expression": "sleepy",
+        "talk": false,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "none",
+        "pose": "lie",
+        "action": "idle"
+      },
+      "stage": "bed",
+      "anchor": [
+        -324.06,
+        48.92,
+        358.37
+      ],
+      "facing": null,
+      "caption": "au lit il dort",
       "w0": 0,
       "w1": 0
     }

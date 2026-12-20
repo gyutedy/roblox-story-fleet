@@ -2,8 +2,8 @@
   "ok": true,
   "id": "e91d9961086d",
   "mode": "probe",
-  "requested": "2",
-  "frames": 2,
+  "requested": "4",
+  "frames": 4,
   "scene": {
     "decor": "brookhaven",
     "fallback": false,
@@ -21,9 +21,9 @@
       ]
     },
     "meshes": 187,
-    "shotCount": 2,
+    "shotCount": 4,
     "fps": 30,
-    "duration": 2
+    "duration": 4
   },
   "entries": [
     {
@@ -34,29 +34,29 @@
       "scene": {
         "object": "none",
         "pose": "stand",
-        "action": "idle"
+        "action": "establish"
       },
       "cast": [
         "narrator"
       ],
       "loc": [
-        4.17,
-        -21.26,
-        0.6
+        -20.34,
+        -58.93,
+        3.07
       ],
       "look": [
-        6.17,
-        -12.48,
-        -6.77
+        -20.34,
+        -49.93,
+        2.37
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": false,
-      "deviation": 63.79,
-      "feetGap": -0.063,
-      "feetZ": -6.729,
-      "planted": true,
+      "deviation": 60.85,
+      "feetGap": null,
+      "feetZ": 0.687,
+      "planted": false,
       "verdict": "REVOIR",
       "path": "probe_00.jpg"
     },
@@ -64,7 +64,7 @@
       "index": 1,
       "id": 2,
       "t": 1.5,
-      "caption": "dans un espace vert",
+      "caption": "dans la chambre",
       "scene": {
         "object": "none",
         "pose": "stand",
@@ -74,25 +74,93 @@
         "narrator"
       ],
       "loc": [
-        32.9,
-        -3.15,
-        0.6
+        -2,
+        -425.4,
+        2.35
       ],
       "look": [
-        24.04,
-        -4.75,
-        -6.77
+        0.1,
+        -420.5,
+        1.7
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
-      "headOnScreen": false,
-      "deviation": 76.35,
-      "feetGap": -0.046,
-      "feetZ": -9.013,
-      "planted": true,
+      "headOnScreen": true,
+      "deviation": 15.15,
+      "feetGap": 0.399,
+      "feetZ": 0.046,
+      "planted": false,
       "verdict": "REVOIR",
       "path": "probe_01.jpg"
+    },
+    {
+      "index": 2,
+      "id": 3,
+      "t": 2.5,
+      "caption": "dans le salon",
+      "scene": {
+        "object": "none",
+        "pose": "stand",
+        "action": "idle"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        -2,
+        -425.4,
+        2.35
+      ],
+      "look": [
+        0.1,
+        -420.5,
+        1.7
+      ],
+      "lens": 35,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 15.15,
+      "feetGap": -0.015,
+      "feetZ": 0.02,
+      "planted": true,
+      "verdict": "OK",
+      "path": "probe_02.jpg"
+    },
+    {
+      "index": 3,
+      "id": 4,
+      "t": 3.5,
+      "caption": "au lit il dort",
+      "scene": {
+        "object": "none",
+        "pose": "lie",
+        "action": "idle"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        -2,
+        -425.4,
+        2.35
+      ],
+      "look": [
+        0.1,
+        -420.5,
+        1.7
+      ],
+      "lens": 35,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": true,
+      "deviation": 15.15,
+      "feetGap": -0.325,
+      "feetZ": 0.77,
+      "planted": false,
+      "verdict": "REVOIR",
+      "path": "probe_03.jpg"
     }
   ],
   "sheet": "probe_e91d9961086d.jpg",
