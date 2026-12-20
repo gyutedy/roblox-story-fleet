@@ -15,7 +15,7 @@ Ce projet produit des shorts Roblox « In this town / In this world » originals
 
 ## Interface
 
-Telegram pilote l'exécution : `/run F01 <règle>`, `/gate`, `/oui`, `/statut`, `/budget`. Antigravity peut utiliser Hydrogen avec son propre compte pour écrire ou améliorer les règles et les scripts, sans toucher aux secrets.
+Telegram pilote l'exécution : `/langue`, `/run F01 <règle>`, `/titre N`, `/run F02`..`F04`, `/gate`, `/oui`, `/non`, `/statut`, `/budget`. Antigravity peut utiliser Hydrogen avec son propre compte pour écrire ou améliorer les règles et les scripts, sans toucher aux secrets.
 
 ## Références
 

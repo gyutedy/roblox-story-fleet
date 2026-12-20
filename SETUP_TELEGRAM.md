@@ -41,9 +41,25 @@ Aucune valeur n'est stockée dans le dépôt.
 /start
 /langue en
 /run F01 In this town, nobody is allowed to touch the ground
+/titre 3
 /gate
 /oui
 /run F02
+/run F03
+/oui
+/run F04
 ```
 
-La langue est **toujours redemandée** avant chaque F01 : `/langue en | fr | de`. Aucun job sur ton PC : tout tourne sur GitHub Actions. `/budget` affiche le coût, `/seuil 1` pose une alerte.
+La langue est **toujours redemandée** avant chaque F01 : `/langue en | fr | de`. Aucun job sur ton PC : tout tourne sur GitHub Actions. `/budget` affiche le temps de job cumulé (runners publics : coût réel 0), `/seuil 1` pose une alerte.
+
+## 6. Vérifier avant de dépenser un run
+
+```bash
+python ops/selftest.py
+```
+
+Doit finir sur `PASS — tous les garde-fous sont actifs`. Ce script tourne aussi à chaque push (`deploy.yml`), donc un push rouge signifie que la flotte est cassée : ne lance pas de `/run`.
+
+## 7. Historique
+
+Modal a été utilisé jusqu'au 20/12/2026 puis abandonné (fin des crédits gratuits). Les fichiers sont dans `archive/modal/` ; aucun workflow ne les exécute et les secrets Modal ne sont plus nécessaires.

@@ -66,12 +66,12 @@ Gardien prévu : `check-in` (schéma, clés, fichiers, anti-5-mots) / `check-out
 
 ## 4. Commandes et gates
 
-Actives : `/start`, `/aide`, `/langue en|fr|de`, `/run F01 <règle>`, `/run F02`, `/run F03`, `/run F04`, `/gate`, `/oui`, `/non`, `/statut`, `/budget`, `/seuil N`, `/abort`, `/deploy`.
+Actives : `/aide`, `/langue en|fr|de`, `/run F01 <règle>`, `/titre N`, `/run F02`, `/run F03`, `/run F04`, `/gate`, `/oui`, `/non`, `/statut`, `/budget`, `/seuil N`, `/abort`.
 
-Prévues (non câblées) : `/script`, `/audio`, `/align`, `/transcris`. Alias non déclarés présents dans le code : `/help`, `/status`, `/cout`, `/limite`, `/stop`, `/language`, et `oui`/`non` sans slash — à déclarer ou supprimer.
+Non câblées (prévues) : `/script`, `/audio`, `/align`, `/transcris`, `/deploy`. Alias tolérés dans le Worker : `/help`, `/status`, `/limite`, `/stop`, `/language`, et `oui`/`non` sans slash.
 
 Gates retenus :
-1. Après F01 : lecture humaine du script et des `gaps[]`, puis `/oui` → `gate=valide` ; `/non` → `ouvert`.
+1. Après F01 : l'opérateur lit le script et les `gaps[]`, peut changer de titre avec `/titre N`, puis `/oui` → `gate=valide` et `jaw_drop_test` horodaté dans `story_<sid>.json` ; `/non` → `gate=ouvert` et `verdict=REJECT`.
 2. Après F03 : gate storyboard avant F04.
 
 Vocabulaire de statut retenu : **`running | attente | done | error`**, avec `gate_required` et `busy` pour les refus de lancement. En `attente`, `/statut` affiche la dernière erreur et invite à relancer `/run F01` ou `/run F02`.
@@ -86,12 +86,17 @@ Ops : `gh workflow run fleet.yml` (ou `workflow_dispatch` depuis l'onglet Action
 - three.js + Playwright/Chromium + ffmpeg ; pas de Blender, pas de Remotion, pas de générateur d'images.
 - `window.renderFrame(t)` → JPEG → `image2pipe` → H.264 crf 18, 30 fps, `+faststart`.
 - Rendu par parties, reprise des parties existantes, concaténation avec ré-encode, vérification frames/durée.
-- Aperçu 360×640 ; planches de 30 frames (6×5) numérotées ; QA sur chaque frame.
-- Final 1080×1920, 30 fps, AAC -14 LUFS ; variante 16:9 depuis le même plan.
+- Planches de 30 frames (6×5) numérotées (`storyboard_<sid>.jpg`), une par tranche de 30 frames.
+- Final 1080×1920, 30 fps, AAC -14 LUFS ; variante 16:9 par **recadrage** d'une bande 16:9 (`crop=1080:608`, calée à 30 % du haut), jamais par étirement.
+- Captions : brûlées par F03 dans le canvas (fenêtre de 3 mots, mot actif en jaune) à partir des temps réels `voice_<sid>.json → words[]` ; F04 les vérifie, il ne les rajoute pas.
+- Timeline : `ops/timeline.py` garantit des plans contigus (aucun chevauchement), 18–30 plans/minute, aucun plan > 4,5 s, bornes alignées sur la grille de 30 fps, mouvement de caméra différent d'un plan à l'autre.
+- Honnêteté F04 : refus si les frames rendues ne couvrent pas la voix (`frames/30 + 0,5 < durée audio`), et `not_verified[]` liste explicitement ce qui n'a pas été contrôlé à l'œil.
 
 Règles visuelles : `fit(box)`, safe area 6 % haut/côtés, bande de captions sous 66,5 % avec baseline 71 %, lentille 24-50, caméra ≥ 0,4 d'un mesh et ≥ 0,35 au-dessus du sol, deux transitions seulement, mouvement dans ≥ 2/3 des plans, pas deux fois le même angle. Look : `NoToneMapping`, pas d'ACES, bloom ≥ 1,15, matériaux mats, peau roughness ≈ 0,78, cheveux ≈ 0,68, soleil blanc, ciel bleu, ombres grises douces, clé à 45° + rim. Visages Roblox acceptés ; stickers mats avec `alphaTest`, exclus du GTAO, taille ≈ 0,9×, centrés 0,04 sous le centre, couche `talk/blink/look` sur le mot.
 
-Silences retenus : début `-50 dB`, internes `-45 dB` / 0,25 s minimum. La valeur `-38 dB d=0.18` de `CONTRACTS.md` est obsolète (voir dette).
+Silences retenus : début `-50 dB`, internes `-45 dB` / 0,25 s minimum.
+
+Voix : le TTS sort en 24 kHz, donc le filtre est `asetrate=24000*1,35` (et non `44100*1,35`, qui donnait un pitch ×2,48) puis `atempo=1,25/1,35`. Voir `ops/voice.py` (`ASETRATE`).
 
 ## 6. Propriétaires du détail
 
@@ -110,24 +115,23 @@ Silences retenus : début `-50 dB`, internes `-45 dB` / 0,25 s minimum. La valeu
 
 ## 7. État réel
 
-- **Opérationnel** : F00 (bot webhook, gates, attente, budget), F01 (Hydrogen + attente + contrôle 10 titres), F02 (TTS + alignement + garde-fou).
-- **Rendu opérationnel avec le kit Roblox** : F03 (`f03_render`, moteur `roblox_kit_v7`, `chars.js` + `suburb.js` + `look.js` + visages stickers, Chromium/SwiftShader CPU sur GitHub Actions, kit stable `buildSuburb` restauré (GLB Brookhaven en inventaire), frames JPEG + `review_<sid>.json`) et F04 (`f04_deliver`, mux ffmpeg, MP4 9:16/16:9 + planche + `render_<sid>.json`). Test réel : 150 frames / 5 s, `verdict: KEEP`.
-- **Non câblés** : `/script`, `/audio`, `/align`, le pont Gemini, le gardien `MRM_CUSTOS.py` équivalent, `check_codex.py`, `TRACKING/CODEX_LOG.md`, les dossiers `IN/` et `OUT/`.
-- Les mentions « rien n'est codé » dans `BLUEPRINT.md` et `CODEX.md` sont **obsolètes**.
+- **Exécution** : GitHub Actions (`fleet.yml`) pour F01–F04, Cloudflare Worker (`edge/worker.js`) pour le bot. **Modal est abandonné** (plus de crédits gratuits) ; le code Modal est dans `archive/modal/` et n'est plus importé.
+- **Opérationnel** : F00 (bot edge, gates, `/titre`, budget = temps de job), F01 (Hydrogen + contrôle 10 titres + anti-5-mots réel), F02 (TTS + pitch corrigé + alignement + timeline vérifiée), F03 (kit three.js `roblox_kit_v8`, captions synchronisées mot à mot), F04 (mux + 16:9 recadré + refus si les frames ne couvrent pas la voix).
+- **Auto-tests** : `python ops/selftest.py` (timeline, anti-copie, état flotte, garde-fous de livraison) et `python ops/timeline.py --selftest`, exécutés par `deploy.yml` à chaque push.
+- **Inventaire des décors** : `python ops/assets.py` régénère `F03_FULGUR/CODEBASE/sets.json` depuis le GLB, sans Modal (sortie identique à l'ancienne app).
+- **Non câblés** : `/script`, `/audio`, `/align`, `/deploy`, la revue visuelle automatisée des planches, les dossiers `IN/` et `OUT/`.
+- Le rendu de décor reste `kit/examples/suburb.js` (100 % code) ; Brookhaven n'est qu'un inventaire de référence, pas la scène rendue.
 
 ## 8. Dette et incohérences à résoudre
 
 1. `F01_CERVEAU/REFERENCE.md` manquant (convention OMNIS).
-2. Les cinq `*-gemini/REFERENCE.md` plats doivent devenir des `*-gemini/references/` ou être supprimés au profit de la racine.
-3. `RITES.md` omet `/langue` et déclare `/transcris` non câblé.
-4. Aliases non déclarés dans le code (`/help`, `/status`, `/cout`, `/limite`, `/stop`, `/language`, `oui`, `non`).
-5. `CONTRACTS.md` : `silence_crosscheck` obsolète ; `en_us` non modélisé ; `language`/`provider` absents du schéma story.
-6. Noms de sortie F04 divergents : `roblox.render.v1` / `render_<sid>.json` / `render.json`.
-7. Noms de secret divergents : `TG_WEBHOOK_SECRET` / `TELEGRAM_WEBHOOK_SECRET`.
-8. `RITES.md` classe `roblox-spend` et `roblox-bot-lock` comme Volumes au lieu de Dicts.
-9. Aucune vérification finale automatique (`check_codex.py`, gardien) ; aucun `opencode.jsonc` dans le dépôt.
-10. Règle de branche dédiée (OMNIS `codex/light-*`) non adoptée.
-11. Sources externes (`transcritpt.txt`, ZIP, MURUS, OMNIS) citées mais non embarquées.
+2. Les `*-gemini/REFERENCE.md` plats doivent devenir des `*-gemini/references/` ou être supprimés au profit de la racine.
+3. `CONTRACTS.md` : `silence_crosscheck` encore décrit en `-38 dB` ; `en_us` non modélisé.
+4. La revue visuelle des planches n'est pas automatisée : F04 déclare honnêtement `not_verified[]`.
+5. `GEMINI_MODEL` par défaut `gemini-4-hydrogen` n'est pas le modèle réellement observé (`gemini-3.1-flash-lite`) : à fixer dans les variables du dépôt.
+6. Le GLB Brookhaven (28 Mo) est commité alors que le rendu ne l'utilise pas : à déplacer vers une Release.
+7. Règle de branche dédiée (OMNIS `codex/light-*`) non adoptée.
+8. Sources externes (`transcritpt.txt`, ZIP, MURUS, OMNIS) citées mais non embarquées.
 
 ## 9. Auto-vérification finale
 

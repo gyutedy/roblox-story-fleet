@@ -19,12 +19,13 @@ Livrer un MP4 vérifié et rejouable, plus son rapport de qualité et ses leçon
 
 ## Séquence
 
-1. Reprendre les frames de F03, brûler les captions mot par mot (mot actif coloré, à 71–74 % de la hauteur).
-2. Muxer voix + SFX + musique (-14 LUFS), H.264 `+faststart`, AAC, 30 fps.
-3. Fabriquer la variante 16:9 depuis le même plan ; vérifier les deux résolutions.
-4. QA : timing, score mesuré, revue visuelle par catégories ; corriger les plans cassés seulement, puis réassembler avec ré-encode.
-5. Écrire `roblox.render.v1`, `verdict`, `gaps`, `qa_score`, ` lessons.md`.
-6. Envoyer les liens Release GitHub au bot ; le rapport indique ce qui a été vérifié et ce qui ne l'a pas été.
+1. Reprendre les frames de F03 : les captions y sont déjà brûlées (fenêtre de 3 mots, mot actif coloré à 71 % de la hauteur, temps réels de `voice_<sid>.json`). F04 ne les rajoute pas : il vérifie que chaque plan en porte une (`checks.captions_in_frame`).
+2. Vérifier l'honnêteté du run : `frames/30 + 0,5 >= durée audio`, sinon `REJECT` explicite (`frames insuffisantes`).
+3. Muxer voix + SFX + musique (-14 LUFS), H.264 `+faststart`, AAC, 30 fps.
+4. Fabriquer la variante 16:9 par **recadrage** (`crop=1080:608` calée à 30 % du haut, puis `scale=1920:1080`) ; vérifier les deux résolutions. Jamais d'étirement.
+5. QA : timing et mesures automatiques ; la revue visuelle par catégories n'est pas automatisée, donc elle est déclarée dans `not_verified[]`, jamais présentée comme faite.
+6. Écrire `roblox.render.v1` (`checks`, `not_verified`, `verdict`, `gaps`), puis `lessons.md`.
+7. Envoyer les liens Release GitHub au bot ; le rapport indique ce qui a été vérifié et ce qui ne l'a pas été.
 
 ## Références
 

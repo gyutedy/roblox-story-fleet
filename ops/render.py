@@ -17,14 +17,14 @@ def _report(sid, frames, expected, fps, errors):
         "frames": frames,
         "expected_frames": expected,
         "resolution": [1080, 1920],
-        "engine": "roblox_kit_v7",
+        "engine": "roblox_kit_v8",
         "fps": fps,
         "verdict": "KEEP" if frames == expected and not errors else "REJECT",
         "gaps": errors[:20],
     }
 
 
-def run(sid, limit=60, runs_dir="", codebase_dir="") -> dict:
+def run(sid, limit=0, runs_dir="", codebase_dir="") -> dict:
     errors = []
     written = 0
     fps = 30
@@ -45,6 +45,16 @@ def run(sid, limit=60, runs_dir="", codebase_dir="") -> dict:
             fh.write(raw)
     else:
         errors.append("plan de plans introuvable")
+
+    # mots réels pour les captions synchronisées (F03 les brûle dans le canvas)
+    voice_path = os.path.join(runs_dir, sid, "voice_" + sid + ".json")
+    if os.path.isfile(voice_path):
+        with open(voice_path, "r", encoding="utf-8") as fh:
+            voice_doc = json.load(fh)
+        with open(os.path.join(web_dir, "words.json"), "w", encoding="utf-8") as fh:
+            json.dump({"words": voice_doc.get("words") or []}, fh, ensure_ascii=False)
+    else:
+        errors.append("voice_" + sid + ".json introuvable : captions non synchronisées")
 
     sets_path = os.path.join(codebase_dir, "sets.json")
     if os.path.isfile(sets_path):
@@ -128,7 +138,7 @@ def run(sid, limit=60, runs_dir="", codebase_dir="") -> dict:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--sid", required=True)
-    parser.add_argument("--limit", type=int, default=60)
+    parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--runs-dir", default="")
     parser.add_argument("--codebase-dir", default="")
     args = parser.parse_args()

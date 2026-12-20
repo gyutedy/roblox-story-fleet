@@ -22,11 +22,11 @@ Construire le monde et rendre les frames. Tout est géométrie et matériaux gé
 
 1. Lire `roblox.shots.v1`, charger le kit (corps, tête, cheveux, ville, expressions).
 2. Construire le **kit partagé** une fois, puis poser les acteurs et accessoires plan par plan.
-3. Cadrer chaque plan avec `fit(box)` ; vérifier le safe area (haut et côtés 6 %, bande de captions en dessous de 66,5 %).
+3. Cadrer chaque plan avec les clés explicites de `shots[].camera` (`move`, `yaw`, `pitch`, `lens`) : la caméra se place librement pour voir la ligne voulue ; `fit(box)` reste la cible à long terme, pas un prérequis du rendu actuel.
 4. Rendre une still au milieu de chaque plan ; planche 8–12 frames, corrections en une passe.
 5. Storyboard complet : une frame par plan avec caption ; envoyer au gate `/oui`.
-6. Après validation : ajouter mouvement, lip-sync et effets ; rendre par parties sur GitHub Actions/SwiftShader CPU.
-7. Écrire `roblox.render.v1` partiel dans `runs/<sid>/` pour F04.
+6. Captions brûlées par le canvas F03 à partir des temps réels (`voice_<sid>.json` → `words[]`, index `w0`/`w1`) : fenêtre de 3 mots, mot actif en jaune, baseline 71 %.
+7. Rendu complet sur GitHub Actions (Chromium/SwiftShader CPU), puis écrire `roblox.render.v1` partiel dans `runs/<sid>/` pour F04.
 
 ## Références
 

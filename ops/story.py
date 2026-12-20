@@ -10,6 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCES = ROOT / "F01_CERVEAU" / "references"
+FINGERPRINT = ROOT / "F01_CERVEAU" / "CODEBASE" / "samples_ngrams.json"
+
+SENTENCE_SPLIT = re.compile(r"(?<=[.!?\u2026])[\u201d\"]?\s+")
 
 
 def read(path):
@@ -26,27 +29,104 @@ def extract_json(text):
     return json.loads(match.group(0))
 
 
-def five_word_check(narration, out_dir=""):
-    samples_path = os.path.join(out_dir, "SAMPLES.txt")
-    if not os.path.isfile(samples_path):
-        return []
-    samples = read(samples_path)
-    if "AUCUN_ECHANTILLON" in samples:
-        return []
-    sample_grams = set()
-    for text in [samples]:
-        words = re.findall(r"[a-z0-9']+", text.lower())
-        for i in range(len(words) - 4):
-            sample_grams.add(" ".join(words[i : i + 5]))
+def _sentences(text):
+    text = str(text).replace("\u2019", "'").replace("\u2018", "'")
+    return [part.strip() for part in SENTENCE_SPLIT.split(text) if re.search(r"[A-Za-z\u00c0-\u017f]", part)]
+
+
+def _tokens(text):
+    """Découpe en mots (lettres accentuées, chiffres, apostrophe, tiret)."""
+    tokens, current = [], []
+    for char in str(text).lower():
+        if char.isalnum() or char in "'-":
+            current.append(char)
+        elif current:
+            tokens.append("".join(current))
+            current = []
+    if current:
+        tokens.append("".join(current))
+    return tokens
+
+
+def _grams(text, n=5):
+    """Runs de n mots à l'intérieur d'une phrase (un run ne traverse pas un point)."""
+    grams = []
+    for sentence in _sentences(text):
+        tokens = _tokens(sentence)
+        grams += [" ".join(tokens[i:i + n]) for i in range(len(tokens) - n + 1)]
+    return grams
+
+
+def _gram_hash(gram):
+    return hashlib.sha1(gram.encode("utf-8")).hexdigest()[:12]
+
+
+def load_fingerprint():
+    if not FINGERPRINT.is_file():
+        return None
+    with open(FINGERPRINT, "r", encoding="utf-8") as fh:
+        return json.load(fh).get("hashes") or None
+
+
+def five_word_check(narration):
+    """Anti-recopiage : runs de 5 mots partagés avec les échantillons (empreintes seules).
+
+    Retourne (hits, statut). Un run présent dans 2 échantillons ou plus est une phrase
+    maison ("and there's only one rule") et reste autorisé.
+    """
+    table = load_fingerprint()
+    if not table:
+        return [], "fingerprint_absent"
     hits = []
     for line in narration:
         text = line.get("text", "") if isinstance(line, dict) else str(line)
-        words = re.findall(r"[a-z0-9']+", text.lower())
-        for i in range(len(words) - 4):
-            gram = " ".join(words[i : i + 5])
-            if gram in sample_grams:
+        for gram in _grams(text):
+            count = table.get(_gram_hash(gram))
+            if count == 1:
                 hits.append(gram)
-    return hits[:20]
+    return hits[:20], "n=5 fingerprint"
+
+
+def choose_title(sid, index, out_dir=""):
+    """Enregistre le titre choisi par l'humain (numéro 1 à 10)."""
+    path = os.path.join(out_dir, "story_" + sid + ".json")
+    if not os.path.isfile(path):
+        return {"ok": False, "error": "story introuvable", "verdict": "REJECT"}
+    story = json.load(open(path, "r", encoding="utf-8"))
+    titles = story.get("titles") or []
+    try:
+        rank = int(index)
+    except (TypeError, ValueError):
+        return {"ok": False, "error": "numéro de titre invalide", "verdict": "REJECT"}
+    if rank < 1 or rank > len(titles):
+        return {"ok": False, "error": "titre hors liste (1-" + str(len(titles)) + ")", "verdict": "REJECT"}
+    chosen = titles[rank - 1]
+    story["chosen_title"] = chosen.get("title") if isinstance(chosen, dict) else str(chosen)
+    story["title_rank"] = rank
+    story["title_choice"] = "human"
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(story, fh, ensure_ascii=False, indent=2)
+    return {"ok": True, "id": sid, "title_rank": rank, "chosen_title": story["chosen_title"], "verdict": "KEEP"}
+
+
+def apply_gate(sid, accepted, out_dir=""):
+    """Enregistre le passage du gate humain, dont le test du menton."""
+    path = os.path.join(out_dir, "story_" + sid + ".json")
+    if not os.path.isfile(path):
+        return {"ok": False, "error": "story introuvable", "verdict": "REJECT"}
+    story = json.load(open(path, "r", encoding="utf-8"))
+    import datetime
+    stamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    if accepted:
+        story["jaw_drop_test"] = "validé par l'opérateur via /oui le " + stamp
+        if not (story.get("gaps") or []):
+            story["verdict"] = "KEEP"
+    else:
+        story["jaw_drop_test"] = "rejeté par l'opérateur via /non le " + stamp
+        story["verdict"] = "REJECT"
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(story, fh, ensure_ascii=False, indent=2)
+    return {"ok": True, "id": sid, "jaw_drop_test": story["jaw_drop_test"], "verdict": story["verdict"]}
 
 
 def call_hydrogen(prompt):
@@ -167,9 +247,11 @@ def run(premise, language="", sid="", out_dir="", raw_base=""):
     story = extract_json(raw)
 
     gaps = list(story.get("gaps") or [])
-    hits = five_word_check(story.get("narration") or [], out_dir)
+    hits, fingerprint_status = five_word_check(story.get("narration") or [])
     if hits:
         gaps.append("five_word_collisions:" + "|".join(hits))
+    if fingerprint_status == "fingerprint_absent":
+        gaps.append("five_word_fingerprint_absent")
     if not story.get("rule"):
         gaps.append("missing_rule")
     if not story.get("ending_question"):
@@ -183,9 +265,14 @@ def run(premise, language="", sid="", out_dir="", raw_base=""):
     story["model"] = used_model
     story["provider"] = used_provider
     story["fallback_error"] = ""
-    story["jaw_drop_test"] = "en attente de validation humaine"
+    story["jaw_drop_test"] = "en attente de validation humaine (/oui ou /non)"
+    story["title_choice"] = "model"
     story["gaps"] = gaps
-    story["checks"] = {"five_word": "skipped_no_samples"}
+    story["checks"] = {
+        "five_word": fingerprint_status + ": " + str(len(hits)) + " collision(s)",
+        "titles": str(title_count) + "/10",
+        "timeline": "non calculée (F02)",
+    }
     story["verdict"] = "REJECT" if gaps else story.get("verdict", "KEEP")
 
     if out_dir:
@@ -198,6 +285,11 @@ def run(premise, language="", sid="", out_dir="", raw_base=""):
         "ok": True,
         "id": sid,
         "title_count": len(story.get("titles") or []),
+        "titles": [
+            str(item.get("title")) if isinstance(item, dict) else str(item)
+            for item in (story.get("titles") or [])[:10]
+        ],
+        "chosen_title": story.get("chosen_title", ""),
         "gaps": gaps,
         "verdict": story["verdict"],
         "url": url,

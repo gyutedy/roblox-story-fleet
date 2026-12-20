@@ -2,6 +2,7 @@ const HELP = `*ROBLOX STORY FLEET — EDGE*
 /start — présentation
 /aide — liste des commandes
 /run F01 <règle> — 10 titres + script original
+/titre N — choisir le titre N parmi les 10 proposés
 /run F02 — voix et alignement
 /run F03 — storyboard et frames three.js
 /run F04 — captions, QA, livraison
@@ -97,7 +98,9 @@ function inputs(action, extra = {}) {
     premise: extra.premise || "",
     language: extra.language || "",
     gate_choice: extra.gate_choice || "",
-    threshold: extra.threshold === undefined || extra.threshold === null ? "" : String(extra.threshold)
+    threshold: extra.threshold === undefined || extra.threshold === null ? "" : String(extra.threshold),
+    title: extra.title === undefined || extra.title === null ? "" : String(extra.title),
+    limit: extra.limit === undefined || extra.limit === null ? "0" : String(extra.limit)
   };
 }
 
@@ -145,7 +148,7 @@ function gateText(state, env) {
     "Storyboard : " + release + "/storyboard_" + sid + ".jpg\n" +
     "Vidéo 9:16 : " + release + "/video_916_" + sid + ".mp4\n" +
     "Vidéo 16:9 : " + release + "/video_169_" + sid + ".mp4\n\n" +
-    "Réponds /oui ou /non.";
+    "Lis le script, puis /oui (test du menton validé) ou /non.";
 }
 
 export default {
@@ -268,6 +271,18 @@ export default {
             return json({ ok: true });
           }
           await dispatch(env, inputs("langue", { language: choice }));
+          await started(env, chatId);
+          return json({ ok: true });
+        }
+
+        if (lower.startsWith("/titre") || lower.startsWith("/title")) {
+          const rank = String(parts[1] || "").trim();
+          if (!/^\d+$/.test(rank)) {
+            await send("Usage : /titre N (1 à 10) après /run F01", env, chatId);
+            return json({ ok: true });
+          }
+          const current = await state();
+          await dispatch(env, inputs("title", { sid: sidOf(current), title: rank }));
           await started(env, chatId);
           return json({ ok: true });
         }

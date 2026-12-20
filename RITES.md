@@ -17,18 +17,21 @@
 
 ```
 /start | /aide              aide et liste des commandes
-/run F01                    titres + script (10 titres → choix → script → CHECK)
+/langue en|fr|de            obligatoire avant chaque F01
+/run F01 <règle>            titres + script (10 titres → choix → script → CHECK)
+/titre N                    choisit le titre N parmi les 10 proposés
+/run F02                    voix + alignement + timeline
+/run F03                    storyboard et frames three.js sur GitHub Actions
+/run F04                    assemblage, 16:9 recadré, livraison Release
 /gate                       présente les livrables à valider
-/oui                        valide le gate courant, débloque la frégate suivante
-/non                        refuse, retour à l'étape précédente
-/transcris <url>            alias de /run F02 avec une voix existante
-/run F03                    storyboard (planches) sur GitHub Actions
-/run F04                    rendu final + QA + livraison
+/oui                        valide le gate, horodate le test du menton dans story_<sid>.json
+/non                        refuse et force verdict=REJECT
 /statut                     état : frégate, gate, busy, dernière réponse
-/budget                     coût GitHub Actions cumulé + seuil
+/budget                     temps de job cumulé + seuil
 /seuil N                    alerte budget (N=0 désactive)
 /abort                      arrêt du job courant
-/deploy                     redéploiement de la flotte (approval requis)
+
+Non câblés : /transcris, /deploy (déploiement = push sur main → deploy-edge.yml).
 ```
 
 Toute commande `/run` refuse de démarrer si une autre frégate est `busy` ou si le gate requis n'est pas `valide`.
@@ -38,7 +41,9 @@ Toute commande `/run` refuse de démarrer si une autre frégate est `busy` ou si
 - `/statut` après chaque commande : doit répondre avec un vocabulaire strict `running | started | gate_required | busy | done | error`.
 - Vérifier qu'aucun job ne tourne quand `runs/state.json` indique `busy: false`.
 - Avant chaque rendu : une planche de 8–12 stills est envoyée dans le chat ; le rendu complet n'est lancé qu'après `/oui`.
-- Contrôles automatiques : `schema_version`, présence des fichiers, durée/résolution lues, `gaps[]` non vides documentés.
+- Contrôles automatiques : `python ops/selftest.py` (timeline, anti-copie 5 mots, gate/titre, garde-fous de livraison) — exécuté aussi à chaque push par `deploy.yml`.
+- Contrôles de sortie : `schema_version`, présence des fichiers, durée/résolution lues, `gaps[]` documentés, `not_verified[]` explicite.
+- F04 refuse un rendu si `frames/30 + 0,5 < durée audio` : plus jamais de MP4 de 5 s déclaré KEEP pour une voix de 43 s.
 
 ## Déboguer
 
@@ -53,7 +58,8 @@ Toute commande `/run` refuse de démarrer si une autre frégate est `busy` ou si
 - Tout job est lancé dans GitHub Actions via `workflow_dispatch` (API GitHub depuis le Worker, ou `gh workflow run fleet.yml`).
 - Rendu : Chromium + SwiftShader CPU, aucun GPU payant ; three.js, 1080×1920, 30 fps, H.264 `+faststart`, AAC, -14 LUFS.
 - Prévisualisation : planche de 30 frames numérotées, `storyboard_<sid>.jpg` publié dans la Release.
-- Final : variante 16:9 depuis le même plan, liens Release envoyés par le bot.
+- Final : variante 16:9 par recadrage (`crop=1080:608` puis `scale=1920:1080`), jamais par étirement ; liens Release envoyés par le bot.
+- Captions : brûlées par F03 (3 mots, mot actif jaune) à partir des temps réels de `voice_<sid>.json`.
 - Sorties : `runs/<sid>/` dans le dépôt pour les contrats, Release GitHub pour MP4/JPG.
 
 ## Interdits

@@ -15,6 +15,6 @@ Décision utilisateur : les fichiers Roblox (visages classiques + tête-modèle)
 
 ## Usage prévu dans la flotte
 
-Ce kit alimente **F03_FULGUR**. Il est enveloppé dans `f03_render.py` sur GitHub Actions/SwiftShader CPU (kit stable `buildSuburb` restauré, GLB Brookhaven en inventaire). Les entrées restent `shots_<sid>.json` et `roblox.story.v1` ; le design Gemini (décor, caméra, acteurs, expressions) doit être fusionné dans `shots.json` avant le rendu.
+Ce kit alimente **F03_FULGUR**. Il est piloté par `ops/render.py` sur GitHub Actions (Chromium/SwiftShader CPU). Le décor rendu est `examples/suburb.js` ; le GLB Brookhaven n'alimente qu'un inventaire (`ops/assets.py`). Les entrées restent `shots_<sid>.json` et `roblox.story.v1` ; le design Gemini (décor, caméra, acteurs, expressions) doit être fusionné dans `shots.json` avant le rendu.
 
 Aucun job ne tourne sur le PC : `server3.py` et `index.html` ne servent qu'à un aperçu optionnel, jamais à la production.

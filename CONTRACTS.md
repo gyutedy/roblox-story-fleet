@@ -66,7 +66,10 @@ Règles communes : `schema_version` obligatoire ; `null` et chaînes vides inter
     "face": { "expression": "worried", "talk": true, "blink": true, "look": [0.02, 0] },
     "props": ["rule_sign"],
     "sfx": ["whoosh"],
-    "caption": "In this town..."
+    "caption": "In this town...",
+    "scene": { "object": "street", "text": "", "action": "establish", "pose": "stand", "light": "day" },
+    "w0": 0,
+    "w1": 3
   }],
   "transitions": ["cut", "whip"],
   "caption_baseline": 0.71,
@@ -75,6 +78,8 @@ Règles communes : `schema_version` obligatoire ; `null` et chaînes vides inter
   "verdict": "KEEP | REJECT"
 }
 ```
+
+Règles vérifiées par `ops/timeline.py` avant écriture : bornes contiguës (`t1[i] == t0[i+1]`, aucun chevauchement), `t0[0] == 0`, `t1[-1] == duration_s`, 18–30 plans/minute, aucun plan > 4,5 s ni < 0,8 s, bornes alignées sur la grille 30 fps, mouvement de caméra différent du plan précédent. `w0`/`w1` sont les index des mots couverts dans `voice.word[]` : F03 s'en sert pour afficher les captions en fenêtres de 3 mots avec le mot actif coloré.
 
 ## 4. `roblox.render.v1` — sortie de F04
 
@@ -88,14 +93,21 @@ Règles communes : `schema_version` obligatoire ; `null` et chaînes vides inter
   "fps": 30,
   "variants": ["9:16", "16:9"],
   "audio": "AAC -14 LUFS",
+  "audio_duration_s": 92.4,
+  "wide_resolution": [1920, 1080],
   "checks": {
-    "every_frame_previewed": true,
-    "sheets_opened": 0,
-    "categories": ["CLIP", "POSE", "FACE", "DETAIL", "CAMERA", "LIGHT", "CONTINUITY"],
+    "captions_in_frame": true,
     "duration_verified": true,
-    "resolution_verified": true
+    "audio_covered": true,
+    "resolution_verified": true,
+    "wide_verified": true,
+    "categories": ["CLIP", "POSE", "FACE", "DETAIL", "CAMERA", "LIGHT", "CONTINUITY"],
+    "every_frame_previewed": false,
+    "sheets_opened": 0
   },
   "qa_score": 0,
+  "qa_note": "assemblement vérifié (mesures), revue visuelle des planches non exécutée",
+  "not_verified": ["revue visuelle des planches de 30 frames (agent)", "mouvement vu à vitesse réelle", "mix écouté par l'opérateur"],
   "last_good_version_kept": true,
   "gaps": [],
   "verdict": "KEEP | REJECT"

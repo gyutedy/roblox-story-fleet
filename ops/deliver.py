@@ -32,6 +32,23 @@ def _url(base, name):
     return base.rstrip("/") + "/" + name if base else ""
 
 
+def _audio_duration(path):
+    info = _probe(path)
+    return float((info.get("format") or {}).get("duration", 0) or 0)
+
+
+def _captions_present(base_dir, sid):
+    """Les captions sont brûlées par F03 : on vérifie que chaque plan en porte une."""
+    shots_path = os.path.join(base_dir, "shots_" + sid + ".json")
+    if not os.path.isfile(shots_path):
+        return False
+    with open(shots_path, "r", encoding="utf-8") as fh:
+        shots = json.load(fh).get("shots") or []
+    if not shots:
+        return False
+    return all(str(shot.get("caption") or "").strip() for shot in shots)
+
+
 def run(sid, runs_dir="", release_base=""):
     base_dir = os.path.join(runs_dir, sid)
     review_path = os.path.join(base_dir, "review_" + sid + ".json")
@@ -54,6 +71,18 @@ def run(sid, runs_dir="", release_base=""):
     if not os.path.isfile(audio):
         return _reject("audio introuvable")
 
+    # honnêteté : la vidéo doit couvrir toute la voix, pas seulement les frames rendues
+    audio_duration = _audio_duration(audio)
+    needed = int(round((audio_duration + 0.4) * 30.0))
+    frames_count = len(frames)
+    shortfall = round(max(0.0, needed - frames_count) / 30.0, 2)
+    if shortfall > 0.5:
+        return _reject(
+            "frames insuffisantes : " + str(frames_count) + " frames pour "
+            + str(round(audio_duration, 2)) + " s de voix (manque " + str(shortfall) + " s)",
+            ["frames_shortfall_" + str(shortfall) + "s"],
+        )
+
     out_916 = os.path.join(base_dir, "video_916_" + sid + ".mp4")
     out_169 = os.path.join(base_dir, "video_169_" + sid + ".mp4")
     _run([
@@ -62,9 +91,11 @@ def run(sid, runs_dir="", release_base=""):
         "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_916,
     ])
+    # 16:9 = recadrage d'une bande 16:9 dans le plan 9:16 (aucune déformation).
+    # La bande est calée sur le haut du cadre, là où sont les visages.
     _run([
         "ffmpeg", "-v", "error", "-y", "-i", out_916,
-        "-vf", "scale=1920:1080", "-c:v", "libx264", "-crf", "20",
+        "-vf", "crop=1080:608:0:(ih-608)*0.30,scale=1920:1080", "-c:v", "libx264", "-crf", "20",
         "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "copy", out_169,
     ])
 
@@ -77,7 +108,10 @@ def run(sid, runs_dir="", release_base=""):
 
     info = _probe(out_916)
     stream = (info.get("streams") or [{}])[0]
+    wide = _probe(out_169)
+    wide_stream = (wide.get("streams") or [{}])[0]
     duration = float((info.get("format") or {}).get("duration", 0) or 0)
+    captions = _captions_present(base_dir, sid)
     result = {
         "schema_version": "roblox.render.v1",
         "id": sid,
@@ -85,22 +119,40 @@ def run(sid, runs_dir="", release_base=""):
         "wide_url": _url(release_base, "video_169_" + sid + ".mp4"),
         "sheet_url": _url(release_base, "sheet_" + sid + ".jpg"),
         "duration_s": round(duration, 3),
-        "frames": review.get("frames", 0),
+        "audio_duration_s": round(audio_duration, 3),
+        "frames": frames_count,
         "resolution": [stream.get("width", 1080), stream.get("height", 1920)],
+        "wide_resolution": [wide_stream.get("width", 1920), wide_stream.get("height", 1080)],
         "fps": 30,
         "variants": ["9:16", "16:9"],
         "audio": "AAC -14 LUFS",
         "checks": {
+            "captions_in_frame": captions,
+            "duration_verified": duration > 0,
+            "audio_covered": frames_count / 30.0 + 0.5 >= audio_duration,
+            "resolution_verified": stream.get("width") == 1080 and stream.get("height") == 1920,
+            "wide_verified": wide_stream.get("width") == 1920 and wide_stream.get("height") == 1080,
+            "categories": ["CLIP", "POSE", "FACE", "DETAIL", "CAMERA", "LIGHT", "CONTINUITY"],
             "every_frame_previewed": False,
             "sheets_opened": 0,
-            "categories": ["CLIP", "POSE", "FACE", "DETAIL", "CAMERA", "LIGHT", "CONTINUITY"],
-            "duration_verified": duration > 0,
-            "resolution_verified": stream.get("width") == 1080 and stream.get("height") == 1920,
         },
         "qa_score": 0,
+        "qa_note": "assemblement vérifié (mesures), revue visuelle des planches non exécutée",
+        "not_verified": [
+            "revue visuelle des planches de 30 frames (agent)",
+            "mouvement vu à vitesse réelle",
+            "mix écouté par l'opérateur",
+        ],
         "last_good_version_kept": True,
         "gaps": [],
-        "verdict": "KEEP" if duration > 0 and stream.get("width") == 1080 else "REJECT",
+        "verdict": "KEEP" if (
+            duration > 0
+            and stream.get("width") == 1080
+            and stream.get("height") == 1920
+            and wide_stream.get("width") == 1920
+            and frames_count / 30.0 + 0.5 >= audio_duration
+            and captions
+        ) else "REJECT",
     }
     with open(os.path.join(base_dir, "render_" + sid + ".json"), "w", encoding="utf-8") as fh:
         json.dump(result, fh, ensure_ascii=False, indent=2)

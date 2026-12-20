@@ -1,0 +1,228 @@
+"""Inventaire des décors à partir du GLB Brookhaven (sans Modal).
+
+Usage :
+    python ops/assets.py --glb F03_FULGUR/CODEBASE/assets/brookhaven_rp.glb --out F03_FULGUR/CODEBASE/sets.json
+
+Le décor de rendu reste `kit/examples/suburb.js` (100 % code). Brookhaven sert de
+référence spatiale : 9 zones, meshes étiquetés, sol exclu. Aucune app distante.
+"""
+import argparse
+import json
+import math
+import os
+import struct
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+CREDIT = (
+    "Brookhaven_RP by austinmead06182012 "
+    "(https://sketchfab.com/3d-models/brookhaven-rp-7bb93145f32c4d60a6d5a5c457ceccae) "
+    "licensed CC-BY-4.0"
+)
+IDENTITY = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]
+
+
+def parse_glb(path):
+    with open(path, "rb") as fh:
+        header = fh.read(20)
+        magic, version, length = struct.unpack_from("<4sII", header, 0)
+        if magic != b"glTF" or version != 2:
+            raise RuntimeError("GLB invalide")
+        chunk_length, chunk_type = struct.unpack_from("<I4s", header, 12)
+        if chunk_type != b"JSON":
+            raise RuntimeError("chunk JSON manquant")
+        return json.loads(fh.read(chunk_length).decode("utf-8"))
+
+
+def mat_mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+
+
+def mat_from_node(node):
+    if node.get("matrix"):
+        m = node["matrix"]
+        return [
+            [m[0], m[4], m[8], m[12]],
+            [m[1], m[5], m[9], m[13]],
+            [m[2], m[6], m[10], m[14]],
+            [m[3], m[7], m[11], m[15]],
+        ]
+    t = node.get("translation", [0.0, 0.0, 0.0])
+    s = node.get("scale", [1.0, 1.0, 1.0])
+    q = node.get("rotation", [0.0, 0.0, 0.0, 1.0])
+    x, y, z, w = q
+    r = [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 0.0],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 0.0],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y), 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ]
+    trs = [
+        [s[0], 0.0, 0.0, t[0]],
+        [0.0, s[1], 0.0, t[1]],
+        [0.0, 0.0, s[2], t[2]],
+        [0.0, 0.0, 0.0, 1.0],
+    ]
+    return mat_mul(trs, r)
+
+
+def mat_apply(m, point):
+    x, y, z = point
+    return [
+        m[0][0] * x + m[0][1] * y + m[0][2] * z + m[0][3],
+        m[1][0] * x + m[1][1] * y + m[1][2] * z + m[1][3],
+        m[2][0] * x + m[2][1] * y + m[2][2] * z + m[2][3],
+    ]
+
+
+def mesh_bounds(gltf, mesh_index):
+    mesh = gltf["meshes"][mesh_index]
+    mins = []
+    maxs = []
+    for primitive in mesh.get("primitives", []):
+        accessor = gltf["accessors"][primitive["attributes"]["POSITION"]]
+        if accessor.get("min") and accessor.get("max"):
+            mins.append(accessor["min"])
+            maxs.append(accessor["max"])
+    if not mins:
+        return [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+    return (
+        [min(v[i] for v in mins) for i in range(3)],
+        [max(v[i] for v in maxs) for i in range(3)],
+    )
+
+
+def world_matrix(gltf, node_index):
+    nodes = gltf.get("nodes", [])
+    parent = {}
+    for index, node in enumerate(nodes):
+        for child in node.get("children", []):
+            parent[child] = index
+    chain = []
+    current = node_index
+    while current is not None:
+        chain.append(current)
+        current = parent.get(current)
+    chain.reverse()
+    matrix = IDENTITY
+    for index in chain:
+        matrix = mat_mul(matrix, mat_from_node(nodes[index]))
+    return matrix
+
+
+def quantile_cuts(values):
+    ordered = sorted(values)
+    if len(ordered) < 3:
+        return [0.0, 0.0]
+    return [ordered[int(len(ordered) / 3)], ordered[int(len(ordered) * 2 / 3)]]
+
+
+def bin_index(value, cuts):
+    if value <= cuts[0]:
+        return 0
+    if value <= cuts[1]:
+        return 1
+    return 2
+
+
+def zone_for(center, cuts_x, cuts_z):
+    return "zone_%d_%d" % (bin_index(center[0], cuts_x), bin_index(center[2], cuts_z))
+
+
+def build(glb_path):
+    gltf = parse_glb(glb_path)
+    meshes = []
+    all_mins = []
+    all_maxs = []
+    for node_index, node in enumerate(gltf.get("nodes", [])):
+        if "mesh" not in node:
+            continue
+        mesh_index = node["mesh"]
+        local_min, local_max = mesh_bounds(gltf, mesh_index)
+        matrix = world_matrix(gltf, node_index)
+        corners = [
+            [local_min[0], local_min[1], local_min[2]],
+            [local_max[0], local_min[1], local_min[2]],
+            [local_min[0], local_max[1], local_min[2]],
+            [local_max[0], local_max[1], local_min[2]],
+            [local_min[0], local_min[1], local_max[2]],
+            [local_max[0], local_min[1], local_max[2]],
+            [local_min[0], local_max[1], local_max[2]],
+            [local_max[0], local_max[1], local_max[2]],
+        ]
+        world_points = [mat_apply(matrix, corner) for corner in corners]
+        lo = [min(p[i] for p in world_points) for i in range(3)]
+        hi = [max(p[i] for p in world_points) for i in range(3)]
+        size = [hi[i] - lo[i] for i in range(3)]
+        ground = max(size[0], size[2]) > 12 * max(size[1], 1.0)
+        if not ground:
+            all_mins.append(lo)
+            all_maxs.append(hi)
+        meshes.append({
+            "node": node_index,
+            "mesh": mesh_index,
+            "name": node.get("name") or gltf["meshes"][mesh_index].get("name") or "mesh_%d" % mesh_index,
+            "min": lo,
+            "max": hi,
+            "role": "ground" if ground else "decor",
+        })
+
+    if not all_mins:
+        return {"ok": False, "error": "aucun mesh trouvé"}
+
+    bounds = {
+        "min": [min(v[i] for v in all_mins) for i in range(3)],
+        "max": [max(v[i] for v in all_maxs) for i in range(3)],
+    }
+    for entry in meshes:
+        entry["center"] = [(entry["min"][i] + entry["max"][i]) / 2 for i in range(3)]
+    decor = [entry for entry in meshes if entry["role"] == "decor"]
+    cuts_x = quantile_cuts([entry["center"][0] for entry in decor])
+    cuts_z = quantile_cuts([entry["center"][2] for entry in decor])
+    for entry in decor:
+        entry["zone"] = zone_for(entry["center"], cuts_x, cuts_z)
+
+    sets = {"ville_entiere": {"nodes": [entry["node"] for entry in decor]}}
+    for entry in decor:
+        sets.setdefault(entry["zone"], {"nodes": []})["nodes"].append(entry["node"])
+
+    inventory = {
+        "schema_version": "roblox.sets.v3",
+        "version": "v3-no-ground",
+        "source": "brookhaven_rp.glb",
+        "credit": CREDIT,
+        "bounds": bounds,
+        "ground_nodes": [entry["node"] for entry in meshes if entry["role"] == "ground"],
+        "zone_cuts": {"x": cuts_x, "z": cuts_z},
+        "sets": sets,
+        "meshes": meshes,
+    }
+    return inventory
+
+
+def write_inventory(glb_path, out_path):
+    inventory = build(glb_path)
+    payload = json.dumps(inventory, ensure_ascii=False, indent=2)
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write(payload)
+    return {
+        "ok": True,
+        "out": out_path,
+        "meshes": len(inventory["meshes"]),
+        "sets": list(inventory["sets"].keys()),
+        "bytes": len(payload),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--glb", default=os.path.join(ROOT, "F03_FULGUR", "CODEBASE", "assets", "brookhaven_rp.glb"))
+    parser.add_argument("--out", default=os.path.join(ROOT, "F03_FULGUR", "CODEBASE", "sets.json"))
+    args = parser.parse_args()
+    print(json.dumps(write_inventory(args.glb, args.out), ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

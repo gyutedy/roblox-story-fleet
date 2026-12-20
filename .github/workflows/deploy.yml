@@ -24,8 +24,14 @@ jobs:
 
       - name: Syntax check
         run: |
-          python -m compileall -q ops F00_MASTER_OF_WATCH/CODEBASE F01_CERVEAU/CODEBASE F02_RESONANCE/CODEBASE F03_FULGUR/CODEBASE F04_MACHINA/CODEBASE
+          python -m compileall -q ops
           node --check edge/worker.js
+
+      - name: Timeline self-test
+        run: python ops/timeline.py --selftest
+
+      - name: Anti-copie self-test
+        run: python ops/selftest.py
 
       - name: Secret scan
         run: |

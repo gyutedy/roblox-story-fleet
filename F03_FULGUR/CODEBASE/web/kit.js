@@ -43,6 +43,8 @@ composer.addPass(new OutputPass());
 composer.addPass(new ShaderPass(shadingLook({ g: 1.18, sat: 1.05, vig: 0.28 })));
 
 const shots = await fetch('./shots.json').then((r) => r.json());
+// mots réels (start/end) pour les captions : produit par ops/render.py depuis voice_<sid>.json
+const words = await fetch('./words.json').then((r) => r.json()).then((d) => d.words || []).catch(() => []);
 await loadTemplates();
 buildSuburb(world);
 const outfits = crowdOutfits();
@@ -146,8 +148,19 @@ function makeMarker() {
 const OBJECTS = { clock: makeClock(), bed: makeBed(), lantern: makeLantern(), dog: makeDog(), marker: makeMarker() };
 
 function activeShot(t) {
-  for (const shot of shots.shots) if (t >= shot.t0 && t < shot.t1) return shot;
-  return shots.shots[shots.shots.length - 1];
+  // robuste aux bornes flottantes : dernier plan commencé, et respect de t1
+  let current = shots.shots[0];
+  for (const shot of shots.shots) {
+    if (t >= shot.t0 - 1e-6) current = shot;
+    if (t >= shot.t0 - 1e-6 && t < shot.t1 - 1e-6) return shot;
+  }
+  return current || shots.shots[shots.shots.length - 1];
+}
+
+function shotWords(shot) {
+  if (!words.length) return [];
+  if (Number.isInteger(shot.w0) && Number.isInteger(shot.w1)) return words.slice(shot.w0, shot.w1);
+  return (shot.caption || '').split(/\s+/).filter(Boolean).map((text) => ({ text, start: shot.t0, end: shot.t1 }));
 }
 function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 
@@ -181,29 +194,37 @@ function applyPose(char, pose, index, t, u, expression) {
   char.setFace(blink ? 'sleepy' : expression);
 }
 
-function drawCaption(text) {
+const CAPTION_FONT = '900 58px Arial, sans-serif';
+const CAPTION_ACTIVE = '#ffd34d';
+
+function drawCaption(shot, t) {
   out.clearRect(0, 0, WID, HEI);
   out.drawImage(glCanvas, 0, 0, WID, HEI);
-  if (!text) return;
-  out.font = '900 58px Arial, sans-serif';
-  out.textAlign = 'center';
+  const shotWordList = shotWords(shot);
+  if (!shotWordList.length) return;
+  // fenêtre de 3 mots alignée, mot actif coloré d'après les temps réels
+  let active = 0;
+  for (let i = 0; i < shotWordList.length; i += 1) {
+    if (t >= (shotWordList[i].start || 0) - 1e-6) active = i;
+  }
+  const start = Math.floor(active / 3) * 3;
+  const window = shotWordList.slice(start, start + 3);
+  out.font = CAPTION_FONT;
+  out.textAlign = 'left';
   out.textBaseline = 'middle';
   out.lineWidth = 12;
   out.strokeStyle = '#000000';
-  out.fillStyle = '#ffffff';
-  const words = String(text).split(/\s+/);
-  const lines = [];
-  let current = '';
-  for (const word of words) {
-    const candidate = current ? current + ' ' + word : word;
-    if (out.measureText(candidate).width > 900 && current) { lines.push(current); current = word; }
-    else current = candidate;
-  }
-  if (current) lines.push(current);
-  lines.forEach((line, i) => {
-    const y = HEI * 0.71 + (i - (lines.length - 1) / 2) * 92;
-    out.strokeText(line, WID / 2, y);
-    out.fillText(line, WID / 2, y);
+  const space = out.measureText(' ').width;
+  const widths = window.map((w) => out.measureText(w.text).width);
+  const total = widths.reduce((a, b) => a + b, 0) + space * Math.max(0, window.length - 1);
+  let cursor = WID / 2 - total / 2;
+  const y = HEI * 0.71;
+  window.forEach((w, i) => {
+    const isActive = start + i === active;
+    out.fillStyle = isActive ? CAPTION_ACTIVE : '#ffffff';
+    out.strokeText(w.text, cursor, y);
+    out.fillText(w.text, cursor, y);
+    cursor += widths[i] + space;
   });
 }
 
@@ -264,7 +285,7 @@ window.renderFrame = (f) => {
   });
 
   composer.render();
-  drawCaption(shot.caption);
+  drawCaption(shot, t);
   return outCanvas.toDataURL('image/jpeg', 0.9);
 };
 

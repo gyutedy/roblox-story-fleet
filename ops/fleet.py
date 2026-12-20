@@ -3,6 +3,7 @@ import datetime
 import hashlib
 import json
 import os
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -27,6 +28,7 @@ DEFAULT_STATE = {
     "alert_threshold_usd": 1.0,
     "total_usd": 0.0,
     "runs": 0,
+    "last_elapsed_s": 0.0,
     "updated_at": "",
 }
 
@@ -90,9 +92,16 @@ def summarize(result, stage, sid):
     if not isinstance(result, dict):
         return stage + " " + str(result)[:400]
     parts = [stage + " " + str(result.get("verdict", "done"))]
-    for key in ("title_count", "duration_s", "word_count", "shot_count", "frames", "url", "video_url", "wide_url", "sheet_url"):
+    for key in ("title_count", "chosen_title", "title_rank", "duration_s", "word_count", "shot_count",
+                "frames", "expected_frames", "timeline_gaps", "url", "video_url", "wide_url", "sheet_url"):
         if key in result:
             parts.append(key + ": " + str(result[key]))
+    titles = result.get("titles")
+    if isinstance(titles, list) and titles:
+        parts.append("titres :")
+        for index, title in enumerate(titles[:10]):
+            parts.append("  " + str(index + 1) + ". " + str(title)[:90])
+        parts.append("Choisis avec /titre N")
     if result.get("error"):
         parts.append("error: " + str(result["error"])[:200])
     if result.get("gaps"):
@@ -137,6 +146,7 @@ def run_stage(state, stage, premise, language, sid, limit):
     state["status"] = "running"
     state["last"] = stage + " lancé sur GitHub Actions."
     save_state(state)
+    started_at = time.time()
 
     out_dir = RUNS / sid
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -156,8 +166,11 @@ def run_stage(state, stage, premise, language, sid, limit):
     except Exception as exc:
         result = {"ok": False, "error": str(exc)[:600], "verdict": "REJECT"}
 
+    elapsed = max(0.0, time.time() - started_at)
+    rate = float(os.environ.get("ACTIONS_USD_PER_MIN", "0") or 0)
     state["runs"] = int(state.get("runs", 0) or 0) + 1
-    state["total_usd"] = 0.0
+    state["last_elapsed_s"] = round(elapsed, 1)
+    state["total_usd"] = round(float(state.get("total_usd", 0.0) or 0.0) + (elapsed / 60.0) * rate, 4)
     state["busy"] = False
     state["current"] = ""
     summary = summarize(result, stage, sid)
@@ -197,9 +210,34 @@ def apply_action(args):
         state["status"] = "done"
         state["last"] = "Règle enregistrée. Lance /run F01."
     elif action == "gate":
-        state["gate"] = "valide" if args.gate_choice == "oui" else "ouvert"
+        accepted = args.gate_choice == "oui"
+        state["gate"] = "valide" if accepted else "ouvert"
         state["status"] = "done"
-        state["last"] = "Gate " + ("validé." if state["gate"] == "valide" else "rejeté.")
+        state["last"] = "Gate " + ("validé." if accepted else "rejeté.")
+        sid = args.sid or state.get("story_id") or state.get("sid") or ""
+        if sid:
+            try:
+                import story
+                gate = story.apply_gate(sid, accepted, str(RUNS / sid))
+                state["last"] += "\n" + str(gate.get("jaw_drop_test", ""))
+                state["last"] += "\nverdict : " + str(gate.get("verdict", ""))
+            except Exception as exc:  # noqa: BLE001
+                state["last"] += "\ngate non enregistré : " + str(exc)[:200]
+    elif action == "title":
+        sid = args.sid or state.get("story_id") or state.get("sid") or ""
+        try:
+            import story
+            choice = story.choose_title(sid, args.title, str(RUNS / sid))
+        except Exception as exc:  # noqa: BLE001
+            choice = {"ok": False, "error": str(exc)[:200], "verdict": "REJECT"}
+        if choice.get("ok"):
+            state["status"] = "done"
+            state["last"] = "Titre " + str(choice.get("title_rank")) + " : " + str(choice.get("chosen_title"))
+            state["title_rank"] = choice.get("title_rank")
+            state["chosen_title"] = choice.get("chosen_title")
+        else:
+            state["status"] = "error"
+            state["last"] = "/titre N — " + str(choice.get("error", "échec"))
     elif action == "abort":
         state["busy"] = False
         state["current"] = ""
@@ -229,6 +267,7 @@ def main():
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--gate-choice", default="")
     parser.add_argument("--threshold", default="")
+    parser.add_argument("--title", default="")
     args = parser.parse_args()
 
     state = apply_action(args)

@@ -8,10 +8,26 @@ import urllib.error
 import urllib.request
 import wave
 
+import timeline
+
 PITCH = 1.35
 SPEED = 1.25
 ATEMPO = SPEED / PITCH
 SR = 24000
+# asetrate s'applique au débit réel du fichier : le TTS sort en 24000 Hz, pas en 44100.
+# Avec 44100*1,35 sur un WAV 24 kHz on obtenait un pitch x2,48 au lieu de x1,35.
+ASETRATE = SR * PITCH
+
+VOICE_FILTER = (
+    "asetrate={rate:.6f},aresample=44100,atempo={atempo:.6f},"
+    "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB:"
+    "stop_periods=-1:stop_duration=0.25:stop_threshold=-45dB,"
+    "loudnorm=I=-14:TP=-1.5:LRA=11"
+)
+
+
+def _voice_filter():
+    return VOICE_FILTER.format(rate=ASETRATE, atempo=ATEMPO)
 
 
 def scene_for(caption):
@@ -135,44 +151,41 @@ def _transcribe(align_wav, language):
     return words, audio, float(rate)
 
 
-def _shots_from_words(words, beats=None):
-    shots = []
-    for i in range(0, len(words), 3):
-        group = words[i : i + 3]
-        t0 = max(0.0, group[0]["start"] - 0.05)
-        t1 = min(group[-1]["end"] + 0.15, t0 + 2.5)
-        if t1 - t0 < 0.5:
-            t1 = t0 + 0.5
-        caption = " ".join(w["text"] for w in group)
-        if beats is None:
-            shots.append({
-                "id": len(shots) + 1,
-                "t0": round(t0, 3),
-                "t1": round(t1, 3),
-                "set": "street_400m",
-                "camera": {"move": "pushIn", "yaw": -0.2, "pitch": 0.0, "lens": 35, "fit_box": "head"},
-                "cast": ["narrator"],
-                "face": {"expression": "neutral", "talk": True, "blink": True, "look": [0, 0]},
-                "props": [],
-                "sfx": [],
-                "scene": scene_for(caption),
-                "caption": caption,
-            })
-        else:
-            beat = beats[len(shots) % len(beats)] if beats else {}
-            shots.append({
-                "id": len(shots) + 1,
-                "t0": round(t0, 3),
-                "t1": round(t1, 3),
-                "set": beat.get("set", "street_400m"),
-                "camera": beat.get("camera", {"move": "pushIn", "yaw": -0.2, "pitch": 0.0, "lens": 35, "fit_box": "head"}),
-                "cast": beat.get("cast", ["narrator"]),
-                "face": beat.get("face", {"expression": "neutral", "talk": True, "blink": True, "look": [0, 0]}),
-                "props": beat.get("props", []),
-                "sfx": beat.get("sfx", []),
-                "scene": scene_for(caption),
-                "caption": caption,
-            })
+def _shots_from_words(words, duration=None, beats=None):
+    """Timeline sans chevauchement, 18-30 plans/minute (voir ops/timeline.py)."""
+    if duration is None:
+        duration = (float(words[-1]["end"]) + 0.5) if words else 0.5
+
+    def camera_for(index, previous=None):
+        if beats:
+            beat = beats[index % len(beats)] if beats else {}
+            if isinstance(beat.get("camera"), dict):
+                return dict(beat["camera"])
+        return timeline.default_camera(index, previous)
+
+    def caption_for(group, index):
+        return " ".join(w["text"] for w in group)
+
+    shots = timeline.build_shots(
+        words,
+        duration,
+        camera_for=camera_for,
+        scene_for=scene_for,
+        caption_for=caption_for,
+    )
+    if beats:
+        for index, shot in enumerate(shots):
+            beat = beats[index % len(beats)] or {}
+            if isinstance(beat.get("cast"), list) and beat["cast"]:
+                shot["cast"] = list(beat["cast"])
+            if isinstance(beat.get("face"), dict):
+                shot["face"] = dict(beat["face"])
+            if isinstance(beat.get("props"), list):
+                shot["props"] = list(beat["props"])
+            if isinstance(beat.get("sfx"), list):
+                shot["sfx"] = list(beat["sfx"])
+            if isinstance(beat.get("set"), str) and beat["set"]:
+                shot["set"] = beat["set"]
     return shots
 
 
@@ -249,14 +262,8 @@ def run(sid, language="en", runs_dir="", raw_base=""):
         wav.writeframes(pcm)
 
     voice_wav = _path(runs_dir, sid, "voice_" + sid + ".wav")
-    filt = (
-        "asetrate=44100*{:.6f},aresample=44100,atempo={:.6f},"
-        "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB:"
-        "stop_periods=-1:stop_duration=0.25:stop_threshold=-45dB,"
-        "loudnorm=I=-14:TP=-1.5:LRA=11"
-    ).format(PITCH, ATEMPO)
     subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", raw_wav, "-af", filt, "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", voice_wav],
+        ["ffmpeg", "-v", "error", "-y", "-i", raw_wav, "-af", _voice_filter(), "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", voice_wav],
         check=True,
     )
 
@@ -278,11 +285,14 @@ def run(sid, language="en", runs_dir="", raw_base=""):
             "retry": True,
         }
 
-    shots = _shots_from_words(words)
     duration = len(audio) / rate + 0.5
+    shots = _shots_from_words(words, duration)
+    problems = timeline.verify_shots(shots, duration)
     audio_url = _url(raw_base, sid, "voice_" + sid + ".wav")
     voice_doc = _voice_doc(language, voice, audio_url, duration, words)
     shots_doc = _shots_doc(duration, shots)
+    shots_doc["gaps"] = problems
+    shots_doc["verdict"] = "REJECT" if problems else "KEEP"
     write_json(_path(runs_dir, sid, "voice_" + sid + ".json"), voice_doc)
     write_json(_path(runs_dir, sid, "shots_" + sid + ".json"), shots_doc)
     return {
@@ -301,15 +311,9 @@ def align(sid, runs_dir="", raw_base=""):
     if not os.path.isfile(raw):
         return {"ok": False, "error": "audio introuvable", "verdict": "REJECT"}
     language = story.get("language", "en")
-    filt = (
-        "asetrate=44100*{:.6f},aresample=44100,atempo={:.6f},"
-        "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB:"
-        "stop_periods=-1:stop_duration=0.25:stop_threshold=-45dB,"
-        "loudnorm=I=-14:TP=-1.5:LRA=11"
-    ).format(PITCH, ATEMPO)
     voice_wav = _path(runs_dir, sid, "voice_" + sid + ".wav")
     subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", filt, "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", voice_wav],
+        ["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", _voice_filter(), "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", voice_wav],
         check=True,
     )
     align_wav = _path(runs_dir, sid, "align_" + sid + ".wav")
@@ -321,11 +325,14 @@ def align(sid, runs_dir="", raw_base=""):
     if not words:
         return {"ok": False, "error": "alignement vide", "verdict": "REJECT"}
     beats = story.get("beats") or []
-    shots = _shots_from_words(words, beats)
     duration = len(audio) / rate + 0.5
+    shots = _shots_from_words(words, duration, beats)
+    problems = timeline.verify_shots(shots, duration)
     audio_url = _url(raw_base, sid, "voice_" + sid + ".wav")
     voice_doc = _voice_doc(language, "imported_mp3", audio_url, duration, words)
     shots_doc = _shots_doc(duration, shots)
+    shots_doc["gaps"] = problems
+    shots_doc["verdict"] = "REJECT" if problems else "KEEP"
     write_json(_path(runs_dir, sid, "voice_" + sid + ".json"), voice_doc)
     write_json(_path(runs_dir, sid, "shots_" + sid + ".json"), shots_doc)
     return {
@@ -334,7 +341,8 @@ def align(sid, runs_dir="", raw_base=""):
         "duration_s": round(duration, 3),
         "word_count": len(words),
         "shot_count": len(shots),
-        "verdict": "KEEP",
+        "timeline_gaps": problems,
+        "verdict": "REJECT" if problems else "KEEP",
     }
 
 

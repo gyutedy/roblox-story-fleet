@@ -2,18 +2,29 @@
 
 Fleet de production de shorts Roblox « In this town / In this world » pilotée depuis Telegram, exécutée sur GitHub Actions. Le PC ne fait aucun travail de rendu.
 
+**Modal est abandonné** (plus de crédits gratuits, 20/12/2026). L'exécution est GitHub Actions (`ops/` + `.github/workflows/fleet.yml`) et le bot est un Cloudflare Worker (`edge/`). L'ancien code Modal est archivé dans `archive/modal/` et n'est plus importé.
+
 ## Dépôt
 
 `https://github.com/gyutedy/roblox-story-fleet` — public, source de vérité du projet.
+
+## Vérifier sans rien déployer
+
+```bash
+python ops/selftest.py            # timeline, anti-copie 5 mots, gate/titre, garde-fous de livraison
+python ops/timeline.py --selftest # bornes des plans (aucun chevauchement, 18-30 plans/min)
+python ops/assets.py              # régénère sets.json depuis le GLB, sans Modal
+node --check edge/worker.js
+```
 
 ## Pipeline
 
 - `F00_MASTER_OF_WATCH` : bot Telegram hébergé sur un Cloudflare Worker gratuit, gates, attente, budget.
 - `F01_CERVEAU` : script original (Hydrogen) et validation.
 - `F02_RESONANCE` : voix, alignement Whisper, scènes.
-- `F03_FULGUR` : rendu three.js sur GitHub Actions ; décors Brookhaven + acteurs du kit.
-- `F04_MACHINA` : assemblage MP4 9:16/16:9, captions, QA.
-- `roblox-assets` : inventaire des décors (`sets.json`) à partir du GLB.
+- `F03_FULGUR` : rendu three.js sur GitHub Actions ; décor `suburb.js` (100 % code) et acteurs du kit, captions synchronisées mot à mot.
+- `F04_MACHINA` : assemblage MP4 9:16 + 16:9 recadré, vérifications honnêtes (refus si les frames ne couvrent pas la voix).
+- `ops/assets.py` : inventaire des décors (`sets.json`) à partir du GLB, sans service distant.
 
 ## Assets
 
@@ -31,4 +42,18 @@ Secrets GitHub requis : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `GEMIN
 
 ## Commandes Telegram
 
-`/start`, `/aide`, `/langue en|fr|de`, `/run F01 <règle>`, `/run F02`, `/run F03`, `/run F04`, `/gate`, `/oui`, `/non`, `/statut`, `/budget`, `/seuil N`, `/abort`.
+`/aide`, `/langue en|fr|de`, `/run F01 <règle>`, `/titre N`, `/run F02`, `/run F03`, `/run F04`, `/gate`, `/oui`, `/non`, `/statut`, `/budget`, `/seuil N`, `/abort`.
+
+Cycle : `/langue en` → `/run F01 In this town, ...` → (les 10 titres arrivent dans le chat) → `/titre 3` → `/gate` → `/oui` → `/run F02` → `/run F03` → `/oui` → `/run F04`.
+
+## Ce que les garde-fous garantissent
+
+| Garde-fou | Où |
+|---|---|
+| Plans contigus, 18–30/min, aucun plan > 4,5 s | `ops/timeline.py` |
+| Pitch voix ×1,35 réel (et non ×2,48) | `ops/voice.py` (`ASETRATE = SR * PITCH`) |
+| Anti-recopiage 5 mots (empreintes seules, aucun texte d'exemple dans le repo) | `ops/story.py` + `F01_CERVEAU/CODEBASE/samples_ngrams.json` |
+| Titre choisi par l'humain + test du menton horodaté | `/titre N`, `/oui`, `ops/story.py` |
+| Pas de MP4 déclaré KEEP s'il ne couvre pas la voix | `ops/deliver.py` |
+| 16:9 recadré, jamais étiré | `ops/deliver.py` (`crop` puis `scale`) |
+| Ce qui n'a pas été vérifié est écrit noir sur blanc | `render.checks`, `not_verified[]` |

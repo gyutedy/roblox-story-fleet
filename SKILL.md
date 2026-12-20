@@ -50,7 +50,7 @@ Secrets : GitHub Actions (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `GEM
 
 Cloudflare Worker `edge/worker.js` (déployé par `.github/workflows/deploy-edge.yml`), zéro conteneur au repos, whitelist par chat ID. Traduit les messages Telegram en jobs, tient les gates et le budget. Sur `high demand`, il ne fallback pas : `/statut` affiche `attente` et l'opérateur relance `/run F01` ou `/run F02` ; `/abort` repasse le statut en `error`.
 
-Commandes : `/start`, `/aide`, `/langue en|fr|de`, `/run F01 <règle>`, `/run F02`, `/run F03`, `/run F04`, `/gate`, `/oui`, `/non`, `/statut`, `/budget`, `/seuil N`, `/abort`, `/deploy`.
+Commandes : `/aide`, `/langue en|fr|de`, `/run F01 <règle>`, `/titre N`, `/run F02`, `/run F03`, `/run F04`, `/gate`, `/oui`, `/non`, `/statut`, `/budget`, `/seuil N`, `/abort`. `/titre N` enregistre le choix du titre dans `story_<sid>.json` ; `/oui` y horodate le test du menton ; `/non` force `verdict: REJECT`.
 `/script`, `/audio`, `/align` sont prévus pour le pont Gemini et ne sont pas encore câblés.
 
 ### F01_CERVEAU — script
