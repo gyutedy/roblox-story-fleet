@@ -198,9 +198,25 @@ def build(glb_path):
         if width * depth > 1.2 * decor_area:
             hidden.append(entry["node"])
 
+    # Niveau de la rue : le dessus des dalles plates à l'échelle de la ville (hors socle géant).
+    # C'est là que le personnage doit poser les pieds, pas sur le bas des façades.
+    import statistics
+    tops = []
+    for entry in meshes:
+        if entry["role"] != "ground" or entry["node"] in hidden:
+            continue
+        width = entry["max"][0] - entry["min"][0]
+        depth = entry["max"][2] - entry["min"][2]
+        ratio = (width * depth) / decor_area
+        if 0.1 <= ratio <= 1.2:
+            tops.append(entry["max"][1])
+    street_y = round(statistics.median(tops), 2) if tops else round(bounds["min"][1], 2)
+
     inventory = {
         "schema_version": "roblox.sets.v3",
         "decor_size": [round(scale_x, 1), round(bounds["max"][1] - bounds["min"][1], 1), round(scale_z, 1)],
+        "street_y": street_y,
+        "ground_slabs": len(tops),
         "hidden_nodes": hidden,
         "version": "v3-no-ground",
         "source": "brookhaven_rp.glb",

@@ -73,7 +73,10 @@ try {
     const sx = ib.max[0] - ib.min[0];
     const sz = ib.max[2] - ib.min[2];
     scale = DECOR_WIDTH / Math.max(1, sx, sz);
-    root.position.set(-(ib.min[0] + ib.max[0]) / 2, -ib.min[1], -(ib.min[2] + ib.max[2]) / 2);
+    // le personnage pose les pieds sur la RUE (dessus des dalles), pas sur le bas des façades
+    const streetY = typeof inventory.street_y === 'number' ? inventory.street_y : ib.min[1];
+    root.position.set(-(ib.min[0] + ib.max[0]) / 2, -streetY, -(ib.min[2] + ib.max[2]) / 2);
+    decor.streetY = streetY;
     decor.decorSize = [+sx.toFixed(1), +(ib.max[1] - ib.min[1]).toFixed(1), +sz.toFixed(1)];
   } else {
     const box = new THREE.Box3().setFromObject(root);
