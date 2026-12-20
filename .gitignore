@@ -7,3 +7,6 @@ out/
 *.wav
 *.jpg
 *.png
+
+# artefacts locaux
+__pycache__/
