@@ -1,8 +1,9 @@
 {
+  "ok": true,
   "schema_version": "roblox.render.v1",
   "id": "e91d9961086d",
-  "frames": 60,
-  "expected_frames": 60,
+  "frames": 927,
+  "expected_frames": 927,
   "resolution": [
     1080,
     1920
