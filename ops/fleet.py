@@ -93,7 +93,7 @@ def summarize(result, stage, sid):
         return stage + " " + str(result)[:400]
     parts = [stage + " " + str(result.get("verdict", "done"))]
     for key in ("title_count", "chosen_title", "title_rank", "duration_s", "word_count", "shot_count",
-                "frames", "expected_frames", "timeline_gaps", "url", "video_url", "wide_url", "sheet_url"):
+                "frames", "expected_frames", "timeline_gaps", "blocking_gaps", "url", "video_url", "wide_url", "sheet_url"):
         if key in result:
             parts.append(key + ": " + str(result[key]))
     titles = result.get("titles")
@@ -223,6 +223,20 @@ def apply_action(args):
                 state["last"] += "\nverdict : " + str(gate.get("verdict", ""))
             except Exception as exc:  # noqa: BLE001
                 state["last"] += "\ngate non enregistré : " + str(exc)[:200]
+    elif action == "recheck":
+        sid = args.sid or state.get("story_id") or state.get("sid") or ""
+        try:
+            import story
+            check = story.recheck(sid, str(RUNS / sid))
+        except Exception as exc:  # noqa: BLE001
+            check = {"ok": False, "error": str(exc)[:200], "verdict": "REJECT"}
+        if check.get("ok"):
+            state["status"] = "done" if check.get("verdict") == "KEEP" else "error"
+            state["gate"] = "ouvert"
+            state["last"] = summarize(check, "F01 recheck", sid)
+        else:
+            state["status"] = "error"
+            state["last"] = "recheck — " + str(check.get("error", "échec"))
     elif action == "title":
         sid = args.sid or state.get("story_id") or state.get("sid") or ""
         try:

@@ -3,6 +3,7 @@ const HELP = `*ROBLOX STORY FLEET — EDGE*
 /aide — liste des commandes
 /run F01 <règle> — 10 titres + script original
 /titre N — choisir le titre N parmi les 10 proposés
+/recheck — réévalue le script avec les règles actuelles
 /run F02 — voix et alignement
 /run F03 — storyboard et frames three.js
 /run F04 — captions, QA, livraison
@@ -283,6 +284,13 @@ export default {
             return json({ ok: true });
           }
           await dispatch(env, inputs("langue", { language: choice }));
+          await started(env, chatId);
+          return json({ ok: true });
+        }
+
+        if (lower === "/recheck" || lower === "/revalide") {
+          const current = await state();
+          await dispatch(env, inputs("recheck", { sid: sidOf(current) }));
           await started(env, chatId);
           return json({ ok: true });
         }

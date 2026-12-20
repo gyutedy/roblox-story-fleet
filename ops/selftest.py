@@ -87,6 +87,39 @@ def test_copy_check():
     check("empreintes embarquées", (story.FINGERPRINT.is_file() and len(story.load_fingerprint() or {}) > 500))
 
 
+def test_gap_severity():
+    import story
+    print("[gravité des gaps]")
+    good = {
+        "rule": "In this town, the last awake person vanishes.",
+        "ending_question": "Who will remember you?",
+        "titles": [{"rank": i, "title": "T" + str(i)} for i in range(1, 11)],
+        "narration": [{"text": "Sentence %d is here and keeps the story moving tonight." % i}
+                      for i in range(1, 13)],
+        "gaps": ["sandbag_prop", "lullaby_sound_effect"],
+    }
+    evaluated = story.evaluate(dict(good))
+    check("manques de production non bloquants",
+          evaluated["verdict"] == "KEEP" and not evaluated["blocking_gaps"], evaluated["blocking_gaps"])
+    check("manques conservés dans gaps[]", "sandbag_prop" in evaluated["gaps"], evaluated["gaps"])
+    check("comptage des mots recalculé", evaluated["word_count"] > 60, evaluated["word_count"])
+
+    short = dict(good)
+    short["narration"] = [{"text": "In this town, it happens."}]
+    evaluated = story.evaluate(short)
+    check("narration courte bloquante", evaluated["verdict"] == "REJECT"
+          and any(g.startswith("narration_too_short") for g in evaluated["blocking_gaps"]), evaluated["blocking_gaps"])
+
+    no_rule = dict(good); no_rule["rule"] = ""
+    evaluated = story.evaluate(no_rule)
+    check("règle manquante bloquante", "missing_rule" in evaluated["blocking_gaps"], evaluated["blocking_gaps"])
+
+    nine = dict(good); nine["titles"] = nine["titles"][:9]
+    evaluated = story.evaluate(nine)
+    check("9 titres bloquant", any(g.startswith("titles_count_9") for g in evaluated["blocking_gaps"]),
+          evaluated["blocking_gaps"])
+
+
 def test_fleet_state():
     import fleet
     print("[état flotte : /titre, /oui, /non, /seuil]")
@@ -203,6 +236,7 @@ def main():
     test_timeline()
     test_interaction_parser()
     test_copy_check()
+    test_gap_severity()
     test_fleet_state()
     test_deliver_guards()
     if FAILURES:

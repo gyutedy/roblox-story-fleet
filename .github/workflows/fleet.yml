@@ -15,6 +15,7 @@ on:
           - abort
           - threshold
           - title
+          - recheck
       stage:
         description: "F01, F02, F03 ou F04 pour action=run"
         required: false

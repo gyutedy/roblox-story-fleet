@@ -20,6 +20,7 @@
 /langue en|fr|de            obligatoire avant chaque F01
 /run F01 <règle>            titres + script (10 titres → choix → script → CHECK)
 /titre N                    choisit le titre N parmi les 10 proposés
+/recheck                    réévalue un script existant sans le régénérer
 /run F02                    voix + alignement + timeline
 /run F03                    storyboard et frames three.js sur GitHub Actions
 /run F04                    assemblage, 16:9 recadré, livraison Release

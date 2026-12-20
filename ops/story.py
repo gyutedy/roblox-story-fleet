@@ -87,6 +87,106 @@ def five_word_check(narration):
     return hits[:20], "n=5 fingerprint"
 
 
+BLOCKING_PREFIXES = (
+    "missing_rule",
+    "missing_ending_question",
+    "titles_count_",
+    "five_word_collisions",
+    "five_word_fingerprint_absent",
+    "hydrogen_unavailable",
+    "narration_empty",
+    "narration_too_short",
+    "premise_vide",
+)
+
+
+def is_blocking(gap):
+    """Un gap est bloquant seulement s'il rend le livrable inutilisable.
+
+    Les manques déclarés par le modèle (accessoire absent, son introuvable) sont
+    des informations de production : ils restent dans gaps[] sans condamner le script.
+    """
+    return str(gap).startswith(BLOCKING_PREFIXES)
+
+
+def blocking_gaps(gaps):
+    return [gap for gap in (gaps or []) if is_blocking(gap)]
+
+
+def verdict_for(gaps):
+    return "REJECT" if blocking_gaps(gaps) else "KEEP"
+
+
+def narration_stats(story):
+    lines = []
+    for item in story.get("narration") or []:
+        text = item.get("text", "") if isinstance(item, dict) else str(item)
+        text = text.strip()
+        if text:
+            lines.append(text)
+    sentences = 0
+    for line in lines:
+        sentences += max(1, len(_sentences(line)))
+    words = sum(len(_tokens(line)) for line in lines)
+    return {"lines": len(lines), "sentences": sentences, "words": words}
+
+
+def evaluate(story):
+    """Recalcule gaps, compteurs et verdict d'un story existant (sans régénérer)."""
+    gaps = [gap for gap in (story.get("gaps") or []) if not str(gap).startswith(
+        ("missing_rule", "missing_ending_question", "titles_count_", "five_word_",
+         "narration_"))]
+    hits, fingerprint_status = five_word_check(story.get("narration") or [])
+    if hits:
+        gaps.append("five_word_collisions:" + "|".join(hits))
+    if fingerprint_status == "fingerprint_absent":
+        gaps.append("five_word_fingerprint_absent")
+    if not str(story.get("rule") or "").strip():
+        gaps.append("missing_rule")
+    if not str(story.get("ending_question") or "").strip():
+        gaps.append("missing_ending_question")
+    title_count = len(story.get("titles") or [])
+    if title_count != 10:
+        gaps.append("titles_count_" + str(title_count))
+
+    stats = narration_stats(story)
+    if stats["lines"] == 0:
+        gaps.append("narration_empty")
+    elif stats["sentences"] < 10:
+        gaps.append("narration_too_short_" + str(stats["sentences"]) + "_sentences")
+
+    story["word_count"] = stats["words"]
+    story["duration_target_s"] = round(stats["words"] / 2.5, 1)
+    story["checks"] = dict(story.get("checks") or {})
+    story["checks"]["five_word"] = fingerprint_status + ": " + str(len(hits)) + " collision(s)"
+    story["checks"]["titles"] = str(title_count) + "/10"
+    story["checks"]["narration"] = "%d phrases / %d mots" % (stats["sentences"], stats["words"])
+    story["gaps"] = gaps
+    story["blocking_gaps"] = blocking_gaps(gaps)
+    story["verdict"] = verdict_for(gaps)
+    return story
+
+
+def recheck(sid, out_dir=""):
+    path = os.path.join(out_dir, "story_" + sid + ".json")
+    if not os.path.isfile(path):
+        return {"ok": False, "error": "story introuvable", "verdict": "REJECT"}
+    with open(path, "r", encoding="utf-8") as fh:
+        story = json.load(fh)
+    story = evaluate(story)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(story, fh, ensure_ascii=False, indent=2)
+    return {
+        "ok": True,
+        "id": sid,
+        "word_count": story["word_count"],
+        "duration_s": story["duration_target_s"],
+        "gaps": story["gaps"],
+        "blocking_gaps": story["blocking_gaps"],
+        "verdict": story["verdict"],
+    }
+
+
 def choose_title(sid, index, out_dir=""):
     """Enregistre le titre choisi par l'humain (numéro 1 à 10)."""
     path = os.path.join(out_dir, "story_" + sid + ".json")
@@ -119,8 +219,7 @@ def apply_gate(sid, accepted, out_dir=""):
     stamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
     if accepted:
         story["jaw_drop_test"] = "validé par l'opérateur via /oui le " + stamp
-        if not (story.get("gaps") or []):
-            story["verdict"] = "KEEP"
+        story["verdict"] = verdict_for(story.get("gaps") or [])
     else:
         story["jaw_drop_test"] = "rejeté par l'opérateur via /non le " + stamp
         story["verdict"] = "REJECT"
@@ -255,6 +354,9 @@ def run(premise, language="", sid="", out_dir="", raw_base=""):
         + "\nLANGUE OBLIGATOIRE\n" + {"en": "English", "fr": "French", "de": "German"}[language]
         + "\nÉcris toute la narration, les titres et les captions dans cette langue."
         + "\nLe champ titles doit contenir EXACTEMENT 10 objets, avec rank de 1 à 10. Aucun titre en moins."
+        + "\nLa narration doit contenir entre 12 et 20 phrases courtes, 150 à 200 mots au total"
+        + " (un short de 60 à 90 secondes), une phrase = un plan, la règle dès la première phrase."
+        + "\nNe mets dans gaps[] que des manques réels de production (accessoire, son, décor)."
         + "\n\nRéponds uniquement avec un objet JSON valide conforme à roblox.story.v1."
     )
 
@@ -271,19 +373,6 @@ def run(premise, language="", sid="", out_dir="", raw_base=""):
     used_model = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
     story = extract_json(raw)
 
-    gaps = list(story.get("gaps") or [])
-    hits, fingerprint_status = five_word_check(story.get("narration") or [])
-    if hits:
-        gaps.append("five_word_collisions:" + "|".join(hits))
-    if fingerprint_status == "fingerprint_absent":
-        gaps.append("five_word_fingerprint_absent")
-    if not story.get("rule"):
-        gaps.append("missing_rule")
-    if not story.get("ending_question"):
-        gaps.append("missing_ending_question")
-    title_count = len(story.get("titles") or [])
-    if title_count != 10:
-        gaps.append("titles_count_" + str(title_count))
     story["schema_version"] = "roblox.story.v1"
     story["premise"] = premise
     story["language"] = language
@@ -292,13 +381,7 @@ def run(premise, language="", sid="", out_dir="", raw_base=""):
     story["fallback_error"] = ""
     story["jaw_drop_test"] = "en attente de validation humaine (/oui ou /non)"
     story["title_choice"] = "model"
-    story["gaps"] = gaps
-    story["checks"] = {
-        "five_word": fingerprint_status + ": " + str(len(hits)) + " collision(s)",
-        "titles": str(title_count) + "/10",
-        "timeline": "non calculée (F02)",
-    }
-    story["verdict"] = "REJECT" if gaps else story.get("verdict", "KEEP")
+    story = evaluate(story)
 
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
@@ -315,7 +398,10 @@ def run(premise, language="", sid="", out_dir="", raw_base=""):
             for item in (story.get("titles") or [])[:10]
         ],
         "chosen_title": story.get("chosen_title", ""),
-        "gaps": gaps,
+        "word_count": story["word_count"],
+        "duration_s": story["duration_target_s"],
+        "gaps": story["gaps"],
+        "blocking_gaps": story["blocking_gaps"],
         "verdict": story["verdict"],
         "url": url,
     }
