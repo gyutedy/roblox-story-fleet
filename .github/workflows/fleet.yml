@@ -125,33 +125,48 @@ jobs:
         run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add runs/state.json
-          find runs -name '*.json' -not -name 'state.json' -print0 | xargs -0 -r git add -f
-          if git diff --cached --quiet; then
+          SID="${{ steps.resolve.outputs.sid }}"
+          KEEP=/tmp/fleet-out
+          mkdir -p "$KEEP"
+          cp -f runs/state.json "$KEEP/" 2>/dev/null || true
+          if [ -n "$SID" ] && [ -d "runs/$SID" ]; then
+            cp -f runs/"$SID"/*.json "$KEEP/" 2>/dev/null || true
+          fi
+          if ! ls "$KEEP"/*.json >/dev/null 2>&1; then
             echo "rien à committer"
             exit 0
           fi
-          git commit -m "chore: roblox fleet run [skip ci]"
-          # plusieurs runs (et le poste local) peuvent pousser en même temps :
-          # on rebase et on réessaie au lieu d'échouer sur un non-fast-forward
           for i in 1 2 3 4 5; do
-            if git pull --rebase --autostash origin main && git push origin HEAD:main; then
+            git fetch origin main
+            git reset --hard origin/main
+            cp -f "$KEEP"/state.json runs/state.json
+            if [ -n "$SID" ]; then
+              mkdir -p "runs/$SID"
+              cp -f "$KEEP"/[!_]*.json "runs/$SID"/ 2>/dev/null || true
+            fi
+            git add -A runs
+            if git diff --cached --quiet; then
+              echo "état déjà à jour"
+              exit 0
+            fi
+            git commit -m "chore: roblox fleet run [skip ci]"
+            if git push origin HEAD:main; then
               echo "état poussé (essai $i)"
               exit 0
             fi
-            sleep 5
+            sleep 4
           done
           echo "::error::impossible de pousser runs/state.json"
           exit 1
 
       - name: Publish release assets
-        if: steps.resolve.outputs.sid != '' && inputs.action == 'run' && (inputs.stage == 'F03' || inputs.stage == 'F04')
+        if: steps.resolve.outputs.sid != '' && inputs.action == 'run' && (inputs.stage == 'F02' || inputs.stage == 'F03' || inputs.stage == 'F04')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SID: ${{ steps.resolve.outputs.sid }}
         run: |
           gh release view "$SID" >/dev/null 2>&1 || gh release create "$SID" --title "Run $SID" --notes "Roblox Story Fleet — $SID"
-          for file in runs/"$SID"/*.mp4 runs/"$SID"/*.jpg runs/"$SID"/*.tar.gz runs/"$SID"/render_"$SID".json; do
+          for file in runs/"$SID"/*.mp4 runs/"$SID"/*.jpg runs/"$SID"/*.wav runs/"$SID"/*.tar.gz runs/"$SID"/render_"$SID".json; do
             if [ -f "$file" ]; then
               gh release upload "$SID" "$file" --clobber
             fi

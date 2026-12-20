@@ -37,6 +37,25 @@ def _audio_duration(path):
     return float((info.get("format") or {}).get("duration", 0) or 0)
 
 
+def _fetch_release_file(base_dir, release_base, name):
+    """Un fichier binaire (voix, planche) publié par une frégate précédente."""
+    import urllib.request
+
+    target = os.path.join(base_dir, name)
+    os.makedirs(base_dir, exist_ok=True)
+    partial = target + ".part"
+    try:
+        urllib.request.urlretrieve(_url(release_base, name), partial)
+        os.replace(partial, target)
+        return True
+    except Exception:
+        try:
+            os.remove(partial)
+        except Exception:
+            pass
+        return False
+
+
 def _fetch_frames(base_dir, sid, release_base):
     """Récupère frames_<sid>.tar.gz depuis la Release du run et l'extrait."""
     import tarfile
@@ -117,8 +136,10 @@ def run(sid, runs_dir="", release_base=""):
     if not frames:
         return _reject("frames introuvables", ["frames_absentes_et_archive_illisible"])
     audio = os.path.join(base_dir, "voice_" + sid + ".wav")
+    if not os.path.isfile(audio) and release_base:
+        _fetch_release_file(base_dir, release_base, "voice_" + sid + ".wav")
     if not os.path.isfile(audio):
-        return _reject("audio introuvable")
+        return _reject("audio introuvable", ["voix_absente_et_release_illisible"])
 
     # honnêteté : la vidéo doit couvrir toute la voix, pas seulement les frames rendues
     audio_duration = _audio_duration(audio)
