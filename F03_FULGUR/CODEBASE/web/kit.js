@@ -288,9 +288,28 @@ function buildRoom(kind, base) {
   return base;
 }
 
+const groundRay = new THREE.Raycaster();
+const snapCache = new Map();
+function snapFeet(x, yBlender, zBlender) {
+  // renvoie la hauteur (z monde) de la première surface sous les pieds, +2 cm
+  const key = x.toFixed(2) + "|" + yBlender.toFixed(2) + "|" + zBlender.toFixed(2);
+  if (snapCache.has(key)) return snapCache.get(key);
+  const feet = new THREE.Vector3(x, zBlender, -yBlender);        // blender -> three
+  const from = feet.clone().add(new THREE.Vector3(0, 3, 0));
+  groundRay.set(from, new THREE.Vector3(0, -1, 0));
+  groundRay.far = 12;
+  let z = zBlender;
+  const targets = decor.allMeshes.concat(stageGroup.children);
+  const hits = groundRay.intersectObjects(targets, true);
+  if (hits.length) z = hits[0].point.y + 0.02;                   // scene y = z monde
+  snapCache.set(key, z);
+  return z;
+}
+
 function setupStage(shot) {
   const base = shot.anchor ? decorPoint(shot.anchor) : null;
   if (!base) return null;
+  snapCache.clear();
   const kind = shot.stage === 'living' ? 'living' : (shot.stage === 'bedroom' || shot.stage === 'bed') ? 'bedroom' : null;
   if (kind) buildRoom(kind, base);
   else while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
@@ -356,10 +375,10 @@ function setupShot(shot, t, u) {
     char.root.visible = true;
     char.root.position.x = actor.x;
     char.root.position.y = actor.y;
-    if (typeof actor.z === 'number') char.root.position.z = actor.z;
+    char.root.position.z = snapFeet(actor.x, actor.y, typeof actor.z === 'number' ? actor.z : 0);
     char.root.rotation.z = actor.interior && !['lie', 'sleep'].includes(sceneInfo.pose) ? Math.PI / 2 : 0;
     const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
-    applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression, actor.z);
+    applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression, char.root.position.z);
   });
   return planned;
 }
