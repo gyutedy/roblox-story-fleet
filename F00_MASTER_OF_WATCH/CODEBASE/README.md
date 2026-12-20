@@ -1,28 +1,28 @@
 # F00 — déploiement du bot Telegram
 
-Le bot est un webhook Modal : zéro conteneur au repos. Le PC ne fait que lancer le déploiement, jamais un job.
+Le bot est un webhook Cloudflare Worker (`edge/worker.js`) : zéro conteneur au repos. Le PC ne fait que lancer le déploiement via `.github/workflows/deploy-edge.yml`, jamais un job.
 
-Avant toute chose : `../../SETUP_TELEGRAM.md` (BotFather, chat ID, création des secrets). Tant que le secret `roblox-telegram` n'existe pas, le code est en place mais le bot ne répond pas.
+Avant toute chose : `../../SETUP_TELEGRAM.md` (BotFather, chat ID, création des secrets). Tant que `TELEGRAM_BOT_TOKEN` n'est pas renseigné dans les secrets GitHub Actions/Cloudflare, le code est en place mais le bot ne répond pas.
 
-## Secrets Modal
+## Secrets
 
-- `roblox-telegram` : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `TELEGRAM_WEBHOOK_SECRET` (optionnel, généré et stocké dans `roblox-config`).
-- `roblox-llm` : `GEMINI_API_KEY`, `GEMINI_MODEL` (optionnel), `GEMINI_TTS_MODEL` (optionnel).
+- GitHub Actions : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `GEMINI_API_KEY`. Aucune clé NVIDIA requise.
+- Cloudflare Worker : secrets Cloudflare (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` optionnel, stocké dans `runs/state.json`).
 
-## Volumes et Dicts
+## État et livrables
 
-- Volumes : `roblox-stories`, `roblox-media`, `roblox-files`.
-- Dicts : `roblox-config` (`busy`, `gate`, `current`, `tg_webhook_secret`, `status`), `roblox-spend`, `roblox-botstate`, `roblox-bot-lock`.
+- `runs/state.json` : `busy`, `gate`, `current`, `tg_webhook_secret`, `status`, `spend`, `lock`.
+- Contrats dans `runs/<sid>/` ; MP4 et planches dans une Release GitHub taguée `<sid>`.
 
 ## Déploiement
 
-Depuis un shell où `modal` est authentifié :
+Déploiement via les workflows GitHub Actions :
 
 ```
-python F00_MASTER_OF_WATCH/CODEBASE/deploy_all.py
+gh workflow run deploy-edge.yml
 ```
 
-Le script déploie le bot, le serveur de fichiers et les quatre frégates, puis pose le webhook Telegram via `register_webhook`.
+`.github/workflows/deploy-edge.yml` déploie le Worker Cloudflare ; `.github/workflows/fleet.yml` (`workflow_dispatch`) exécute les frégates. Le webhook Telegram est enregistré une seule fois.
 
 ## Commandes
 
@@ -30,4 +30,4 @@ Le script déploie le bot, le serveur de fichiers et les quatre frégates, puis 
 
 ## Règle
 
-Aucune génération, voix, rendu ou mixage sur le PC. Le bot répond avec des états `running | started | gate_required | busy | done | error` et des liens Volume.
+Aucune génération, voix, rendu ou mixage sur le PC. Le bot répond avec des états `running | started | gate_required | busy | done | error` (plus `attente` pour retry) et des liens Release GitHub.

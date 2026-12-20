@@ -10,7 +10,7 @@ roblox-story-fleet/
 ├── REFERENCE.md             ← détails techniques (autorité technique)
 ├── RITES.md, CONTRACTS.md, BLUEPRINT.md
 └── F0X_NOM/
-    ├── SKILL.md             ← vue courte de la frégate (Modal)
+    ├── SKILL.md             ← vue courte de la frégate (GitHub Actions)
     ├── REFERENCE.md         ← détails techniques de la frégate
     ├── IN/ OUT/ CODEBASE/
     └── nom-gemini/
@@ -19,7 +19,7 @@ roblox-story-fleet/
 
 - Nom de dossier `F0X_NOM` en majuscules ; nom de skill lowercase-dashed.
 - La variante `-gemini` ne lance jamais de job : elle produit du texte, du JSON, un MP3 ou du code que l'utilisateur transfère via Telegram (`/script`, `/audio`, `/align` à câbler).
-- Modal reste en retrait : exécution, alignement, rendu, gates et retry ; la variante Gemini utilise le compte Google de l'utilisateur, sans clé API.
+- GitHub Actions reste en retrait : exécution, alignement, rendu, gates et attente ; la variante Gemini utilise le compte Google de l'utilisateur, sans clé API.
 - Le `SKILL.md` racine fait autorité ; en cas de conflit, c'est lui qui gagne.
 - `schema_version` dans tout fichier échangé.
 - Une frégate ne lit que son `IN/`, n'écrit que son `OUT/`. Aucun échange direct entre frégates : tout passe par le gardien.
@@ -31,7 +31,7 @@ roblox-story-fleet/
 
 ## Moteurs
 
-`ENGINES = (modal,)` pour F03/F04 ; F01/F02 sont des tâches Modal CPU. Aucun moteur local, aucun suffixe de moteur dans le nom des skills.
+`ENGINES = (github_actions,)` pour F01–F04. Aucun moteur local, aucun suffixe de moteur dans le nom des skills.
 
 ## Vocabulaire de statut
 

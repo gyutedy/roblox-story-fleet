@@ -5,8 +5,8 @@ Ce fichier est l'**autorité technique** du projet. `SKILL.md` est l'autorité p
 ## 1. Périmètre d'exécution
 
 - Le PC est une télécommande. Aucun job de génération, voix, rendu, mixage ou QA ne tourne localement.
-- Apps Modal : `roblox-bot-web`, `roblox-f01`, `roblox-f02`, `roblox-f03`, `roblox-f04`, `roblox-files`.
-- Bot en webhook (`min_containers=0`) : zéro conteneur au repos. Whitelist sur `chat_id` **et** callbacks.
+- Orchestration/calcul : `.github/workflows/fleet.yml` sur `workflow_dispatch`, runners GitHub Actions gratuits sur repo public (F01–F04). Bot Telegram : Cloudflare Worker `edge/worker.js`, déployé par `.github/workflows/deploy-edge.yml`.
+- Bot en webhook Cloudflare Worker (`edge/worker.js`) : zéro conteneur au repos. Whitelist sur `chat_id` **et** callbacks.
 - Un seul token Telegram pour ce projet ; jamais de secret en clair dans un fichier, un log ou un message.
 - Une seule frégate active à la fois ; `/run` refusé si `busy` ou si le gate requis n'est pas `valide`.
 - Ne jamais déclarer un livrable sans l'avoir lu : durée, résolution, fps et LUFS doivent être mesurés.
@@ -21,7 +21,7 @@ roblox-story-fleet/
 ├── RITES.md              ← commandes déclarées / interdits
 ├── CONTRACTS.md          ← schémas
 ├── BLUEPRINT.md, CODEX.md, SETUP_TELEGRAM.md, AGENTS.md
-├── F00_MASTER_OF_WATCH/  ← bot, retry, gates, budget
+├── F00_MASTER_OF_WATCH/  ← bot, gates, attente, budget
 ├── F01_CERVEAU/          ← script Hydrogen
 ├── F02_RESONANCE/        ← voix TTS + alignement Whisper
 ├── F03_FULGUR/           ← storyboard + moteur three.js
@@ -29,9 +29,10 @@ roblox-story-fleet/
 └── */<nom>-gemini/SKILL.md ← pointeurs vers la racine
 ```
 
-Volumes : `roblox-stories` (scripts), `roblox-media` (audio, plans, revues, MP4), `roblox-files` (liens `GET /dl/<nom>`).
-Dicts : `roblox-config` (`busy`, `gate`, `status`, `current`, `last_answer`, `tg_webhook_secret`), `roblox-botstate`, `roblox-retry`, `roblox-spend`, `roblox-bot-lock`.
-Secrets : `roblox-telegram` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`), `roblox-llm` (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TTS_MODEL`), `roblox-nim` (`NVIDIA_API_KEY`).
+État : `runs/state.json` dans le dépôt (`busy`, `gate`, `status`, `current`, `last`, `attente`, budget).
+Contrats : `runs/<sid>/` (`story_<sid>.json`, `voice_<sid>.json`, `shots_<sid>.json`, `review_<sid>.json`, `render_<sid>.json`).
+Livrables : MP4 et planches dans une Release GitHub taguée `<sid>` (liens `raw.githubusercontent.com`).
+Secrets : GitHub Actions `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `GEMINI_API_KEY` ; secrets Cloudflare pour le Worker. Le fallback NIM est désactivé : aucune clé NVIDIA requise.
 
 `sid = sha1(premise + "|" + langue)[:12]`. Même règle + même langue = même fichier écrasé.
 
@@ -51,7 +52,7 @@ Contrôles : `len(titles)==10` sinon `gaps: ["titles_count_<n>"]` ; règle non v
 
 ### `roblox.shots.v1` — `shots_<sid>.json`
 
-`schema_version`, `size` `[1080,1920]`, `fps` 30, `duration_s`, `shots[]` `{id, t0, t1, set, camera{move,yaw,pitch,lens,fit_box}, cast[], face{expression,talk,blink,look[]}, props[], sfx[], caption}`, `transitions` `["cut","whip"]`, `caption_baseline` 0,71, `green` `{renderer:"three.js",engine:"modal_gpu",deterministic:true}`, `gaps[]`, `verdict`.
+`schema_version`, `size` `[1080,1920]`, `fps` 30, `duration_s`, `shots[]` `{id, t0, t1, set, camera{move,yaw,pitch,lens,fit_box}, cast[], face{expression,talk,blink,look[]}, props[], sfx[], caption}`, `transitions` `["cut","whip"]`, `caption_baseline` 0,71, `green` `{renderer:"three.js",engine:"github_actions_swiftshader",deterministic:true}`, `gaps[]`, `verdict`.
 
 ### `roblox.render.v1` — `render_<sid>.json`
 
@@ -73,11 +74,11 @@ Gates retenus :
 1. Après F01 : lecture humaine du script et des `gaps[]`, puis `/oui` → `gate=valide` ; `/non` → `ouvert`.
 2. Après F03 : gate storyboard avant F04.
 
-Vocabulaire de statut retenu : **`running | attente | done | error`**. Les variantes `started`, `gate_required` et `busy` des anciens docs sont dépréciées. En `attente`, `/statut` affiche `Tentative : n` et `Prochain essai : X s`.
+Vocabulaire de statut retenu : **`running | attente | done | error`**, avec `gate_required` et `busy` pour les refus de lancement. En `attente`, `/statut` affiche la dernière erreur et invite à relancer `/run F01` ou `/run F02`.
 
-Retry `high demand` : aucun repli dégradé. `retry: true` → `roblox-retry` (attempt, next_at, last_error), re-lancement via `waiter` à 30 s, 2 min, 10 min, 15 min, répété. `/abort` met `active=false` et `busy=false`.
+Retry `high demand` : aucun repli dégradé. `retry: true` → `status: "attente"` dans `runs/state.json`, dernière erreur dans `last`, relance manuelle via `/run`. `/abort` met `busy=false` et `status="error"`.
 
-Ops : `modal deploy`, `register_webhook` une seule fois, `deploy_all.py`, `modal run --detach` obligatoire. T4 pour F03, CPU pour F00/F01/F02/F04. `/budget` après chaque run ; aucun rendu relancé sans `/oui`.
+Ops : `gh workflow run fleet.yml` (ou `workflow_dispatch` depuis l'onglet Actions), déploiement du Worker par `.github/workflows/deploy-edge.yml`, webhook Telegram enregistré une seule fois. Chromium/SwiftShader CPU pour F03, runners GitHub Actions gratuits pour F00/F01/F02/F04. `/budget` après chaque run ; aucun rendu relancé sans `/oui`.
 
 ## 5. Spécification moteur (F03/F04)
 
@@ -109,8 +110,8 @@ Silences retenus : début `-50 dB`, internes `-45 dB` / 0,25 s minimum. La valeu
 
 ## 7. État réel
 
-- **Opérationnel** : F00 (bot webhook, gates, retry, budget), F01 (Hydrogen + retry + contrôle 10 titres), F02 (TTS + alignement + garde-fou).
-- **Rendu opérationnel avec le kit Roblox** : F03 (`f03_render`, moteur `roblox_kit_v1`, `chars.js` + `suburb.js` + `look.js` + visages stickers, Chromium CPU Modal, frames JPEG + `review_<sid>.json`) et F04 (`f04_deliver`, mux ffmpeg, MP4 9:16/16:9 + planche + `render_<sid>.json`). Test réel : 150 frames / 5 s, `verdict: KEEP`.
+- **Opérationnel** : F00 (bot webhook, gates, attente, budget), F01 (Hydrogen + attente + contrôle 10 titres), F02 (TTS + alignement + garde-fou).
+- **Rendu opérationnel avec le kit Roblox** : F03 (`f03_render`, moteur `roblox_kit_v7`, `chars.js` + `suburb.js` + `look.js` + visages stickers, Chromium/SwiftShader CPU sur GitHub Actions, kit stable `buildSuburb` restauré (GLB Brookhaven en inventaire), frames JPEG + `review_<sid>.json`) et F04 (`f04_deliver`, mux ffmpeg, MP4 9:16/16:9 + planche + `render_<sid>.json`). Test réel : 150 frames / 5 s, `verdict: KEEP`.
 - **Non câblés** : `/script`, `/audio`, `/align`, le pont Gemini, le gardien `MRM_CUSTOS.py` équivalent, `check_codex.py`, `TRACKING/CODEX_LOG.md`, les dossiers `IN/` et `OUT/`.
 - Les mentions « rien n'est codé » dans `BLUEPRINT.md` et `CODEX.md` sont **obsolètes**.
 

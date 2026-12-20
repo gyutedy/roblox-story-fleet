@@ -1,6 +1,6 @@
 ---
 name: f03-fulgur
-description: Rend sur GPU Modal un plan de plans Roblox en three.js, avec caméra ajustée par boîte, visages Roblox + couche talk/blink/look, lumière et ville mesurées, planches de contrôle. Utiliser après F02. Ne choisit pas l'histoire.
+description: Rend sur GitHub Actions/SwiftShader (CPU) un plan de plans Roblox en three.js, avec caméra ajustée par boîte, visages Roblox + couche talk/blink/look, lumière et ville mesurées, planches de contrôle. Utiliser après F02. Ne choisit pas l'histoire.
 ---
 
 # F03 — Fulgur
@@ -25,8 +25,8 @@ Construire le monde et rendre les frames. Tout est géométrie et matériaux gé
 3. Cadrer chaque plan avec `fit(box)` ; vérifier le safe area (haut et côtés 6 %, bande de captions en dessous de 66,5 %).
 4. Rendre une still au milieu de chaque plan ; planche 8–12 frames, corrections en une passe.
 5. Storyboard complet : une frame par plan avec caption ; envoyer au gate `/oui`.
-6. Après validation : ajouter mouvement, lip-sync et effets ; rendre par parties sur GPU Modal.
-7. Écrire `roblox.render.v1` partiel dans `OUT/` pour F04.
+6. Après validation : ajouter mouvement, lip-sync et effets ; rendre par parties sur GitHub Actions/SwiftShader CPU.
+7. Écrire `roblox.render.v1` partiel dans `runs/<sid>/` pour F04.
 
 ## Références
 

@@ -7,7 +7,7 @@ description: Prépare dans Gemini le contrôle qualité et le plan de livraison 
 
 ## Mission
 
-Produire les **textes de contrôle** : captions mot par mot, checklist QA, rapport de défauts, description de la livraison. Le mux, le QA réel et les MP4 restent sur Modal via `/run F04`.
+Produire les **textes de contrôle** : captions mot par mot, checklist QA, rapport de défauts, description de la livraison. Le mux, le QA réel et les MP4 restent sur GitHub Actions via `/run F04`.
 
 ## Règles bloquantes
 

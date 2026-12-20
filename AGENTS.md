@@ -5,7 +5,7 @@ Ce projet produit des shorts Roblox « In this town / In this world » originals
 ## Règles bloquantes
 
 - Le PC est une télécommande. Aucune génération, voix, rendu ou mixage ne tourne localement.
-- Tout s'exécute dans Modal via les apps `roblox-bot-web`, `roblox-f01`, `roblox-f02`, `roblox-f03`, `roblox-f04` et `roblox-files`.
+- Tout s'exécute dans GitHub Actions via `.github/workflows/fleet.yml` ; le bot Telegram est un Cloudflare Worker dans `edge/`.
 - La langue est **toujours demandée avant chaque F01** : `en | fr | de`. Jamais de langue par défaut.
 - F01 ne produit que `story_<id>.json` ; F02 produit la voix et le plan de plans ; F03/F04 produisent le rendu et la livraison.
 - Un gate humain `/oui` est obligatoire après F01 et avant F04. Une seule frégate à la fois.

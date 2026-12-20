@@ -2,26 +2,26 @@
 
 ## Statut
 
-Dict Modal `roblox-config` : clés `busy` (bool), `gate` (`ouvert|valide`), `engine` (`modal`), `current` (`F01|F02|F03|F04`), `last_answer`.
+`runs/state.json` : clés `busy` (bool), `gate` (`ouvert|valide`), `engine` (`github_actions`), `current` (`F01|F02|F03|F04`), `last_answer`.
 
-Vocabulaire de réponse obligatoire : `running`, `started`, `gate_required`, `busy`, `done`, `error`.
+Vocabulaire de réponse obligatoire : `running`, `started`, `gate_required`, `busy`, `done`, `error`, plus `attente` pour retry.
 
 ## Coût
 
-Dict `roblox-spend` ; `/budget` lit la somme cumulée et le seuil. `/seuil N` écrit le seuil (`0` = alerte désactivée). Style MURUS : estimation `(seconds/3600) * price_per_hour * containers`.
+Champ `spend` dans `runs/state.json` ; `/budget` lit la somme cumulée et le seuil. `/seuil N` écrit le seuil (`0` = alerte désactivée). Style MURUS : estimation `(seconds/3600) * price_per_hour * runners`.
 
 ## Verrou
 
-`modal.Dict.from_name("roblox-bot-lock", create_if_missing=True)` avant tout traitement, pour éviter deux webhooks qui traitent le même update. Relâcher en fin de handler.
+Verrou `lock` dans `runs/state.json` avant tout traitement, pour éviter deux webhooks qui traitent le même update. Relâcher en fin de handler.
 
 ## Secrets
 
-`modal.Secret.from_name("roblox-telegram")` avec `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `TG_WEBHOOK_SECRET`. Jamais de littéral dans le code ni dans les réponses.
+Secrets GitHub Actions `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, et secrets Cloudflare (`TELEGRAM_BOT_TOKEN`, `TG_WEBHOOK_SECRET`) pour le Worker. Jamais de littéral dans le code ni dans les réponses.
 
 ## Livrables
 
-Volume `roblox-media`. Le bot envoie un lien direct `GET /dl/<nom>` (pattern `modal_files.py` de MURUS), ou un `sendDocument` quand le fichier est petit.
+Release GitHub taguée `<sid>` pour les MP4 et les planches. Le bot envoie un lien `raw.githubusercontent.com` / Release, ou un `sendDocument` quand le fichier est petit.
 
 ## Watchdog
 
-Si un redémarrage automatique est ajouté plus tard : endpoint Modal token-gardé qui vérifie `modal app list --json` et relance via `modal run --detach`. Ne pas le mettre en place avant que le bot webhook soit stable.
+Si un redémarrage automatique est ajouté plus tard : endpoint token-gardé du Worker qui vérifie `gh run list --json` et relance via `gh workflow run fleet.yml`. Ne pas le mettre en place avant que le bot webhook soit stable.

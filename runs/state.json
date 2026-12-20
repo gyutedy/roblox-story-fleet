@@ -1,0 +1,16 @@
+{
+  "schema_version": "roblox.fleet.v1",
+  "language": "",
+  "premise": "",
+  "sid": "",
+  "story_id": "",
+  "busy": false,
+  "current": "",
+  "gate": "ouvert",
+  "status": "done",
+  "last": "",
+  "alert_threshold_usd": 1.0,
+  "total_usd": 0.0,
+  "runs": 0,
+  "updated_at": ""
+}

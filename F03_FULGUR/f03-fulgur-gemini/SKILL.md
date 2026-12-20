@@ -7,7 +7,7 @@ description: Prépare dans Gemini le storyboard et le plan de rendu three.js d'u
 
 ## Mission
 
-Concevoir le rendu : cadrage, lumière, visages, décor, mouvements de caméra et extraits three.js que l'opérateur collera dans `F03_FULGUR/CODEBASE/`. Le rendu réel reste sur GPU Modal.
+Concevoir le rendu : cadrage, lumière, visages, décor, mouvements de caméra et extraits three.js que l'opérateur collera dans `F03_FULGUR/CODEBASE/`. Le rendu réel reste sur GitHub Actions/SwiftShader CPU.
 
 ## Règles bloquantes
 

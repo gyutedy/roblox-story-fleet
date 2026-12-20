@@ -1,6 +1,6 @@
 ---
 name: f04-machina
-description: Assemble, contrôle et livre le short Roblox : captions mot par mot, mux audio, QA sur chaque frame, variantes 9:16 et 16:9, rapport et liens Modal. Utiliser après validation du storyboard F03. Ne choisit pas l'histoire.
+description: Assemble, contrôle et livre le short Roblox : captions mot par mot, mux audio, QA sur chaque frame, variantes 9:16 et 16:9, rapport et liens Release GitHub. Utiliser après validation du storyboard F03. Ne choisit pas l'histoire.
 ---
 
 # F04 — Machina
@@ -24,7 +24,7 @@ Livrer un MP4 vérifié et rejouable, plus son rapport de qualité et ses leçon
 3. Fabriquer la variante 16:9 depuis le même plan ; vérifier les deux résolutions.
 4. QA : timing, score mesuré, revue visuelle par catégories ; corriger les plans cassés seulement, puis réassembler avec ré-encode.
 5. Écrire `roblox.render.v1`, `verdict`, `gaps`, `qa_score`, ` lessons.md`.
-6. Envoyer les liens Volume au bot ; le rapport indique ce qui a été vérifié et ce qui ne l'a pas été.
+6. Envoyer les liens Release GitHub au bot ; le rapport indique ce qui a été vérifié et ce qui ne l'a pas été.
 
 ## Références
 

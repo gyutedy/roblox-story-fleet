@@ -37,7 +37,7 @@ Règles communes : `schema_version` obligatoire ; `null` et chaînes vides inter
   "voice_id": "...",
   "pitch_multiplier": 1.35,
   "speed_multiplier": 1.25,
-  "audio_url": "lien Volume Modal",
+  "audio_url": "lien raw GitHub du run",
   "duration_s": 92.4,
   "words": [{ "text": "...", "start": 0.4, "end": 0.78, "confidence": 0.91 }],
   "silence_crosscheck": "ffmpeg silencedetect -38dB d=0.18",
@@ -70,7 +70,7 @@ Règles communes : `schema_version` obligatoire ; `null` et chaînes vides inter
   }],
   "transitions": ["cut", "whip"],
   "caption_baseline": 0.71,
-  "green": { "renderer": "three.js", "engine": "modal_gpu", "deterministic": true },
+  "green": { "renderer": "three.js", "engine": "github_actions", "deterministic": true },
   "gaps": [],
   "verdict": "KEEP | REJECT"
 }
@@ -81,7 +81,7 @@ Règles communes : `schema_version` obligatoire ; `null` et chaînes vides inter
 ```json
 {
   "schema_version": "roblox.render.v1",
-  "video_url": "lien Volume Modal",
+  "video_url": "lien Release GitHub",
   "duration_s": 92.9,
   "frames": 2787,
   "resolution": [1080, 1920],

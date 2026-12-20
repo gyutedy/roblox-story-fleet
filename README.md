@@ -1,6 +1,6 @@
 # Roblox Story Fleet
 
-Fleet de production de shorts Roblox « In this town / In this world » pilotée depuis Telegram, exécutée dans Modal. Le PC ne fait aucun travail de rendu.
+Fleet de production de shorts Roblox « In this town / In this world » pilotée depuis Telegram, exécutée sur GitHub Actions. Le PC ne fait aucun travail de rendu.
 
 ## Dépôt
 
@@ -8,10 +8,10 @@ Fleet de production de shorts Roblox « In this town / In this world » pilotée
 
 ## Pipeline
 
-- `F00_MASTER_OF_WATCH` : bot Telegram webhook, gates, retry, budget.
+- `F00_MASTER_OF_WATCH` : bot Telegram hébergé sur un Cloudflare Worker gratuit, gates, attente, budget.
 - `F01_CERVEAU` : script original (Hydrogen) et validation.
 - `F02_RESONANCE` : voix, alignement Whisper, scènes.
-- `F03_FULGUR` : rendu three.js sur Modal ; décors Brookhaven + acteurs du kit.
+- `F03_FULGUR` : rendu three.js sur GitHub Actions ; décors Brookhaven + acteurs du kit.
 - `F04_MACHINA` : assemblage MP4 9:16/16:9, captions, QA.
 - `roblox-assets` : inventaire des décors (`sets.json`) à partir du GLB.
 
@@ -23,7 +23,11 @@ Les avatars, visages, cheveux et vêtements viennent du kit `F03_FULGUR/CODEBASE
 
 ## Déploiement
 
-GitHub Actions redéploie automatiquement les apps Modal sur push `main` avec les secrets `MODAL_TOKEN_ID` et `MODAL_TOKEN_SECRET`. Les jobs lourds tournent sur Modal, jamais sur le PC.
+- `.github/workflows/fleet.yml` exécute F01–F04 sur push `workflow_dispatch`, puis commit `runs/state.json`, les contrats JSON et publie les MP4/planches dans une Release `<sid>`.
+- `.github/workflows/deploy-edge.yml` déploie le Worker Cloudflare depuis `edge/`.
+- Aucun job lourd ne tourne sur le PC. GitHub Actions est gratuit sur repo public ; Cloudflare Workers est gratuit jusqu'à 100 000 requêtes/jour.
+
+Secrets GitHub requis : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GITHUB_DISPATCH_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `REGISTER_SECRET`, `EDGE_URL`. Aucune clé NVIDIA requise.
 
 ## Commandes Telegram
 

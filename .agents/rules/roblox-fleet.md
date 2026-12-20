@@ -12,7 +12,7 @@ Lire la racine `BLUEPRINT.md`, `CODEX.md`, `RITES.md`, `CONTRACTS.md`, puis le d
 1. F01_CERVEAU : demander la langue (`en|fr|de`), puis générer 10 titres et un script original conforme à `roblox.story.v1`.
 2. Gate humain : lire le script et ses `gaps[]`, puis `/oui` ou `/non`.
 3. F02_RESONANCE : voix dans la langue choisie, pitch ×1,35 / vitesse ×1,25, suppression des silences, ré-alignement des mots, `roblox.voice.v1` + `roblox.shots.v1`.
-4. F03_FULGUR : storyboard, puis rendu three.js sur GPU Modal (en cours de construction).
+4. F03_FULGUR : storyboard, puis rendu three.js sur GitHub Actions/SwiftShader CPU (sans GPU payant).
 5. F04_MACHINA : captions, QA sur chaque frame, livraison 9:16 et 16:9.
 
 ## Règles de story

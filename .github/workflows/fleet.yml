@@ -1,0 +1,147 @@
+name: Roblox Fleet
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Action du bot"
+        required: true
+        type: choice
+        options:
+          - run
+          - langue
+          - rule
+          - gate
+          - abort
+          - threshold
+      stage:
+        description: "F01, F02, F03 ou F04 pour action=run"
+        required: false
+        default: ""
+      sid:
+        description: "Identifiant du run"
+        required: false
+        default: ""
+      premise:
+        description: "Règle du monde"
+        required: false
+        default: ""
+      language:
+        description: "en, fr ou de"
+        required: false
+        default: ""
+      limit:
+        description: "Nombre maximum de frames pour F03, 0 = toutes"
+        required: false
+        default: "0"
+      gate_choice:
+        description: "oui ou non pour action=gate"
+        required: false
+        default: ""
+      threshold:
+        description: "Seuil budget pour action=threshold"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roblox-fleet
+  cancel-in-progress: false
+
+jobs:
+  fleet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      sid: ${{ steps.resolve.outputs.sid }}
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+      GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts' }}
+      GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE || 'Puck' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: System dependencies
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright pillow numpy faster-whisper av==18.1.1
+
+      - name: Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Three.js and kit assets
+        run: |
+          npm install --prefix F03_FULGUR/CODEBASE three@0.170.0
+          python F03_FULGUR/CODEBASE/kit/setup.py
+
+      - name: Syntax check
+        run: python -m compileall -q ops F01_CERVEAU/CODEBASE F02_RESONANCE/CODEBASE F03_FULGUR/CODEBASE F04_MACHINA/CODEBASE
+
+      - name: Run fleet action
+        run: |
+          python ops/fleet.py \
+            --action "${{ inputs.action }}" \
+            --stage "${{ inputs.stage }}" \
+            --sid "${{ inputs.sid }}" \
+            --premise "${{ inputs.premise }}" \
+            --language "${{ inputs.language }}" \
+            --limit "${{ inputs.limit }}" \
+            --gate-choice "${{ inputs.gate_choice }}" \
+            --threshold "${{ inputs.threshold }}"
+
+      - name: Resolve sid
+        id: resolve
+        run: |
+          SID="${{ inputs.sid }}"
+          if [ -z "$SID" ]; then
+            SID=$(python -c 'import json; print(json.load(open("runs/state.json")).get("sid", ""))')
+          fi
+          echo "sid=$SID" >> "$GITHUB_OUTPUT"
+
+      - name: Commit state and contracts
+        run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add runs/state.json
+          find runs -name '*.json' -not -name 'state.json' -print0 | xargs -0 -r git add -f
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: roblox fleet run [skip ci]"
+            git push
+          fi
+
+      - name: Publish release assets
+        if: steps.resolve.outputs.sid != '' && inputs.action == 'run' && (inputs.stage == 'F03' || inputs.stage == 'F04')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SID: ${{ steps.resolve.outputs.sid }}
+        run: |
+          gh release view "$SID" >/dev/null 2>&1 || gh release create "$SID" --title "Run $SID" --notes "Roblox Story Fleet — $SID"
+          for file in runs/"$SID"/*.mp4 runs/"$SID"/*.jpg runs/"$SID"/render_"$SID".json; do
+            if [ -f "$file" ]; then
+              gh release upload "$SID" "$file" --clobber
+            fi
+          done
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-fleet-${{ inputs.action }}-${{ steps.resolve.outputs.sid || 'none' }}
+          path: runs/
+          retention-days: 30

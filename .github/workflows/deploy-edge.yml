@@ -1,0 +1,44 @@
+name: Deploy Edge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "edge/**"
+      - ".github/workflows/deploy-edge.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy Cloudflare Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: edge
+          command: deploy
+          secrets: |
+            TELEGRAM_BOT_TOKEN=${{ secrets.TELEGRAM_BOT_TOKEN }}
+            TELEGRAM_ALLOWED_USER_ID=${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
+            TELEGRAM_WEBHOOK_SECRET=${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+            GITHUB_TOKEN=${{ secrets.GITHUB_DISPATCH_TOKEN }}
+            GITHUB_REPO=${{ github.repository }}
+            REGISTER_SECRET=${{ secrets.REGISTER_SECRET }}
+
+      - name: Register Telegram webhook
+        env:
+          EDGE_URL: ${{ secrets.EDGE_URL }}
+          REGISTER_SECRET: ${{ secrets.REGISTER_SECRET }}
+        run: |
+          if [ -z "$EDGE_URL" ]; then
+            echo "EDGE_URL absent : enregistre le webhook manuellement via /register."
+            exit 0
+          fi
+          curl -fsS -G --data-urlencode "token=$REGISTER_SECRET" "$EDGE_URL/register"

@@ -3,9 +3,9 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { loadTemplates, makeChar, crowdOutfits, momOutfit } from '/roblox_shorts/three/chars.js';
-import { shadingLook } from '/roblox_shorts/three/look.js';
+import { loadTemplates, makeChar, crowdOutfits, momOutfit } from '/kit/three/chars.js';
+import { shadingLook } from '/kit/three/look.js';
+import { buildSuburb } from '/kit/examples/suburb.js';
 
 const WID = 1080;
 const HEI = 1920;
@@ -43,22 +43,8 @@ composer.addPass(new OutputPass());
 composer.addPass(new ShaderPass(shadingLook({ g: 1.18, sat: 1.05, vig: 0.28 })));
 
 const shots = await fetch('./shots.json').then((r) => r.json());
-const inventory = await fetch('./sets.json').then((r) => r.json());
 await loadTemplates();
-const gltf = await new GLTFLoader().loadAsync('./brookhaven.glb');
-gltf.scene.rotation.x = Math.PI / 2;
-world.add(gltf.scene);
-gltf.scene.updateMatrixWorld(true);
-const decorBox = new THREE.Box3().setFromObject(gltf.scene);
-const decorSize = decorBox.getSize(new THREE.Vector3());
-const decorCenter = decorBox.getCenter(new THREE.Vector3());
-const decorScale = 120 / Math.max(decorSize.x, decorSize.z, 1);
-gltf.scene.scale.setScalar(decorScale);
-gltf.scene.position.set(-decorCenter.x * decorScale, -decorBox.min.y * decorScale, -decorCenter.z * decorScale);
-const decorNodes = await Promise.all(inventory.meshes.map((m) => gltf.parser.getDependency('node', m.node)));
-const decorByNode = new Map(inventory.meshes.map((m, i) => [m.node, decorNodes[i]]));
-decorNodes.forEach((node) => { if (node) node.visible = false; });
-const setNodes = inventory.sets || {};
+buildSuburb(world);
 const outfits = crowdOutfits();
 const robe = momOutfit();
 
@@ -248,13 +234,6 @@ window.renderFrame = (f) => {
   camera.lookAt(b2t(look));
   camera.fov = 2 * Math.atan(12 / lens) * 180 / Math.PI;
   camera.updateProjectionMatrix();
-
-  const setName = setNodes[shot.set] ? shot.set : 'ville_entiere';
-  decorNodes.forEach((node) => { if (node) node.visible = false; });
-  (setNodes[setName]?.nodes || []).forEach((nodeId) => {
-    const node = decorByNode.get(nodeId);
-    if (node) node.visible = true;
-  });
 
   for (const key of Object.keys(OBJECTS)) OBJECTS[key].visible = false;
   const objectName = sceneInfo.object || 'none';

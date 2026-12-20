@@ -1,7 +1,7 @@
 ---
 name: roblox-story-fleet
 description: >-
-  Skill complet de production de shorts Roblox « In this town / In this world » pilotés depuis Telegram et exécutés dans Modal. Reçoit une règle et une langue, produit le script, la voix, le storyboard et la vidéo 9:16/16:9. Utiliser quand l'utilisateur parle de vidéos Roblox, de règles de ville, de /run F01, de script de story Roblox ou de rendu sur Modal. Ne rend jamais sur le PC.
+  Skill complet de production de shorts Roblox « In this town / In this world » pilotés depuis Telegram et exécutés sur GitHub Actions. Reçoit une règle et une langue, produit le script, la voix, le storyboard et la vidéo 9:16/16:9. Utiliser quand l'utilisateur parle de vidéos Roblox, de règles de ville, de /run F01, de script de story Roblox ou de rendu sur GitHub Actions. Ne rend jamais sur le PC.
 ---
 
 # ROBLOX STORY FLEET — SKILL COMPLET
@@ -11,7 +11,7 @@ description: >-
 ## 1. LIMITES D'EXÉCUTION
 
 - Le PC est une **télécommande**. Aucune génération, voix, rendu, mixage ou QA ne tourne localement.
-- Tout s'exécute dans Modal via les apps `roblox-bot-web`, `roblox-f01`, `roblox-f02`, `roblox-f03`, `roblox-f04`, `roblox-files`.
+- Tout s'exécute sur GitHub Actions via `.github/workflows/fleet.yml` (`workflow_dispatch`) ; le bot Telegram est un Cloudflare Worker `edge/worker.js`, déployé par `.github/workflows/deploy-edge.yml`.
 - Ne jamais prétendre avoir généré une frame, une voix ou un fichier sans l'avoir lu et mesuré.
 - Ne jamais inventer un chiffre, une date ou une source. Les manques vont dans `gaps[]`.
 - Aucune histoire, aucun nom, aucune voix ni image copiée d'une chaîne YouTube.
@@ -25,7 +25,7 @@ roblox-story-fleet/
 ├── RITES.md                 ← commandes déclarées et interdits
 ├── CONTRACTS.md             ← schémas roblox.story.v1 / voice / shots / render
 ├── BLUEPRINT.md, CODEX.md   ← contexte
-├── F00_MASTER_OF_WATCH/     ← bot webhook, retry, gates
+├── F00_MASTER_OF_WATCH/     ← bot Cloudflare Worker, gates, attente
 ├── F01_CERVEAU/             ← script
 ├── F02_RESONANCE/           ← voix + alignement
 ├── F03_FULGUR/              ← storyboard + rendu three.js
@@ -33,9 +33,9 @@ roblox-story-fleet/
 └── */<nom>-gemini/SKILL.md  ← variantes de chat, pointeurs vers ce fichier
 ```
 
-Volumes Modal : `roblox-stories` (scripts), `roblox-media` (audio, plans, revues), `roblox-files` (liens directs).
-Dicts Modal : `roblox-config` (busy, gate, status, current), `roblox-botstate`, `roblox-retry`, `roblox-spend`.
-Secrets Modal : `roblox-telegram`, `roblox-llm`, `roblox-nim`.
+État : `runs/state.json` dans le dépôt (`busy`, `gate`, `status`, `current`, `attente`, budget) ; contrats dans `runs/<sid>/`.
+Livrables : MP4 et planches dans une Release GitHub taguée `<sid>`.
+Secrets : GitHub Actions (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID`, `GEMINI_API_KEY`) et secrets Cloudflare pour le Worker. Le fallback NIM est désactivé, aucune clé NVIDIA n'est requise.
 
 ## 3. RÈGLE D'OR — LANGUE ET GATE
 
@@ -48,7 +48,7 @@ Secrets Modal : `roblox-telegram`, `roblox-llm`, `roblox-nim`.
 
 ### F00_MASTER_OF_WATCH — contrôle
 
-Webhook Modal, zéro conteneur au repos, whitelist par chat ID. Traduit les messages Telegram en jobs, tient les gates, le budget et la file de retry. Sur `high demand`, il ne fallback pas : `/statut` affiche `attente`, `Tentative : n`, `Prochain essai : X s` ; `/abort` coupe la boucle.
+Cloudflare Worker `edge/worker.js` (déployé par `.github/workflows/deploy-edge.yml`), zéro conteneur au repos, whitelist par chat ID. Traduit les messages Telegram en jobs, tient les gates et le budget. Sur `high demand`, il ne fallback pas : `/statut` affiche `attente` et l'opérateur relance `/run F01` ou `/run F02` ; `/abort` repasse le statut en `error`.
 
 Commandes : `/start`, `/aide`, `/langue en|fr|de`, `/run F01 <règle>`, `/run F02`, `/run F03`, `/run F04`, `/gate`, `/oui`, `/non`, `/statut`, `/budget`, `/seuil N`, `/abort`, `/deploy`.
 `/script`, `/audio`, `/align` sont prévus pour le pont Gemini et ne sont pas encore câblés.
@@ -57,7 +57,7 @@ Commandes : `/start`, `/aide`, `/langue en|fr|de`, `/run F01 <règle>`, `/run F0
 
 **IN** : règle + langue · **OUT** : `roblox.story.v1` (`story_<sid>.json`).
 
-Hydrogen uniquement (`gemini-4-hydrogen` via l'API Interactions). Sur 503 / high demand : `retry: True`, aucun script dégradé, la boucle F00 réessaie (30 s, 2 min, 10 min, 15 min, répété).
+Hydrogen uniquement (`gemini-4-hydrogen` via l'API Interactions). Sur 503 / high demand : `retry: True`, aucun script dégradé, `/statut` passe en `attente` et l'opérateur relance `/run F01` après correction.
 
 Contrat : `schema_version`, `premise`, `language`, `titles[10]`, `chosen_title`, `rule` < 10 mots, `price_known_by_s <= 10`, `hero` faible, `beats[3-5]`, `twist.shown_not_told`, `ending_question`, `narration[]`, `gaps[]`, `verdict`, `provider: "hydrogen"`.
 
@@ -67,15 +67,15 @@ Règles de story : règle énoncée dans les 3-4 premières secondes, prix connu
 
 **IN** : script validé · **OUT** : `roblox.voice.v1`, `roblox.shots.v1`, MP3.
 
-Voix Gemini TTS, pitch ×1,35 / vitesse ×1,25, silences initiaux et internes supprimés (`-50 dB` / `-45 dB`, 0,25 s min), puis **réalignement des mots sur l'audio final** à 16 kHz avec faster-whisper. Garde-fou `tts_too_short` si moins de 60 % des mots sont transcrits. Sur saturation : `retry: True`, mêmes retries que F01.
+Voix Gemini TTS, pitch ×1,35 / vitesse ×1,25, silences initiaux et internes supprimés (`-50 dB` / `-45 dB`, 0,25 s min), puis **réalignement des mots sur l'audio final** à 16 kHz avec faster-whisper. Garde-fou `tts_too_short` si moins de 60 % des mots sont transcrits. Sur saturation : `retry: True`, `/statut` passe en `attente` et l'opérateur relance `/run F02`.
 
-Le MP3 peut venir du chat Gemini (variante `-gemini`) ; dans ce cas le transfert vers Modal se fera via `/audio` puis `/align` quand ces commandes seront câblées.
+Le MP3 peut venir du chat Gemini (variante `-gemini`) ; dans ce cas le transfert vers GitHub Actions se fera via `/audio` puis `/align` quand ces commandes seront câblées.
 
 ### F03_FULGUR — storyboard et rendu
 
 **IN** : `roblox.shots.v1` · **OUT** : `review_<sid>.json`, puis frames et vidéo.
 
-État actuel : moteur `roblox_kit_v1` branché (`CODEBASE/kit/` + `web/kit.js`, three.js + Chromium sur CPU Modal) — vrais personnages Roblox, rue, visages stickers, frames JPEG + `review_<sid>.json`, `verdict: KEEP` quand les frames sont produites.
+État actuel : moteur `roblox_kit_v7` branché (`CODEBASE/kit/` + `web/kit.js`, three.js + Chromium/SwiftShader CPU sur GitHub Actions) — kit stable `buildSuburb` restauré, vrais personnages Roblox, rue, visages stickers, frames JPEG + `review_<sid>.json`, `verdict: KEEP` quand les frames sont produites. Le GLB Brookhaven reste en repo/inventaire pour plus tard.
 
 Règles verrouillées pour le moteur : caméra `fit(box)` avec safe area (6 % haut/côtés, captions sous 66,5 %), deux transitions seulement (coupe, whip pan), lentille 24-50, caméra jamais à moins de 0,4 d'un mesh, soleil blanc / ciel bleu / ombres grises douces, `NoToneMapping`, bloom ≥ 1,15, matériaux mats, clé à 45° + rim light, visages Roblox acceptés avec couche `talk / blink / look`, tout le reste généré en code.
 

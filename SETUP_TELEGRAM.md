@@ -1,12 +1,12 @@
 # SETUP_TELEGRAM — activer le bot
 
-Le code du bot est écrit, mais **rien n'est opérationnel** tant que tu n'as pas créé le bot chez BotFather et mis ses identifiants dans un secret Modal. Je n'ai aucun token Telegram et aucun chat ID ; je ne peux pas les inventer.
+Le bot est un Cloudflare Worker gratuit. Rien n'est opérationnel tant que le bot Telegram et les secrets GitHub/Cloudflare ne sont pas créés. Ne colle aucun token dans le chat.
 
 ## 1. BotFather (à faire de ton côté)
 
 1. Ouvre Telegram, cherche `@BotFather`, envoie `/newbot`.
 2. Choisis un nom, puis un username unique finissant par `bot`.
-3. BotFather te donne un token `123456:AA...` — **ne le colle pas dans ce chat**.
+3. BotFather te donne un token `123456:AA...` — ne le colle pas dans ce chat.
 4. Envoie `/setprivacy` à BotFather, choisis ton bot, puis `Disable` pour qu'il reçoive les messages.
 
 ## 2. Ton chat ID
@@ -14,27 +14,26 @@ Le code du bot est écrit, mais **rien n'est opérationnel** tant que tu n'as pa
 - Ouvre `@userinfobot`, il te renvoie ton `Id` (un nombre). C'est `TELEGRAM_ALLOWED_USER_ID`.
 - Le bot ignore tout autre chat.
 
-## 3. Secrets Modal (à créer depuis un shell autorisé, jamais dans le chat)
+## 3. Secrets GitHub
 
-Sans écrire les valeurs dans un fichier :
+Dans `Settings → Secrets and variables → Actions` du repo :
 
-```
-setx TELEGRAM_BOT_TOKEN "<token de BotFather>"
-setx TELEGRAM_ALLOWED_USER_ID "<ton id Telegram>"
-setx GEMINI_API_KEY "<ta clé Google AI Studio>"
-setx NVIDIA_API_KEY "<ta clé NVIDIA NIM>"
-python F00_MASTER_OF_WATCH\CODEBASE\setup_secrets.py
-```
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_ALLOWED_USER_ID`
+- `GEMINI_API_KEY` (clé Google AI Studio / Hydrogen, déjà présente en local)
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+- `GITHUB_DISPATCH_TOKEN` : PAT avec `actions:write` et `contents:write`
+- `TELEGRAM_WEBHOOK_SECRET`
+- `REGISTER_SECRET`
+- `EDGE_URL` : URL du Worker, renseignée après le premier déploiement
 
-Le script lit les variables d'environnement et crée `roblox-telegram`, `roblox-llm` (TTS Gemini) et `roblox-nim` (Kimi pour F01). Aucune valeur n'est stockée dans le dépôt.
+Aucune valeur n'est stockée dans le dépôt.
 
 ## 4. Déploiement
 
-```
-python F00_MASTER_OF_WATCH\CODEBASE\deploy_all.py
-```
-
-Le script déploie les six apps Modal et pose le webhook Telegram via `register_webhook`. Vérifie avec `/start` dans le chat du bot, puis `/statut`.
+- Push sur `main` : `.github/workflows/fleet.yml` vérifie la syntaxe, `.github/workflows/deploy-edge.yml` déploie le Worker et tente d'enregistrer le webhook si `EDGE_URL` est défini.
+- Sinon, appelle une seule fois `https://<ton-worker>.workers.dev/register?token=<REGISTER_SECRET>` depuis le navigateur.
 
 ## 5. Premier essai
 
@@ -47,4 +46,4 @@ Le script déploie les six apps Modal et pose le webhook Telegram via `register_
 /run F02
 ```
 
-La langue est **toujours redemandée** avant chaque F01 : `/langue en | fr | de`. Aucun job sur ton PC : tout tourne dans Modal. `/budget` affiche le coût, `/seuil 1` pose une alerte.
+La langue est **toujours redemandée** avant chaque F01 : `/langue en | fr | de`. Aucun job sur ton PC : tout tourne sur GitHub Actions. `/budget` affiche le coût, `/seuil 1` pose une alerte.

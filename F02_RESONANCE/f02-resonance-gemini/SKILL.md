@@ -15,7 +15,7 @@ Produire l'**audio** : un MP3 lu dans la langue du script, sans silences gênant
 - Langue déjà choisie en F01 ; ne pas la changer.
 - Voix stable d'un épisode à l'autre (même timbre).
 - **Supprimer les blancs** : pas de pause entre les phrases ; enchaînement serré.
-- Ne pas produire de fichier de timings : l'alignement reste sur Modal via `/align`.
+- Ne pas produire de fichier de timings : l'alignement est fait par `/run F02` sur GitHub Actions.
 
 ## Porte d'entrée
 
@@ -30,7 +30,7 @@ Demander le script validé et la langue. Refuser si `narration[]` est vide.
 
 ## Sorties
 
-Fichier MP3 + texte lu. Le reste (`voice.json`, `shots.json`) est produit par Modal `/align`.
+Fichier MP3 + texte lu. Le reste (`voice.json`, `shots.json`) est produit par `/run F02` sur GitHub Actions.
 
 ## Références
 

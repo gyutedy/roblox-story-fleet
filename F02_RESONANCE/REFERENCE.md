@@ -13,4 +13,4 @@
 
 ## Coût
 
-TTS gratuit en priorité ; ElevenLabs seulement si l'opérateur le demande. Whisper `small` téléchargé une fois dans l'image Modal, pas sur le PC.
+TTS gratuit en priorité ; ElevenLabs seulement si l'opérateur le demande. Whisper `small` téléchargé une fois dans le runner GitHub Actions, pas sur le PC.

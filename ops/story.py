@@ -1,0 +1,215 @@
+import argparse
+import hashlib
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REFERENCES = ROOT / "F01_CERVEAU" / "references"
+
+
+def read(path):
+    with open(path, "r", encoding="utf-8") as fh:
+        return fh.read()
+
+
+def extract_json(text):
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
+    match = re.search(r"\{.*\}", text, re.S)
+    if not match:
+        raise ValueError("réponse Gemini sans objet JSON")
+    return json.loads(match.group(0))
+
+
+def five_word_check(narration, out_dir=""):
+    samples_path = os.path.join(out_dir, "SAMPLES.txt")
+    if not os.path.isfile(samples_path):
+        return []
+    samples = read(samples_path)
+    if "AUCUN_ECHANTILLON" in samples:
+        return []
+    sample_grams = set()
+    for text in [samples]:
+        words = re.findall(r"[a-z0-9']+", text.lower())
+        for i in range(len(words) - 4):
+            sample_grams.add(" ".join(words[i : i + 5]))
+    hits = []
+    for line in narration:
+        text = line.get("text", "") if isinstance(line, dict) else str(line)
+        words = re.findall(r"[a-z0-9']+", text.lower())
+        for i in range(len(words) - 4):
+            gram = " ".join(words[i : i + 5])
+            if gram in sample_grams:
+                hits.append(gram)
+    return hits[:20]
+
+
+def call_hydrogen(prompt):
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        return None, "GEMINI_API_KEY absente", False
+    model = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
+    body = {"model": model, "input": prompt}
+    req = urllib.request.Request(
+        "https://generativelanguage.googleapis.com/v1beta/interactions",
+        json.dumps(body).encode("utf-8"),
+        {
+            "Content-Type": "application/json",
+            "x-goog-api-key": key,
+            "Api-Revision": "2026-05-20",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            data = json.load(resp)
+        text = data.get("output_text") or ""
+        if not text:
+            parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts", [])
+            text = "".join(p.get("text", "") for p in parts if p.get("text"))
+        if text:
+            return text, "", False
+        return None, "réponse Hydrogen vide", True
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="ignore")[:200]
+        return None, "HTTP " + str(exc.code) + ": " + detail, exc.code in (429, 500, 503)
+    except Exception as exc:
+        return None, str(exc)[:200], True
+
+
+def call_nim(prompt):
+    token = os.environ.get("NVIDIA_API_KEY", "").strip()
+    if token.lower().startswith("bearer "):
+        token = token[7:].strip()
+    if not token:
+        return None, "NVIDIA_API_KEY absente", ""
+    models = [
+        m.strip()
+        for m in os.environ.get("NIM_MODELS", "moonshotai/kimi-k2-instruct,moonshotai/kimi-k2.5").split(",")
+        if m.strip()
+    ]
+    base = {
+        "messages": [
+            {"role": "system", "content": "Tu écris des scénarios Roblox. Réponds uniquement avec un objet JSON valide."},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 1.0,
+        "max_tokens": 4096,
+        "stream": False,
+    }
+    last_error = ""
+    for model in models:
+        body = dict(base)
+        body["model"] = model
+        req = urllib.request.Request(
+            "https://integrate.api.nvidia.com/v1/chat/completions",
+            json.dumps(body).encode("utf-8"),
+            {"Content-Type": "application/json", "Authorization": "Bearer " + token},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                data = json.load(resp)
+            text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+            if text:
+                return text, "", model
+            last_error = "réponse NIM vide sur " + model
+        except urllib.error.HTTPError as exc:
+            last_error = "HTTP " + str(exc.code) + " NIM " + model + ": " + exc.read().decode("utf-8", errors="ignore")[:160]
+            if exc.code in (429, 500, 503):
+                time.sleep(3)
+                continue
+        except Exception as exc:
+            last_error = str(exc)[:200] + " sur " + model
+            time.sleep(3)
+    return None, last_error, ""
+
+
+def run(premise, language="", sid="", out_dir="", raw_base=""):
+    if not premise:
+        return {"ok": False, "error": "premise vide", "verdict": "REJECT"}
+    if language not in ("en", "fr", "de"):
+        return {"ok": False, "error": "langue requise : en | fr | de", "verdict": "REJECT"}
+    if not sid:
+        sid = hashlib.sha1((premise + "|" + language).encode("utf-8")).hexdigest()[:12]
+
+    rules = read(REFERENCES / "STORY_RULES.md")
+    viral = read(REFERENCES / "VIRAL_PATTERNS.md")
+    titles = read(REFERENCES / "TITLE_SCRIPT_STYLE.md")
+    checking = read(REFERENCES / "SCRIPT_RULES.md")
+    contracts = read(ROOT / "CONTRACTS.md")
+
+    prompt = (
+        "Tu écris un short Roblox original. Respecte strictement les règles et le contrat JSON.\n\n"
+        "REGLES\n" + rules + "\n\nHITS MESURES\n" + viral + "\n\nTITRES\n" + titles
+        + "\n\nCONTROLE\n" + checking + "\n\nCONTRAT (roblox.story.v1)\n" + contracts
+        + "\n\nPREMISE\n" + premise
+        + "\nLANGUE OBLIGATOIRE\n" + {"en": "English", "fr": "French", "de": "German"}[language]
+        + "\nÉcris toute la narration, les titres et les captions dans cette langue."
+        + "\nLe champ titles doit contenir EXACTEMENT 10 objets, avec rank de 1 à 10. Aucun titre en moins."
+        + "\n\nRéponds uniquement avec un objet JSON valide conforme à roblox.story.v1."
+    )
+
+    raw, hydrogen_error, retryable = call_hydrogen(prompt)
+    if not raw:
+        return {
+            "ok": False,
+            "error": hydrogen_error,
+            "verdict": "REJECT",
+            "gaps": ["hydrogen_unavailable"],
+            "retry": retryable,
+        }
+    used_provider = "hydrogen"
+    used_model = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
+    story = extract_json(raw)
+
+    gaps = list(story.get("gaps") or [])
+    hits = five_word_check(story.get("narration") or [], out_dir)
+    if hits:
+        gaps.append("five_word_collisions:" + "|".join(hits))
+    if not story.get("rule"):
+        gaps.append("missing_rule")
+    if not story.get("ending_question"):
+        gaps.append("missing_ending_question")
+    title_count = len(story.get("titles") or [])
+    if title_count != 10:
+        gaps.append("titles_count_" + str(title_count))
+    story["schema_version"] = "roblox.story.v1"
+    story["premise"] = premise
+    story["language"] = language
+    story["model"] = used_model
+    story["provider"] = used_provider
+    story["fallback_error"] = ""
+    story["jaw_drop_test"] = "en attente de validation humaine"
+    story["gaps"] = gaps
+    story["checks"] = {"five_word": "skipped_no_samples"}
+    story["verdict"] = "REJECT" if gaps else story.get("verdict", "KEEP")
+
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "story_" + sid + ".json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(story, fh, ensure_ascii=False, indent=2)
+    url = raw_base.rstrip("/") + "/runs/" + sid + "/story_" + sid + ".json" if raw_base else ""
+    return {
+        "ok": True,
+        "id": sid,
+        "title_count": len(story.get("titles") or []),
+        "gaps": gaps,
+        "verdict": story["verdict"],
+        "url": url,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--premise", required=True)
+    parser.add_argument("--language", default="")
+    parser.add_argument("--sid", default="")
+    parser.add_argument("--out-dir", default="")
+    parser.add_argument("--raw-base", default="")
+    args = parser.parse_args()
+    print(json.dumps(run(args.premise, args.language, args.sid, args.out_dir, args.raw_base), ensure_ascii=False))
