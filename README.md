@@ -17,7 +17,7 @@ Fleet de production de shorts Roblox « In this town / In this world » pilotée
 
 ## Assets
 
-Le décor `brookhaven_rp.glb` est fourni dans la Release `v1`. Il est basé sur « Brookhaven_RP » (https://sketchfab.com/3d-models/brookhaven-rp-7bb93145f32c4d60a6d5a5c457ceccae) par austinmead06182012 (https://sketchfab.com/austinmead06182012), sous licence CC-BY-4.0. Utilisation commerciale autorisée avec crédit.
+Le décor `brookhaven_rp.glb` est fourni dans `F03_FULGUR/CODEBASE/assets/brookhaven_rp.glb` (Release `v1` créée, upload de l'asset en attente côté réseau GitHub). Il est basé sur « Brookhaven_RP » (https://sketchfab.com/3d-models/brookhaven-rp-7bb93145f32c4d60a6d5a5c457ceccae) par austinmead06182012 (https://sketchfab.com/austinmead06182012), sous licence CC-BY-4.0. Utilisation commerciale autorisée avec crédit.
 
 Les avatars, visages, cheveux et vêtements viennent du kit `F03_FULGUR/CODEBASE/kit/`.
 

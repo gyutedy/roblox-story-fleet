@@ -152,14 +152,18 @@ def build_inventory():
         world_points = [mat_apply(matrix, corner) for corner in corners]
         lo = [min(p[i] for p in world_points) for i in range(3)]
         hi = [max(p[i] for p in world_points) for i in range(3)]
-        all_mins.append(lo)
-        all_maxs.append(hi)
+        size = [hi[i] - lo[i] for i in range(3)]
+        ground = max(size[0], size[2]) > 12 * max(size[1], 1.0)
+        if not ground:
+            all_mins.append(lo)
+            all_maxs.append(hi)
         meshes.append({
             "node": node_index,
             "mesh": mesh_index,
             "name": node.get("name") or gltf["meshes"][mesh_index].get("name") or "mesh_%d" % mesh_index,
             "min": lo,
             "max": hi,
+            "role": "ground" if ground else "decor",
         })
 
     if not all_mins:
@@ -169,23 +173,25 @@ def build_inventory():
         "min": [min(v[i] for v in all_mins) for i in range(3)],
         "max": [max(v[i] for v in all_maxs) for i in range(3)],
     }
-    centers = [[(entry["min"][i] + entry["max"][i]) / 2 for i in range(3)] for entry in meshes]
-    cuts_x = quantile_cuts([c[0] for c in centers])
-    cuts_z = quantile_cuts([c[2] for c in centers])
-    for entry, center in zip(meshes, centers):
-        entry["center"] = center
-        entry["zone"] = zone_for(center, cuts_x, cuts_z)
-
-    sets = {"ville_entiere": {"nodes": [entry["node"] for entry in meshes]}}
     for entry in meshes:
+        entry["center"] = [(entry["min"][i] + entry["max"][i]) / 2 for i in range(3)]
+    decor = [entry for entry in meshes if entry["role"] == "decor"]
+    cuts_x = quantile_cuts([entry["center"][0] for entry in decor])
+    cuts_z = quantile_cuts([entry["center"][2] for entry in decor])
+    for entry in decor:
+        entry["zone"] = zone_for(entry["center"], cuts_x, cuts_z)
+
+    sets = {"ville_entiere": {"nodes": [entry["node"] for entry in decor]}}
+    for entry in decor:
         sets.setdefault(entry["zone"], {"nodes": []})["nodes"].append(entry["node"])
 
     inventory = {
-        "schema_version": "roblox.sets.v2",
-        "version": "v2-quantile",
+        "schema_version": "roblox.sets.v3",
+        "version": "v3-no-ground",
         "source": "brookhaven_rp.glb",
         "credit": CREDIT,
         "bounds": bounds,
+        "ground_nodes": [entry["node"] for entry in meshes if entry["role"] == "ground"],
         "zone_cuts": {"x": cuts_x, "z": cuts_z},
         "sets": sets,
         "meshes": meshes,
