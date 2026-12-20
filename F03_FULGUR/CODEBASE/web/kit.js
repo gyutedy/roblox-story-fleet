@@ -456,7 +456,7 @@ function baseView(shot) {
   if (currentStage.kind && currentStage.base) {
     const b = currentStage.base;
     const entry = {
-      view: { cand: { loc: [b.x - 2.2, b.y - 6.2, b.z + 2.0], look: [b.x + 0.2, b.y - 0.6, b.z + 1.25] },
+      view: { cand: { loc: [b.x - 2.0, b.y - 5.4, b.z + 2.35], look: [b.x + 0.1, b.y - 0.5, b.z + 1.7] },
               blocked: false, framed: true, fallback: false },
       lens: cam.lens || 32, target,
     };
@@ -474,7 +474,7 @@ function baseView(shot) {
     }
     const dist = cam.lens ? 9 : 11.5;
     const entry = {
-      view: { cand: { loc: [b.x - fx * dist, b.y - fy * dist, b.z + 3.4], look: [b.x, b.y, b.z + 1.5] },
+      view: { cand: { loc: [b.x - fx * dist, b.y - fy * dist, b.z + 2.45], look: [b.x, b.y, b.z + 1.75] },
               blocked: false, framed: true, fallback: false },
       lens: cam.lens || 36, target,
     };
@@ -567,6 +567,16 @@ function renderShot(shot, t, withCaption = true) {
   setupStage(shot);
   const planned = setupShot(shot, t, u);
   const shotInfo = placeCamera(shot, u);
+  // l'acteur fait face à la caméra (sauf couché)
+  for (const name of (shot.cast || [])) {
+    const character = cast[name];
+    if (!character || !character.root.visible) continue;
+    const pose = (shot.scene || {}).pose;
+    if (pose === 'lie' || pose === 'sleep') continue;
+    const dx = camera.position.x - character.root.position.x;
+    const dy = -camera.position.z - character.root.position.y;
+    character.root.rotation.y = Math.atan2(dx, -dy);
+  }
   composer.render();
   if (withCaption) drawCaption(shot, t);
   else { out.clearRect(0, 0, WID, HEI); out.drawImage(glCanvas, 0, 0, WID, HEI); }
