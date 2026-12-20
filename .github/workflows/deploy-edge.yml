@@ -17,7 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cloudflare prêt ?
+        id: cf
+        run: |
+          if [ -z "${{ secrets.CLOUDFLARE_API_TOKEN }}" ] || [ -z "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ]; then
+            echo "::warning title=Worker non déployé::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID absents du dépôt. Ajoute-les (Settings → Secrets and variables → Actions), puis relance ce workflow. Le bot Telegram reste hors ligne jusque-là."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy Cloudflare Worker
+        if: steps.cf.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -33,6 +44,7 @@ jobs:
             REGISTER_SECRET=${{ secrets.REGISTER_SECRET }}
 
       - name: Register Telegram webhook
+        if: steps.cf.outputs.ready == 'true'
         env:
           EDGE_URL: ${{ secrets.EDGE_URL }}
           REGISTER_SECRET: ${{ secrets.REGISTER_SECRET }}
