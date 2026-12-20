@@ -456,9 +456,9 @@ function baseView(shot) {
   if (currentStage.kind && currentStage.base) {
     const b = currentStage.base;
     const entry = {
-      view: { cand: { loc: [b.x - 2.0, b.y - 5.4, b.z + 2.35], look: [b.x + 0.1, b.y - 0.5, b.z + 1.7] },
+      view: { cand: { loc: [b.x - 3.2, b.y - 3.2, b.z + 2.30], look: [b.x + 0.2, b.y + 0.2, b.z + 1.55] },
               blocked: false, framed: true, fallback: false },
-      lens: cam.lens || 32, target,
+      lens: cam.lens || 28, target,
     };
     viewCache.set(shot.id, entry);
     return entry;
@@ -575,7 +575,7 @@ function renderShot(shot, t, withCaption = true) {
     if (pose === 'lie' || pose === 'sleep') continue;
     const dx = camera.position.x - character.root.position.x;
     const dy = -camera.position.z - character.root.position.y;
-    character.root.rotation.y = Math.atan2(dx, -dy);
+    character.root.rotation.y = Math.atan2(-dx, dy);
   }
   composer.render();
   if (withCaption) drawCaption(shot, t);
