@@ -12,12 +12,12 @@
       "min": [
         -371.56,
         -370.69,
-        -2.42
+        -12.27
       ],
       "max": [
         363.86,
         364.72,
-        18.49
+        8.63
       ]
     },
     "meshes": 187,
@@ -55,7 +55,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 64.46,
+      "deviation": 55.24,
       "verdict": "OK",
       "path": "probe_00.jpg"
     },
@@ -88,7 +88,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 66.1,
+      "deviation": 55.36,
       "verdict": "OK",
       "path": "probe_01.jpg"
     },
@@ -121,7 +121,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 67.41,
+      "deviation": 57.06,
       "verdict": "OK",
       "path": "probe_02.jpg"
     },
@@ -187,7 +187,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 54.38,
+      "deviation": 52.83,
       "verdict": "OK",
       "path": "probe_04.jpg"
     },
@@ -220,7 +220,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 64.43,
+      "deviation": 56.62,
       "verdict": "OK",
       "path": "probe_05.jpg"
     },
@@ -253,7 +253,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 68.73,
+      "deviation": 56.49,
       "verdict": "OK",
       "path": "probe_06.jpg"
     },
@@ -286,7 +286,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 66.39,
+      "deviation": 55.48,
       "verdict": "OK",
       "path": "probe_09.jpg"
     },
@@ -319,7 +319,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 67.58,
+      "deviation": 57.05,
       "verdict": "OK",
       "path": "probe_10.jpg"
     },
@@ -352,7 +352,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 58.76,
+      "deviation": 55.06,
       "verdict": "OK",
       "path": "probe_11.jpg"
     }
