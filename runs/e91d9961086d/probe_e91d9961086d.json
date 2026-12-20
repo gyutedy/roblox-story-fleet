@@ -1,9 +1,9 @@
 {
-  "ok": false,
+  "ok": true,
   "id": "e91d9961086d",
   "mode": "probe",
-  "requested": "4",
-  "frames": 0,
+  "requested": "2",
+  "frames": 2,
   "scene": {
     "decor": "brookhaven",
     "fallback": false,
@@ -21,15 +21,82 @@
       ]
     },
     "meshes": 187,
-    "shotCount": 4,
+    "shotCount": 2,
     "fps": 30,
-    "duration": 4
+    "duration": 2
   },
-  "entries": [],
-  "sheet": "",
-  "all_ok": false,
-  "gaps": [
-    "Page.evaluate: ReferenceError: clamp01 is not defined\n    at renderShot (http://127.0.0.1:8099/web/kit.js:331:13)\n    at window.probeShot (http://127.0.0.1:8099/web/kit.js:353:16)\n    at eval (eval at evaluate (:377:30), <anonymous>:1:15)\n    at UtilityScript.evaluate (<anonymous>:384:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)"
+  "entries": [
+    {
+      "index": 0,
+      "id": 1,
+      "t": 0.5,
+      "caption": "devant la maison",
+      "scene": {
+        "object": "none",
+        "pose": "stand",
+        "action": "idle"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        4.17,
+        -21.26,
+        0.6
+      ],
+      "look": [
+        6.17,
+        -12.48,
+        -6.77
+      ],
+      "lens": 35,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": false,
+      "deviation": 63.79,
+      "feetGap": -0.063,
+      "feetZ": -6.729,
+      "planted": true,
+      "verdict": "REVOIR",
+      "path": "probe_00.jpg"
+    },
+    {
+      "index": 1,
+      "id": 2,
+      "t": 1.5,
+      "caption": "dans un espace vert",
+      "scene": {
+        "object": "none",
+        "pose": "stand",
+        "action": "idle"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "loc": [
+        32.9,
+        -3.15,
+        0.6
+      ],
+      "look": [
+        24.04,
+        -4.75,
+        -6.77
+      ],
+      "lens": 35,
+      "camBlocked": false,
+      "camFallback": false,
+      "headOnScreen": false,
+      "deviation": 76.35,
+      "feetGap": -0.046,
+      "feetZ": -9.013,
+      "planted": true,
+      "verdict": "REVOIR",
+      "path": "probe_01.jpg"
+    }
   ],
+  "sheet": "probe_e91d9961086d.jpg",
+  "all_ok": false,
+  "gaps": [],
   "verdict": "REJECT"
 }

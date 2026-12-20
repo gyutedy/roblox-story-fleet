@@ -5,7 +5,7 @@
     1920
   ],
   "fps": 30,
-  "duration_s": 4.0,
+  "duration_s": 2.0,
   "shots": [
     {
       "id": 1,
@@ -33,13 +33,17 @@
       "scene": {
         "object": "none",
         "pose": "stand",
-        "action": "establish"
+        "action": "idle"
       },
-      "stage": "outdoor",
+      "stage": "street",
       "anchor": [
-        -325.85,
+        -324.35,
         43.79,
-        321.51
+        328.11
+      ],
+      "facing": [
+        0.222,
+        0.975
       ],
       "caption": "devant la maison",
       "w0": 0,
@@ -73,89 +77,17 @@
         "pose": "stand",
         "action": "idle"
       },
-      "stage": "bedroom",
+      "stage": "green",
       "anchor": [
-        -290.71,
+        -314.04,
         43.79,
-        321.51
+        323.65
       ],
-      "caption": "dans la chambre",
-      "w0": 0,
-      "w1": 0
-    },
-    {
-      "id": 3,
-      "t0": 2.0,
-      "t1": 3.0,
-      "set": "brookhaven",
-      "camera": {
-        "lens": 35,
-        "move": "none"
-      },
-      "cast": [
-        "narrator"
+      "facing": [
+        -0.984,
+        -0.178
       ],
-      "face": {
-        "expression": "neutral",
-        "talk": false,
-        "blink": true,
-        "look": [
-          0,
-          0
-        ]
-      },
-      "props": [],
-      "sfx": [],
-      "scene": {
-        "object": "none",
-        "pose": "stand",
-        "action": "idle"
-      },
-      "stage": "living",
-      "anchor": [
-        -360.99,
-        43.79,
-        321.51
-      ],
-      "caption": "dans le salon",
-      "w0": 0,
-      "w1": 0
-    },
-    {
-      "id": 4,
-      "t0": 3.0,
-      "t1": 4.0,
-      "set": "brookhaven",
-      "camera": {
-        "lens": 35,
-        "move": "none"
-      },
-      "cast": [
-        "narrator"
-      ],
-      "face": {
-        "expression": "sleepy",
-        "talk": false,
-        "blink": true,
-        "look": [
-          0,
-          0
-        ]
-      },
-      "props": [],
-      "sfx": [],
-      "scene": {
-        "object": "none",
-        "pose": "lie",
-        "action": "idle"
-      },
-      "stage": "bed",
-      "anchor": [
-        -290.71,
-        43.79,
-        341.03
-      ],
-      "caption": "au lit il dort",
+      "caption": "dans un espace vert",
       "w0": 0,
       "w1": 0
     }
