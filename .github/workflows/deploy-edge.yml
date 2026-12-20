@@ -21,7 +21,7 @@ jobs:
         id: cf
         run: |
           if [ -z "${{ secrets.CLOUDFLARE_API_TOKEN }}" ] || [ -z "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ]; then
-            echo "::warning title=Worker non déployé::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID absents du dépôt. Ajoute-les (Settings → Secrets and variables → Actions), puis relance ce workflow. Le bot Telegram reste hors ligne jusque-là."
+            echo "::warning title=Worker non déployé::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID absents."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -29,19 +29,25 @@ jobs:
 
       - name: Deploy Cloudflare Worker
         if: steps.cf.outputs.ready == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: edge
-          command: deploy
-          secrets: |
-            TELEGRAM_BOT_TOKEN=${{ secrets.TELEGRAM_BOT_TOKEN }}
-            TELEGRAM_ALLOWED_USER_ID=${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
-            TELEGRAM_WEBHOOK_SECRET=${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
-            GITHUB_TOKEN=${{ secrets.FLEET_DISPATCH_TOKEN }}
-            GITHUB_REPO=${{ github.repository }}
-            REGISTER_SECRET=${{ secrets.REGISTER_SECRET }}
+        working-directory: edge
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
+          TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+          REGISTER_SECRET: ${{ secrets.REGISTER_SECRET }}
+          FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          npm i -g wrangler@3 >/dev/null 2>&1
+          wrangler deploy
+          for name in TELEGRAM_BOT_TOKEN TELEGRAM_ALLOWED_USER_ID TELEGRAM_WEBHOOK_SECRET REGISTER_SECRET GITHUB_REPO; do
+            printf '%s' "${!name}" | wrangler secret put "$name" >/dev/null
+            echo "secret posé : $name"
+          done
+          printf '%s' "$FLEET_DISPATCH_TOKEN" | wrangler secret put GITHUB_TOKEN >/dev/null
+          echo "secret posé : GITHUB_TOKEN"
 
       - name: Register Telegram webhook
         if: steps.cf.outputs.ready == 'true'
@@ -50,7 +56,7 @@ jobs:
           REGISTER_SECRET: ${{ secrets.REGISTER_SECRET }}
         run: |
           if [ -z "$EDGE_URL" ]; then
-            echo "EDGE_URL absent : enregistre le webhook manuellement via /register."
+            echo "EDGE_URL absent : enregistre le webhook via /register."
             exit 0
           fi
-          curl -fsS -G --data-urlencode "token=$REGISTER_SECRET" "$EDGE_URL/register"
+          curl -fsS -G --data-urlencode "token=$REGISTER_SECRET" "$EDGE_URL/register" && echo

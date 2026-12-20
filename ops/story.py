@@ -87,6 +87,8 @@ def five_word_check(narration):
     return hits[:20], "n=5 fingerprint"
 
 
+MIN_WORDS = 130  # 52 s à 150 mots/minute : plancher du format
+
 BLOCKING_PREFIXES = (
     "missing_rule",
     "missing_ending_question",
@@ -154,6 +156,8 @@ def evaluate(story):
         gaps.append("narration_empty")
     elif stats["sentences"] < 10:
         gaps.append("narration_too_short_" + str(stats["sentences"]) + "_sentences")
+    if 0 < stats["words"] < MIN_WORDS:
+        gaps.append("narration_too_short_" + str(stats["words"]) + "_words")
 
     story["word_count"] = stats["words"]
     story["duration_target_s"] = round(stats["words"] / 2.5, 1)

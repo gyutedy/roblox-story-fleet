@@ -94,8 +94,8 @@ def test_gap_severity():
         "rule": "In this town, the last awake person vanishes.",
         "ending_question": "Who will remember you?",
         "titles": [{"rank": i, "title": "T" + str(i)} for i in range(1, 11)],
-        "narration": [{"text": "Sentence %d is here and keeps the story moving tonight." % i}
-                      for i in range(1, 13)],
+        "narration": [{"text": "Sentence %d keeps the story moving forward all night long in this town." % i}
+                      for i in range(1, 15)],
         "gaps": ["sandbag_prop", "lullaby_sound_effect"],
     }
     evaluated = story.evaluate(dict(good))
