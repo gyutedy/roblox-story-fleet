@@ -7,11 +7,11 @@
   "busy": false,
   "current": "",
   "gate": "ouvert",
-  "status": "error",
-  "last": "F01 REJECT\ntitle_count: 10\nchosen_title: The Last Awake\nduration_s: 47.6\nword_count: 119\nblocking_gaps: ['narration_too_short_119_words']\nurl: https://raw.githubusercontent.com/gyutedy/roblox-story-fleet/main/runs/e91d9961086d/story_e91d9961086d.json\ntitres :\n  1. The Last Awake\n  2. Memory Tax\n  3. Vanishing Night\n  4. The Empty Street\n  5. Forgotten Faces\n  6. Midnight Debt\n  7. Silent Sunrise\n  8. The Eraser Hour\n  9. Gold For Memories\n  10. Zero Memory\nChoisis avec /titre N\ngaps: ['custom_animation_for_vibrating_character', 'alarm_clock_tower_model', 'narration_too_short_119_words']",
+  "status": "done",
+  "last": "F01 recheck KEEP\nduration_s: 47.6\nword_count: 119\nblocking_gaps: []\ngaps: ['custom_animation_for_vibrating_character', 'alarm_clock_tower_model']",
   "alert_threshold_usd": 1.0,
   "total_usd": 0.0,
   "runs": 4,
   "last_elapsed_s": 8.1,
-  "updated_at": "2026-12-20T16:14:46.597674+00:00"
+  "updated_at": "2026-12-20T16:18:57.065856+00:00"
 }

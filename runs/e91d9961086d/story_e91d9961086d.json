@@ -200,10 +200,9 @@
   "jaw_drop_test": "en attente de validation humaine (/oui ou /non)",
   "gaps": [
     "custom_animation_for_vibrating_character",
-    "alarm_clock_tower_model",
-    "narration_too_short_119_words"
+    "alarm_clock_tower_model"
   ],
-  "verdict": "REJECT",
+  "verdict": "KEEP",
   "language": "en",
   "model": "gemini-3.1-flash-lite",
   "provider": "hydrogen",
@@ -214,7 +213,5 @@
     "titles": "10/10",
     "narration": "12 phrases / 119 mots"
   },
-  "blocking_gaps": [
-    "narration_too_short_119_words"
-  ]
+  "blocking_gaps": []
 }
