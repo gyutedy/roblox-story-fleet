@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import struct
 
@@ -16,6 +17,7 @@ CREDIT = (
     "(https://sketchfab.com/3d-models/brookhaven-rp-7bb93145f32c4d60a6d5a5c457ceccae) "
     "licensed CC-BY-4.0"
 )
+IDENTITY = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]
 
 
 def parse_glb(path):
@@ -30,6 +32,47 @@ def parse_glb(path):
         return json.loads(fh.read(chunk_length).decode("utf-8"))
 
 
+def mat_mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+
+
+def mat_from_node(node):
+    if node.get("matrix"):
+        m = node["matrix"]
+        return [
+            [m[0], m[4], m[8], m[12]],
+            [m[1], m[5], m[9], m[13]],
+            [m[2], m[6], m[10], m[14]],
+            [m[3], m[7], m[11], m[15]],
+        ]
+    t = node.get("translation", [0.0, 0.0, 0.0])
+    s = node.get("scale", [1.0, 1.0, 1.0])
+    q = node.get("rotation", [0.0, 0.0, 0.0, 1.0])
+    x, y, z, w = q
+    r = [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 0.0],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 0.0],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y), 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ]
+    trs = [
+        [s[0], 0.0, 0.0, t[0]],
+        [0.0, s[1], 0.0, t[1]],
+        [0.0, 0.0, s[2], t[2]],
+        [0.0, 0.0, 0.0, 1.0],
+    ]
+    return mat_mul(trs, r)
+
+
+def mat_apply(m, point):
+    x, y, z = point
+    return [
+        m[0][0] * x + m[0][1] * y + m[0][2] * z + m[0][3],
+        m[1][0] * x + m[1][1] * y + m[1][2] * z + m[1][3],
+        m[2][0] * x + m[2][1] * y + m[2][2] * z + m[2][3],
+    ]
+
+
 def mesh_bounds(gltf, mesh_index):
     mesh = gltf["meshes"][mesh_index]
     mins = []
@@ -40,19 +83,48 @@ def mesh_bounds(gltf, mesh_index):
             mins.append(accessor["min"])
             maxs.append(accessor["max"])
     if not mins:
-        return [0, 0, 0], [0, 0, 0]
+        return [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
     return (
         [min(v[i] for v in mins) for i in range(3)],
         [max(v[i] for v in maxs) for i in range(3)],
     )
 
 
-def zone_for(center, bounds):
-    min_x, min_y, min_z = bounds["min"]
-    max_x, max_y, max_z = bounds["max"]
-    ix = min(2, max(0, int((center[0] - min_x) / max(1, (max_x - min_x)) * 3)))
-    iz = min(2, max(0, int((center[2] - min_z) / max(1, (max_z - min_z)) * 3)))
-    return "zone_%d_%d" % (ix, iz)
+def world_matrix(gltf, node_index):
+    nodes = gltf.get("nodes", [])
+    parent = {}
+    for index, node in enumerate(nodes):
+        for child in node.get("children", []):
+            parent[child] = index
+    chain = []
+    current = node_index
+    while current is not None:
+        chain.append(current)
+        current = parent.get(current)
+    chain.reverse()
+    matrix = IDENTITY
+    for index in chain:
+        matrix = mat_mul(matrix, mat_from_node(nodes[index]))
+    return matrix
+
+
+def quantile_cuts(values):
+    ordered = sorted(values)
+    if len(ordered) < 3:
+        return [0.0, 0.0]
+    return [ordered[int(len(ordered) / 3)], ordered[int(len(ordered) * 2 / 3)]]
+
+
+def bin_index(value, cuts):
+    if value <= cuts[0]:
+        return 0
+    if value <= cuts[1]:
+        return 1
+    return 2
+
+
+def zone_for(center, cuts_x, cuts_z):
+    return "zone_%d_%d" % (bin_index(center[0], cuts_x), bin_index(center[2], cuts_z))
 
 
 @app.function(image=image, volumes={"/assets": volume}, timeout=600)
@@ -65,7 +137,21 @@ def build_inventory():
         if "mesh" not in node:
             continue
         mesh_index = node["mesh"]
-        lo, hi = mesh_bounds(gltf, mesh_index)
+        local_min, local_max = mesh_bounds(gltf, mesh_index)
+        matrix = world_matrix(gltf, node_index)
+        corners = [
+            [local_min[0], local_min[1], local_min[2]],
+            [local_max[0], local_min[1], local_min[2]],
+            [local_min[0], local_max[1], local_min[2]],
+            [local_max[0], local_max[1], local_min[2]],
+            [local_min[0], local_min[1], local_max[2]],
+            [local_max[0], local_min[1], local_max[2]],
+            [local_min[0], local_max[1], local_max[2]],
+            [local_max[0], local_max[1], local_max[2]],
+        ]
+        world_points = [mat_apply(matrix, corner) for corner in corners]
+        lo = [min(p[i] for p in world_points) for i in range(3)]
+        hi = [max(p[i] for p in world_points) for i in range(3)]
         all_mins.append(lo)
         all_maxs.append(hi)
         meshes.append({
@@ -83,20 +169,24 @@ def build_inventory():
         "min": [min(v[i] for v in all_mins) for i in range(3)],
         "max": [max(v[i] for v in all_maxs) for i in range(3)],
     }
-    for entry in meshes:
-        center = [(entry["min"][i] + entry["max"][i]) / 2 for i in range(3)]
+    centers = [[(entry["min"][i] + entry["max"][i]) / 2 for i in range(3)] for entry in meshes]
+    cuts_x = quantile_cuts([c[0] for c in centers])
+    cuts_z = quantile_cuts([c[2] for c in centers])
+    for entry, center in zip(meshes, centers):
         entry["center"] = center
-        entry["zone"] = zone_for(center, bounds)
+        entry["zone"] = zone_for(center, cuts_x, cuts_z)
 
     sets = {"ville_entiere": {"nodes": [entry["node"] for entry in meshes]}}
     for entry in meshes:
         sets.setdefault(entry["zone"], {"nodes": []})["nodes"].append(entry["node"])
 
     inventory = {
-        "schema_version": "roblox.sets.v1",
+        "schema_version": "roblox.sets.v2",
+        "version": "v2-quantile",
         "source": "brookhaven_rp.glb",
         "credit": CREDIT,
         "bounds": bounds,
+        "zone_cuts": {"x": cuts_x, "z": cuts_z},
         "sets": sets,
         "meshes": meshes,
     }
