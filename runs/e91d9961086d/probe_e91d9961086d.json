@@ -54,8 +54,8 @@
       "camFallback": false,
       "headOnScreen": true,
       "deviation": 54.26,
-      "feetGap": -0.787,
-      "feetZ": -8.25,
+      "feetGap": -0.063,
+      "feetZ": -8.974,
       "planted": false,
       "verdict": "REVOIR",
       "path": "probe_00.jpg"
@@ -88,10 +88,10 @@
       "camFallback": false,
       "headOnScreen": true,
       "deviation": 56.25,
-      "feetGap": -0.015,
-      "feetZ": -8.25,
-      "planted": true,
-      "verdict": "OK",
+      "feetGap": 0.155,
+      "feetZ": -8.42,
+      "planted": false,
+      "verdict": "REVOIR",
       "path": "probe_01.jpg"
     },
     {
@@ -122,10 +122,10 @@
       "camFallback": false,
       "headOnScreen": true,
       "deviation": 56.0,
-      "feetGap": 0.05,
-      "feetZ": -8.25,
-      "planted": true,
-      "verdict": "OK",
+      "feetGap": 0.536,
+      "feetZ": -8.736,
+      "planted": false,
+      "verdict": "REVOIR",
       "path": "probe_02.jpg"
     },
     {
@@ -156,10 +156,10 @@
       "camFallback": false,
       "headOnScreen": true,
       "deviation": 48.9,
-      "feetGap": -0.015,
-      "feetZ": -8.25,
-      "planted": true,
-      "verdict": "OK",
+      "feetGap": -0.765,
+      "feetZ": -7.5,
+      "planted": false,
+      "verdict": "REVOIR",
       "path": "probe_03.jpg"
     }
   ],
