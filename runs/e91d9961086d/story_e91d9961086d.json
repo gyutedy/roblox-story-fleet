@@ -5,204 +5,205 @@
     {
       "rank": 1,
       "title": "The Last Awake",
-      "world": "A town where being the last one up makes you vanish from reality.",
+      "world": "A silent town where shadows delete memories.",
       "sets": [
-        "bedroom",
-        "street"
+        "clock_tower",
+        "bedroom"
       ]
     },
     {
       "rank": 2,
-      "title": "Forgotten Sunrise",
-      "world": "A town where being the last one up makes you vanish from reality.",
+      "title": "Memory Tax",
+      "world": "A world where sleep is the only currency.",
       "sets": [
-        "living_room",
-        "park"
-      ]
-    },
-    {
-      "rank": 3,
-      "title": "Memory Eraser",
-      "world": "A town where being the last one up makes you vanish from reality.",
-      "sets": [
-        "school_hall",
-        "kitchen"
-      ]
-    },
-    {
-      "rank": 4,
-      "title": "Vanishing Act",
-      "world": "A town where being the last one up makes you vanish from reality.",
-      "sets": [
-        "bedroom",
-        "store"
-      ]
-    },
-    {
-      "rank": 5,
-      "title": "Don't Stay Up",
-      "world": "A town where being the last one up makes you vanish from reality.",
-      "sets": [
-        "street",
-        "library"
-      ]
-    },
-    {
-      "rank": 6,
-      "title": "The Midnight Void",
-      "world": "A town where being the last one up makes you vanish from reality.",
-      "sets": [
-        "bedroom",
-        "playground"
-      ]
-    },
-    {
-      "rank": 7,
-      "title": "Blank Pages",
-      "world": "A town where being the last one up makes you vanish from reality.",
-      "sets": [
-        "house",
-        "park"
-      ]
-    },
-    {
-      "rank": 8,
-      "title": "Nightly Erasure",
-      "world": "A town where being the last one up makes you vanish from reality.",
-      "sets": [
-        "bedroom",
-        "backyard"
-      ]
-    },
-    {
-      "rank": 9,
-      "title": "Nobody Remembers",
-      "world": "A town where being the last one up makes you vanish from reality.",
-      "sets": [
-        "kitchen",
+        "bank",
         "street"
       ]
     },
     {
-      "rank": 10,
-      "title": "Silence at Dawn",
-      "world": "A town where being the last one up makes you vanish from reality.",
+      "rank": 3,
+      "title": "Vanishing Night",
+      "world": "A town where staying awake costs your identity.",
       "sets": [
-        "bedroom",
-        "school"
+        "house",
+        "alley"
+      ]
+    },
+    {
+      "rank": 4,
+      "title": "The Empty Street",
+      "world": "An eternal night town.",
+      "sets": [
+        "park",
+        "plaza"
+      ]
+    },
+    {
+      "rank": 5,
+      "title": "Forgotten Faces",
+      "world": "A world where being the last to sleep is a curse.",
+      "sets": [
+        "room",
+        "tower"
+      ]
+    },
+    {
+      "rank": 6,
+      "title": "Midnight Debt",
+      "world": "A town where you buy your existence back.",
+      "sets": [
+        "market",
+        "street"
+      ]
+    },
+    {
+      "rank": 7,
+      "title": "Silent Sunrise",
+      "world": "A town of fading memories.",
+      "sets": [
+        "suburb",
+        "bedroom"
+      ]
+    },
+    {
+      "rank": 8,
+      "title": "The Eraser Hour",
+      "world": "A place where the last awake is wiped clean.",
+      "sets": [
+        "office",
+        "hallway"
+      ]
+    },
+    {
+      "rank": 9,
+      "title": "Gold For Memories",
+      "world": "A world run by sleeping statues.",
+      "sets": [
+        "square",
+        "vault"
+      ]
+    },
+    {
+      "rank": 10,
+      "title": "Zero Memory",
+      "world": "A town where sunlight deletes everyone.",
+      "sets": [
+        "rooftop",
+        "town_center"
       ]
     }
   ],
   "chosen_title": "The Last Awake",
-  "rule": "In this town, the last awake person vanishes.",
-  "price_known_by_s": 8,
+  "rule": "In this town, the last person awake is erased.",
+  "price_known_by_s": 9,
   "hero": {
-    "trait": "extreme narcolepsy",
+    "trait": "insomnia",
     "wins_because_of_it": true
   },
   "beats": [
     {
       "kind": "workaround_gag",
-      "sentence": "I wear a heavy lead helmet to stay anchored.",
-      "visual": "Hero walking with a massive lead bucket on head.",
+      "sentence": "I tape my eyes open with neon duct tape to avoid drifting off.",
+      "visual": "Hero struggling with massive rolls of silver tape on eyelids.",
       "bigger_than_previous": false
     },
     {
       "kind": "workaround_gag",
-      "sentence": "I glue my sneakers to the floorboards.",
-      "visual": "Hero struggling to lift feet from the sticky ground.",
+      "sentence": "I drink five hundred energy potions until my avatar vibrates through walls.",
+      "visual": "Hero shaking violently while glowing neon blue.",
       "bigger_than_previous": true
     },
     {
       "kind": "workaround_gag",
-      "sentence": "I tie my hand to my pet dog's collar.",
-      "visual": "Dog dragging hero across the floor in circles.",
+      "sentence": "I juggle exploding TNT blocks just to keep my adrenaline pumping.",
+      "visual": "Hero throwing lit TNT high in the air while spinning.",
       "bigger_than_previous": true
     },
     {
       "kind": "workaround_gag",
-      "sentence": "I finally decide to duct-tape my eyelids shut.",
-      "visual": "Hero applying silver tape over eyes while laughing.",
+      "sentence": "I build a tower of screaming alarm clocks reaching into the clouds.",
+      "visual": "Hero climbing a precarious mountain of ringing clock parts.",
       "bigger_than_previous": true
     }
   ],
   "twist": {
     "shown_not_told": true,
-    "image": "Sun rises, everyone wakes up, but they immediately ignore the empty spot where the hero was standing.",
-    "reason": "The hero fell asleep early due to his narcolepsy, thus he was never the 'last' one awake and remains visible to everyone."
+    "image": "The town wakes up; everyone is a blank, faceless NPC except for the hero, who is the only one with a visible character model.",
+    "reason": "The hero's constant restlessness made him the only one 'awake' enough to remain real."
   },
-  "ending_question": "What would you do to avoid being the last one up?",
+  "ending_question": "Would you stay awake to keep your identity?",
   "narration": [
     {
       "speaker": "narrator",
-      "text": "In this town, the last awake person vanishes.",
-      "fr_control": "Dans cette ville, la dernière personne éveillée disparaît."
+      "text": "In this town, the last person awake is erased.",
+      "fr_control": "Dans cette ville, la dernière personne éveillée est effacée."
     },
     {
       "speaker": "narrator",
-      "text": "The price is everything you ever were.",
-      "fr_control": "Le prix est tout ce que vous étiez."
+      "text": "If you don't pay ten coins by midnight, you are gone forever.",
+      "fr_control": "Si tu ne paies pas dix pièces avant minuit, tu disparais."
     },
     {
       "speaker": "narrator",
-      "text": "I try to sleep early every single night.",
-      "fr_control": "J'essaie de dormir tôt chaque nuit."
+      "text": "I am cursed with permanent insomnia.",
+      "fr_control": "Je suis maudit par une insomnie permanente."
     },
     {
       "speaker": "narrator",
-      "text": "My heavy lead hat keeps me grounded.",
-      "fr_control": "Mon chapeau en plomb me garde ancré."
+      "text": "I tape my eyes open with neon duct tape to avoid drifting off.",
+      "fr_control": "Je scotche mes yeux avec du ruban néon pour ne pas m'endormir."
     },
     {
       "speaker": "narrator",
-      "text": "I even glue my shoes to the carpet.",
-      "fr_control": "Je colle même mes chaussures au tapis."
+      "text": "I drink five hundred energy potions until my avatar vibrates through walls.",
+      "fr_control": "Je bois 500 potions d'énergie jusqu'à vibrer à travers les murs."
     },
     {
       "speaker": "narrator",
-      "text": "My dog drags me around the kitchen.",
-      "fr_control": "Mon chien me traîne dans la cuisine."
+      "text": "I juggle exploding TNT blocks just to keep my adrenaline pumping.",
+      "fr_control": "Je jongle avec de la TNT pour garder l'adrénaline haute."
     },
     {
       "speaker": "narrator",
-      "text": "Duct tape on my eyes works best.",
-      "fr_control": "Le ruban adhésif sur mes yeux fonctionne mieux."
+      "text": "I build a tower of screaming alarm clocks reaching into the clouds.",
+      "fr_control": "Je construis une tour de réveils qui hurlent vers les nuages."
     },
     {
       "speaker": "narrator",
-      "text": "The sun rises and reality returns.",
-      "fr_control": "Le soleil se lève et la réalité revient."
+      "text": "The sun rises and everyone else is just a blank gray statue.",
+      "fr_control": "Le soleil se lève et les autres ne sont que des statues grises."
     },
     {
       "speaker": "narrator",
-      "text": "Everyone forgets the one who stayed up.",
-      "fr_control": "Tout le monde oublie celui qui est resté debout."
+      "text": "I am the only one left with a face.",
+      "fr_control": "Je suis le seul à avoir encore un visage."
     },
     {
       "speaker": "narrator",
-      "text": "But my narcolepsy always knocks me out first.",
-      "fr_control": "Mais ma narcolepsie m'endort toujours en premier."
+      "text": "My weakness is my only friend.",
+      "fr_control": "Ma faiblesse est ma seule amie."
     },
     {
       "speaker": "narrator",
-      "text": "So I am the only one left here.",
-      "fr_control": "Donc je suis le seul restant ici."
+      "text": "Would you stay awake to keep your identity?",
+      "fr_control": "Resterais-tu éveillé pour garder ton identité ?"
     },
     {
       "speaker": "narrator",
-      "text": "What would you do to avoid being the last one up?",
-      "fr_control": "Que feriez-vous pour éviter d'être le dernier ?"
+      "text": "In this town, the last person awake is erased.",
+      "fr_control": "Dans cette ville, la dernière personne éveillée est effacée."
     }
   ],
-  "word_count": 92,
-  "duration_target_s": 36.8,
+  "word_count": 119,
+  "duration_target_s": 47.6,
   "loop_back_to_shot": 1,
   "jaw_drop_test": "en attente de validation humaine (/oui ou /non)",
   "gaps": [
-    "custom_lead_helmet_model",
-    "duct_tape_texture"
+    "custom_animation_for_vibrating_character",
+    "alarm_clock_tower_model",
+    "narration_too_short_119_words"
   ],
-  "verdict": "KEEP",
+  "verdict": "REJECT",
   "language": "en",
   "model": "gemini-3.1-flash-lite",
   "provider": "hydrogen",
@@ -211,7 +212,9 @@
   "checks": {
     "five_word": "n=5 fingerprint: 0 collision(s)",
     "titles": "10/10",
-    "narration": "12 phrases / 92 mots"
+    "narration": "12 phrases / 119 mots"
   },
-  "blocking_gaps": []
+  "blocking_gaps": [
+    "narration_too_short_119_words"
+  ]
 }
