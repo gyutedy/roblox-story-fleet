@@ -37,6 +37,50 @@ def _audio_duration(path):
     return float((info.get("format") or {}).get("duration", 0) or 0)
 
 
+def _fetch_frames(base_dir, sid, release_base):
+    """Récupère frames_<sid>.tar.gz depuis la Release du run et l'extrait."""
+    import tarfile
+    import urllib.request
+
+    url = _url(release_base, "frames_" + sid + ".tar.gz")
+    target = os.path.join(base_dir, "frames_" + sid + ".tar.gz")
+    partial = target + ".part"
+    os.makedirs(base_dir, exist_ok=True)
+    try:
+        urllib.request.urlretrieve(url, partial)
+        os.replace(partial, target)
+    except Exception:
+        for leftover in (partial,):
+            try:
+                os.remove(leftover)
+            except Exception:
+                pass
+        return []
+    frames_dir = os.path.join(base_dir, "frames")
+    os.makedirs(frames_dir, exist_ok=True)
+    try:
+        with tarfile.open(target, "r:gz") as tar:
+            for member in tar.getmembers():
+                name = os.path.basename(member.name)
+                if not (name.startswith("f_") and name.endswith(".jpg")):
+                    continue  # jamais de chemin arbitraire hors du dossier
+                source = tar.extractfile(member)
+                if source is None:
+                    continue
+                with open(os.path.join(frames_dir, name), "wb") as out:
+                    out.write(source.read())
+    except Exception:
+        return []
+    try:
+        os.remove(target)
+    except Exception:
+        pass
+    return sorted(
+        name for name in os.listdir(frames_dir)
+        if name.startswith("f_") and name.endswith(".jpg")
+    )
+
+
 def _captions_present(base_dir, sid):
     """Les captions sont brûlées par F03 : on vérifie que chaque plan en porte une."""
     shots_path = os.path.join(base_dir, "shots_" + sid + ".json")
@@ -65,8 +109,13 @@ def run(sid, runs_dir="", release_base=""):
         name for name in (os.listdir(frames_dir) if os.path.isdir(frames_dir) else [])
         if name.startswith("f_") and name.endswith(".jpg")
     ]
+    if not frames and release_base:
+        # F03 et F04 sont deux runs CI différents : les frames arrivent par la Release
+        restored = _fetch_frames(base_dir, sid, release_base)
+        if restored:
+            frames = restored
     if not frames:
-        return _reject("frames introuvables")
+        return _reject("frames introuvables", ["frames_absentes_et_archive_illisible"])
     audio = os.path.join(base_dir, "voice_" + sid + ".wav")
     if not os.path.isfile(audio):
         return _reject("audio introuvable")

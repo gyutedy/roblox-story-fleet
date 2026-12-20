@@ -139,7 +139,7 @@ jobs:
           SID: ${{ steps.resolve.outputs.sid }}
         run: |
           gh release view "$SID" >/dev/null 2>&1 || gh release create "$SID" --title "Run $SID" --notes "Roblox Story Fleet — $SID"
-          for file in runs/"$SID"/*.mp4 runs/"$SID"/*.jpg runs/"$SID"/render_"$SID".json; do
+          for file in runs/"$SID"/*.mp4 runs/"$SID"/*.jpg runs/"$SID"/*.tar.gz runs/"$SID"/render_"$SID".json; do
             if [ -f "$file" ]; then
               gh release upload "$SID" "$file" --clobber
             fi

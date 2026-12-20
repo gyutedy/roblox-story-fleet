@@ -138,6 +138,17 @@ def run(sid, limit=0, runs_dir="", codebase_dir="") -> dict:
         except Exception as exc:
             errors.append(str(exc)[:400])
 
+    if written:
+        archive = os.path.join(runs_dir, sid, "frames_" + sid + ".tar.gz")
+        try:
+            import tarfile
+            with tarfile.open(archive, "w:gz") as tar:
+                for name in sorted(os.listdir(frames_dir)):
+                    if name.startswith("f_") and name.endswith(".jpg"):
+                        tar.add(os.path.join(frames_dir, name), arcname=name)
+        except Exception as exc:  # noqa: BLE001
+            errors.append("archive des frames: " + str(exc)[:200])
+
     report = _report(sid, written, total, fps, errors)
     review_path = os.path.join(runs_dir, sid, "review_" + sid + ".json")
     with open(review_path, "w", encoding="utf-8") as fh:

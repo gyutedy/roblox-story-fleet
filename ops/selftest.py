@@ -172,6 +172,32 @@ def test_fleet_state():
         fleet.RUNS, fleet.STATE_PATH = runs, state_path
 
 
+def test_frames_handoff():
+    """F03 et F04 sont deux runs CI : les frames doivent passer par la Release."""
+    import deliver, tarfile
+    print("[passage des frames F03 -> F04]")
+    tmp = Path(tempfile.mkdtemp())
+    sid = "handoff0001"
+    src = tmp / "src"
+    src.mkdir()
+    for index in range(5):
+        (src / ("f_%04d.jpg" % index)).write_bytes(b"jpeg")
+    rel = tmp / "release"
+    rel.mkdir()
+    archive = rel / ("frames_" + sid + ".tar.gz")
+    with tarfile.open(archive, "w:gz") as tar:
+        for index in range(5):
+            tar.add(src / ("f_%04d.jpg" % index), arcname="f_%04d.jpg" % index)
+        tar.add(src / "f_0000.jpg", arcname="../../etc/passwd")  # tentative de traversée
+
+    restored = deliver._fetch_frames(str(tmp / sid), sid, rel.as_uri())
+    check("archive extraite", len(restored) == 5, restored)
+    check("chemin hors dossier refusé", not (tmp / "etc").exists())
+    check("copie locale supprimée après usage", not (tmp / sid / ("frames_" + sid + ".tar.gz")).exists())
+    missing = deliver._fetch_frames(str(tmp / "vide"), sid, (tmp / "rien").as_uri())
+    check("archive absente = liste vide", missing == [], missing)
+
+
 def test_deliver_guards():
     import deliver
     print("[livraison honnête]")
@@ -238,6 +264,7 @@ def main():
     test_copy_check()
     test_gap_severity()
     test_fleet_state()
+    test_frames_handoff()
     test_deliver_guards()
     if FAILURES:
         print("\nECHEC : " + str(len(FAILURES)) + " test(s) — " + ", ".join(FAILURES))
