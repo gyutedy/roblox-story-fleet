@@ -129,6 +129,33 @@ def apply_gate(sid, accepted, out_dir=""):
     return {"ok": True, "id": sid, "jaw_drop_test": story["jaw_drop_test"], "verdict": story["verdict"]}
 
 
+def interaction_text(data):
+    """Extrait le texte d'une réponse /v1beta/interactions.
+
+    Format 2026 : `steps[]` → step `type: model_output` → `content[]` → `text`.
+    Les formats plus anciens (`output_text`, `candidates[].content.parts[]`) restent acceptés.
+    Les steps `thought` sont ignorés.
+    """
+    if not isinstance(data, dict):
+        return ""
+    text = data.get("output_text") or ""
+    if text:
+        return text
+    chunks = []
+    for step in data.get("steps") or []:
+        if not isinstance(step, dict):
+            continue
+        if step.get("type") in ("thought", "tool_use"):
+            continue
+        for part in step.get("content") or []:
+            if isinstance(part, dict) and part.get("text"):
+                chunks.append(part["text"])
+    if chunks:
+        return "".join(chunks)
+    parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts", [])
+    return "".join(p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text"))
+
+
 def call_hydrogen(prompt):
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
@@ -147,13 +174,11 @@ def call_hydrogen(prompt):
     try:
         with urllib.request.urlopen(req, timeout=180) as resp:
             data = json.load(resp)
-        text = data.get("output_text") or ""
-        if not text:
-            parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts", [])
-            text = "".join(p.get("text", "") for p in parts if p.get("text"))
+        text = interaction_text(data)
         if text:
             return text, "", False
-        return None, "réponse Hydrogen vide", True
+        keys = ",".join(sorted(data.keys())) if isinstance(data, dict) else type(data).__name__
+        return None, "réponse Hydrogen vide (clés reçues : " + keys + ")", True
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="ignore")[:200]
         return None, "HTTP " + str(exc.code) + ": " + detail, exc.code in (429, 500, 503)

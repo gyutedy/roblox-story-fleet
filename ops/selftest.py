@@ -45,6 +45,26 @@ def test_timeline():
     ))
 
 
+def test_interaction_parser():
+    import story
+    print("[réponse Gemini /v1beta/interactions]")
+    payload = {
+        "id": "v1_x", "status": "completed", "object": "interaction",
+        "steps": [
+            {"signature": "abc", "type": "thought"},
+            {"content": [{"text": '{"a":', "type": "text"}, {"text": " 1}", "type": "text"}],
+             "type": "model_output"},
+        ],
+    }
+    check("format 2026 (steps/model_output)", story.interaction_text(payload) == '{"a": 1}',
+          story.interaction_text(payload))
+    check("ancêtre output_text", story.interaction_text({"output_text": "x"}) == "x")
+    check("ancêtre candidates", story.interaction_text(
+        {"candidates": [{"content": {"parts": [{"text": "y"}]}}]}) == "y")
+    check("thought ignoré", "signature" not in story.interaction_text(payload))
+    check("réponse vide gérée", story.interaction_text({}) == "" and story.interaction_text(None) == "")
+
+
 def test_copy_check():
     import story
     print("[anti-copie 5 mots]")
@@ -181,6 +201,7 @@ def test_deliver_guards():
 def main():
     print("== auto-tests Roblox Story Fleet ==")
     test_timeline()
+    test_interaction_parser()
     test_copy_check()
     test_fleet_state()
     test_deliver_guards()
