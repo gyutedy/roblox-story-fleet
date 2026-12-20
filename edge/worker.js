@@ -158,12 +158,23 @@ export default {
     const method = request.method.toUpperCase();
 
     try {
-      if (path === "/" && method === "GET") {
-        return json({ ok: true, service: "roblox-story-fleet-edge" });
+      if ((path === "/" || path === "/health") && method === "GET") {
+        // présence des secrets uniquement (jamais de valeur) : diagnostic sans fuite
+        const ready = {
+          telegram_token: Boolean(env.TELEGRAM_BOT_TOKEN),
+          allowed_user: Boolean(env.TELEGRAM_ALLOWED_USER_ID),
+          webhook_secret: Boolean(env.TELEGRAM_WEBHOOK_SECRET),
+          github_token: Boolean(env.GITHUB_TOKEN),
+          github_repo: Boolean(env.GITHUB_REPO),
+          register_secret: Boolean(env.REGISTER_SECRET)
+        };
+        const ok = Object.values(ready).every(Boolean);
+        return json({ ok: true, service: "roblox-story-fleet-edge", ready: ok, secrets: ready });
       }
 
       if (path === "/register" && method === "GET") {
-        if (env.REGISTER_SECRET && url.searchParams.get("token") !== env.REGISTER_SECRET) {
+        // fermé par défaut : sans REGISTER_SECRET, personne ne peut repointer le webhook
+        if (!env.REGISTER_SECRET || url.searchParams.get("token") !== env.REGISTER_SECRET) {
           return json({ ok: false, error: "unauthorized" }, 401);
         }
         const payload = {
@@ -206,7 +217,8 @@ export default {
           .split(",")
           .map((item) => item.trim())
           .filter(Boolean);
-        if (allowed.length && !allowed.includes(fromId)) {
+        // fermé par défaut : sans whitelist configurée, le bot n'obéit à personne
+        if (!allowed.length || !allowed.includes(fromId)) {
           return json({ ok: true });
         }
 
