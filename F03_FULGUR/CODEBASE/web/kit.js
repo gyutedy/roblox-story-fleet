@@ -396,7 +396,7 @@ function setupShot(shot, t, u) {
     char.root.position.x = actor.x;
     char.root.position.y = actor.y;
     char.root.position.z = snapFeet(actor.x, actor.y, typeof actor.z === 'number' ? actor.z : 0);
-    char.root.rotation.z = actor.interior && !['lie', 'sleep'].includes(sceneInfo.pose) ? Math.PI / 2 : 0;
+    char.root.rotation.z = 0;
     const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
     applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression, char.root.position.z);
   });
@@ -455,10 +455,12 @@ function baseView(shot) {
   let view;
   if (currentStage.kind && currentStage.base) {
     const b = currentStage.base;
+    // on vise la tête de l'acteur, depuis un coin de la pièce (demi-largeur 4,3 x 3,7)
+    const head = [planned[0].x, planned[0].y, planned[0].z + 1.9];
     const entry = {
-      view: { cand: { loc: [b.x - 3.2, b.y - 3.2, b.z + 2.30], look: [b.x + 0.2, b.y + 0.2, b.z + 1.55] },
+      view: { cand: { loc: [head[0] + 2.9, head[1] - 2.6, head[2] + 0.35], look: head },
               blocked: false, framed: true, fallback: false },
-      lens: cam.lens || 28, target,
+      lens: cam.lens || 30, target: head,
     };
     viewCache.set(shot.id, entry);
     return entry;
@@ -575,7 +577,7 @@ function renderShot(shot, t, withCaption = true) {
     if (pose === 'lie' || pose === 'sleep') continue;
     const dx = camera.position.x - character.root.position.x;
     const dy = -camera.position.z - character.root.position.y;
-    character.root.rotation.y = Math.atan2(-dx, dy);
+    character.root.rotation.y = Math.atan2(dx, -dy);
   }
   composer.render();
   if (withCaption) drawCaption(shot, t);
