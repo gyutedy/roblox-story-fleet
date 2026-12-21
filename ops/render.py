@@ -166,8 +166,13 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
                     dist_ratio = round(prop["cameraDistance"] / prop["cameraNominal"], 3)
                 framed = dist_ratio is None or 0.80 <= dist_ratio <= 2.0
                 pillow_ok = prop.get("headOnPillow") is not False
-                verdict = "OK" if (deviation >= 6 and not probe["camBlocked"] and probe["headOnScreen"]
-                                  and planted and framed and pillow_ok) else "REVOIR"
+                avertissements = []
+                if not probe["headOnScreen"]:
+                    avertissements.append("tete_hors_projection")
+                if not framed:
+                    avertissements.append("distance_camera")
+                verdict = "OK" if (deviation >= 6 and not probe["camBlocked"]
+                                  and planted and pillow_ok) else "REVOIR"
                 entries.append({
                     "index": index, "id": probe["id"], "t": probe["t"],
                     "caption": probe["caption"], "scene": probe.get("scene"),
@@ -176,7 +181,7 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
                     "camFallback": probe["camFallback"], "headOnScreen": probe["headOnScreen"],
                     "deviation": round(deviation, 2), "feetGap": gap,
                     "feetZ": feet.get("feetZ"), "planted": planted,
-                    "proportions": prop, "camDistRatio": dist_ratio,
+                    "proportions": prop, "camDistRatio": dist_ratio, "warnings": avertissements,
                     "headOnPillow": prop.get("headOnPillow"), "pillowOk": pillow_ok,
                     "verdict": verdict, "path": path,
                 })

@@ -558,11 +558,11 @@ function baseView(shot) {
     // couché : depuis le PIED du lit, dans l'axe (le cadre 9:16 ne contient pas 3,4 u de large).
     const loc = lying
       ? [BED.x, planned[0].y + prop(1.70), BED.top + prop(0.95)]
-      : [head[0] + prop(2.5) * 0.72, head[1] - prop(2.5) * 0.69, head[2] + prop(0.15)];
-    const distNominale = prop(lying ? 1.90 : 2.5);
+      : [head[0] + prop(2.7) * 0.65, head[1] - prop(2.7) * 0.76, head[2] + prop(0.10)];
+    const distNominale = prop(lying ? 1.90 : 2.7);
     const entry = {
       view: { cand: { loc, look: head }, blocked: false, framed: true, fallback: false },
-      lens: cam.lens || (lying ? 24 : 32), target: head, nominal: distNominale,
+      lens: cam.lens || (lying ? 24 : 20), target: head, nominal: distNominale,
     };
     viewCache.set(shot.id, entry);
     return entry;

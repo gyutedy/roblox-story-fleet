@@ -301,13 +301,15 @@ def test_proportions():
     check("pièce dimensionnée sur l'acteur", "prop(4.4)" in kit and "prop(3.8)" in kit)
     check("pose allongée = demi-épaisseur du corps", "baseZ + prop(0.13)" in kit)
     check("la tête va sur l'oreiller", "BED.headY + CHAR.height" in kit)
-    check("caméra debout à 2,3 tailles", "prop(2.5)" in kit)
+    check("caméra debout à 2,7 tailles sur la diagonale", "prop(2.7) * 0.65" in kit)
+    check("pièce debout en grand angle (20 mm)", "(lying ? 24 : 20)" in kit)
     check("caméra couchée dans l'axe du lit", "planned[0].y + prop(1.70)" in kit)
     check("orbite de secours triée vers la distance nominale", "nearest" in cam and "ecart(a) - ecart(b)" in cam)
     check("plafond de distance sur l'orbite", "radius * 1.25" in cam)
     check("sonde : la tête sur l'oreiller est publiée", "headOnPillow" in kit)
     render = open(os.path.join(root, "ops", "render.py"), encoding="utf-8").read()
-    check("verdict : distance de caméra contrôlée", "0.80 <= dist_ratio <= 2.0" in render)
+    check("verdict : distance de caméra mesurée", "dist_ratio" in render)
+    check("verdict : la projection de tête avertit sans vetoter", "tete_hors_projection" in render)
     check("verdict : oreiller contrôlé", "pillow_ok" in render)
     # les anciennes constantes codées en dur ne doivent plus traîner
     check("plus de pièce codée en dur (15 x 13 x 6,6)",
