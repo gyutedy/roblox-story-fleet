@@ -70,9 +70,10 @@ export function pickView({ raycaster, meshes, camera, headThree, target, radius,
   // rend l'acteur minuscule) et on refuse au-delà de 1,25 x le rayon nominal.
   const d2 = (c) => Math.hypot(c.loc[0] - target[0], c.loc[1] - target[1]);
   if (nearest) {
+    const ecart = (c) => Math.abs(d2(c) - radius);
     candidates = candidates
-      .filter((c) => d2(c) <= radius * 1.25 + 1e-6)
-      .sort((a, b) => d2(a) - d2(b));
+      .filter((c) => d2(c) <= radius * 1.25 + 1e-6 && d2(c) >= radius * 0.85)
+      .sort((a, b) => ecart(a) - ecart(b));
     if (!candidates.length) candidates = ringCandidates({ target, radius, count, heights, center });
   }
   const savedPos = camera.position.clone();
