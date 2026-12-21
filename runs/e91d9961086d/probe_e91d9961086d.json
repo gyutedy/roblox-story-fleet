@@ -75,7 +75,7 @@
       "path": "probe_00.jpg",
       "judge": {
         "ok": true,
-        "reason": "Personnage debout face à la caméra.",
+        "reason": "Personnage debout sur le sol.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -135,10 +135,10 @@
       "path": "probe_01.jpg",
       "judge": {
         "ok": false,
-        "reason": "Pieds coupés par le bas.",
+        "reason": "Pieds coupés par le cadre.",
         "facts": {
           "pieds": false,
-          "sol": false,
+          "sol": true,
           "contact": false,
           "face": true,
           "entier": false,
@@ -196,7 +196,7 @@
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "Personnage debout dans la pièce.",
+        "reason": "Personnage debout dans le salon.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -222,8 +222,8 @@
       ],
       "loc": [
         0.5,
-        -418.5,
-        2.91
+        -416.7,
+        3.32
       ],
       "look": [
         0.5,
@@ -234,7 +234,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 48.88,
+      "deviation": 44.46,
       "feetGap": 0,
       "feetZ": 1.053,
       "planted": true,
@@ -245,11 +245,11 @@
         "bedRatio": 1.35,
         "mattressTop": 0.693,
         "headOnPillow": true,
-        "cameraDistance": 4.29,
-        "cameraNominal": 3.601,
-        "cameraHeight": 1.856
+        "cameraDistance": 6.09,
+        "cameraNominal": 5.263,
+        "cameraHeight": 2.271
       },
-      "camDistRatio": 1.191,
+      "camDistRatio": 1.157,
       "headOnPillow": true,
       "pillowOk": true,
       "verdict": "REVOIR",
@@ -272,7 +272,7 @@
   "sheet": "probe_e91d9961086d.jpg",
   "all_ok": false,
   "judge": {
-    "model": "gemini-3.5-flash-lite",
+    "model": "gemini-3.1-flash-lite",
     "ok": true,
     "error": ""
   },
