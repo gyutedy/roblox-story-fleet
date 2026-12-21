@@ -75,7 +75,7 @@
       "path": "probe_00.jpg",
       "judge": {
         "ok": true,
-        "reason": "Personnage debout, pieds au sol.",
+        "reason": "Personnage debout devant la maison.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -102,18 +102,18 @@
       "loc": [
         4.59,
         -425,
-        2.05
+        1.74
       ],
       "look": [
         0,
         -420.6,
-        1.63
+        1.33
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 34.0,
+      "deviation": 36.74,
       "feetGap": 0.026,
       "feetZ": 0.081,
       "planted": true,
@@ -126,7 +126,7 @@
         "headOnPillow": null,
         "cameraDistance": 6.35,
         "cameraNominal": 6.371,
-        "cameraHeight": 1.966
+        "cameraHeight": 1.661
       },
       "camDistRatio": 0.997,
       "headOnPillow": null,
@@ -135,7 +135,7 @@
       "path": "probe_01.jpg",
       "judge": {
         "ok": false,
-        "reason": "Pieds coupés par le cadre.",
+        "reason": "Pieds coupés dans la chambre.",
         "facts": {
           "pieds": false,
           "sol": true,
@@ -163,18 +163,18 @@
       "loc": [
         4.59,
         -425,
-        2.02
+        1.72
       ],
       "look": [
         0,
         -420.6,
-        1.61
+        1.3
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 37.57,
+      "deviation": 34.1,
       "feetGap": 0,
       "feetZ": 0.055,
       "planted": true,
@@ -187,7 +187,7 @@
         "headOnPillow": null,
         "cameraDistance": 6.35,
         "cameraNominal": 6.371,
-        "cameraHeight": 1.966
+        "cameraHeight": 1.661
       },
       "camDistRatio": 0.997,
       "headOnPillow": null,
@@ -196,7 +196,7 @@
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "Personnage debout, pieds visibles.",
+        "reason": "Personnage debout dans le salon.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -256,7 +256,7 @@
       "path": "probe_03.jpg",
       "judge": {
         "ok": true,
-        "reason": "Allongé, tête sur l'oreiller.",
+        "reason": "Personnage allongé sur le lit.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -271,7 +271,7 @@
   "sheet": "probe_e91d9961086d.jpg",
   "all_ok": false,
   "judge": {
-    "model": "gemini-3.1-flash-lite",
+    "model": "gemini-3.5-flash-lite",
     "ok": true,
     "error": ""
   },
