@@ -157,6 +157,17 @@ for (const name of names) {
   const char = makeChar(tpl, { name, ...opts });
   world.add(char.root);
   cast[name] = char;
+  if (name === 'narrator') {
+    world.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(char.root);
+    const measured = box.max.z - box.min.z;
+    if (measured > 0.5 && measured < 20) {
+      CHAR.height = measured;
+      ROOM.height = +(measured * 1.75).toFixed(2);
+      ROOM.width = +(measured * 3.4).toFixed(2);
+      ROOM.depth = +(measured * 2.9).toFixed(2);
+    }
+  }
 }
 
 function part(group, size, pos, color) {
@@ -233,7 +244,9 @@ const OBJECTS = { clock: makeClock(), bed: makeBed(), lantern: makeLantern(), do
 // ------------------------------------------------------------------ pièces (plans intérieurs)
 const stageGroup = new THREE.Group();
 world.add(stageGroup);
+// La pièce est dimensionnée sur la taille RÉELLE du personnage (mesurée au chargement).
 const ROOM = { width: 8.6, depth: 7.4, height: 4.6 };
+const CHAR = { height: 2.65 };
 // Les intérieurs sont bâtis dans un studio à l'écart de la ville : la caméra est dedans,
 // donc aucun toit ni mur du décor extérieur n'entre dans le cadre.
 const STUDIO = new THREE.Vector3(0, -420, 0);
@@ -460,7 +473,7 @@ function baseView(shot) {
     const head = [planned[0].x, planned[0].y, planned[0].z + (lying ? 1.1 : 1.9)];
     // recul maximal qui reste dans la pièce (demi-largeur 4,3 x 3,7), objectif large
     const entry = {
-      view: { cand: { loc: [head[0] + 3.1, head[1] - 3.0, head[2] + (lying ? 1.3 : 0.45)], look: head },
+      view: { cand: { loc: [head[0] + ROOM.width * 0.36, head[1] - ROOM.depth * 0.42, head[2] + (lying ? 1.1 : 0.35)], look: head },
               blocked: false, framed: true, fallback: false },
       lens: cam.lens || 24, target: head,
     };
