@@ -82,16 +82,16 @@ def staged_shots(codebase_dir, mode="indoor", fps=30):
         # (un souriant + trois en colère), un acteur assis à table.
         plan = [
             ("l'homme dans la maison", "living", anchors.get("living"), "stand",
-             {"forceRel": {"loc": [0.0, -2.6, 1.05], "look": [0.0, 0.0, 1.25]}, "lens": 16},
+             {"forceRel": {"loc": [0.0, 1.75, 0.60], "look": [0.0, 0.0, 0.50]}, "lens": 15},
              {"expression": "smile"}),
             ("devant la télévision", "tv", anchors.get("living"), "stand",
-             {"forceRel": {"loc": [0.0, -2.3, 0.85], "look": [0.0, 0.0, 1.15]}, "lens": 22},
+             {"forceRel": {"loc": [0.0, 1.72, 0.55], "look": [0.0, -0.55, 0.62]}, "lens": 17},
              {"expression": "smile"}),
             ("quatre acteurs", "living", anchors.get("living"), "stand",
-             {"forceRel": {"loc": [0.0, -3.1, 1.20], "look": [0.0, 0.0, 1.30]}, "lens": 10},
+             {"forceRel": {"loc": [0.0, 1.88, 0.78], "look": [0.0, 0.0, 0.52]}, "lens": 10},
              {"expression": "smile"}),
             ("assis à table", "dining", anchors.get("living"), "sit",
-             {"forceRel": {"loc": [0.9, -2.2, 1.15], "look": [0.0, -0.2, 1.00]}, "lens": 22},
+             {"forceRel": {"loc": [0.55, 1.70, 0.72], "look": [0.0, -0.10, 0.62]}, "lens": 17},
              {"expression": "smile"}),
         ]
     else:

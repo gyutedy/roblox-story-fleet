@@ -268,6 +268,7 @@ function buildRoom(kind, base) {
   while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
   const w = prop(4.4), d = prop(3.8), h = prop(1.95);
   ROOM = { x: base.x, y: base.y, z: base.z, w, d, h };
+  SEAT = null;
   const floorColor = kind === 'bedroom' ? '#b98a5e' : '#c9a06a';
   wallPanel([w, d, 0.25], [base.x, base.y, base.z - 0.12], floorColor);            // sol
   wallPanel([0.25, d, h], [base.x - w / 2, base.y, base.z + h / 2 - 0.12], '#e6e0d4');
@@ -318,6 +319,7 @@ function buildRoom(kind, base) {
       pied.position.set(base.x + cx, base.y - prop(0.25) + cy - prop(0.18), base.z + th / 2);
       stageGroup.add(pied);
     }
+    SEAT = { x: base.x, y: base.y - prop(0.25) + prop(0.42), z: base.z + prop(0.26) };
     for (const [cx, cy] of [[0, prop(0.42)]]) {
       const assise = new THREE.Mesh(new THREE.BoxGeometry(prop(0.34), prop(0.34), prop(0.05)),
         new THREE.MeshLambertMaterial({ color: '#7a5230' }));
@@ -368,6 +370,7 @@ function buildRoom(kind, base) {
 const groundRay = new THREE.Raycaster();
 const rescueCache = new Map();
 let ROOM = null;   // bornes de la pièce en cours (null dehors)
+let SEAT = null;   // assise de chaise (salle à manger)
 // Certaines ancres calculées tombent dans un creux (premier sol 9 u plus bas) : on avance vers le
 // centre de la ville par pas de 2 u jusqu'à retrouver un sol au niveau de la rue.
 function rescueAnchor(x, y) {
@@ -493,6 +496,11 @@ function planActors(shot) {
       x: base.x + (i - (n - 1) / 2) * 1.6,
       y: base.y,
       z: base.z + 0.02,
+    }));
+  }
+  if (interior && SEAT && String((shot.scene || {}).pose) === 'sit') {
+    return visible.map((name, i) => ({
+      name, interior: true, x: SEAT.x + (i - (n - 1) / 2) * prop(0.5), y: SEAT.y, z: SEAT.z,
     }));
   }
   const spacing = interior ? 1.7 : 2.35;
