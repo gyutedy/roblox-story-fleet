@@ -245,7 +245,7 @@ function makeMarker() {
 const OBJECTS = { clock: makeClock(), bed: makeBed(), lantern: makeLantern(), dog: makeDog(), marker: makeMarker() };
 // Rempli par buildRoom() : seul endroit qui sait où est le lit (utilisé par la pose, la caméra
 // et la sonde). null = pas de lit dans la pièce courante.
-const BED = { x: null, y: null, top: null, len: null, wid: null, headX: null };
+const BED = { x: null, y: null, top: null, len: null, wid: null, headY: null };
 
 // ------------------------------------------------------------------ pièces (plans intérieurs)
 const stageGroup = new THREE.Group();
@@ -277,28 +277,29 @@ function buildRoom(kind, base) {
   // fenêtre (encadrement clair) sur le mur du fond
   wallPanel([prop(0.76), prop(0.035), prop(0.56)],
             [base.x, base.y + d / 2 - prop(0.02), base.z + prop(0.74)], '#9fd0f0');
-  BED.x = BED.y = BED.top = BED.len = BED.wid = BED.headX = null;
+  BED.x = BED.y = BED.top = BED.len = BED.wid = BED.headY = null;
   if (kind === 'bedroom') {
     // ---- lit : 1,35 hauteur d'acteur de long, 0,85 de large, matelas à 0,25 ----
+    // La LONGUEUR est le long de y : le personnage allongé (rotation.x) s'étend en y.
     const bl = prop(1.35), bw = prop(0.85);
     const fh = prop(0.10), mh = prop(0.15);          // sommier + matelas -> dessus à prop(0,25)
-    const bedY = base.y - d / 2 + bw / 2 + prop(0.12);
+    const bedY = base.y - d / 2 + bl / 2 + prop(0.12);
     const bed = new THREE.Group();
-    const f = new THREE.Mesh(new THREE.BoxGeometry(bl, bw, fh),
+    const f = new THREE.Mesh(new THREE.BoxGeometry(bw, bl, fh),
       new THREE.MeshLambertMaterial({ color: '#4b3b2e' }));
     f.position.set(0, 0, fh / 2); bed.add(f);
-    const mat = new THREE.Mesh(new THREE.BoxGeometry(bl * 0.95, bw * 0.92, mh),
+    const mat = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.92, bl * 0.95, mh),
       new THREE.MeshLambertMaterial({ color: '#8fb8df' }));
     mat.position.set(0, 0, fh + mh / 2); bed.add(mat);
     const pl = prop(0.42), pw = prop(0.62), ph = prop(0.12);
-    const pillow = new THREE.Mesh(new THREE.BoxGeometry(pl, pw, ph),
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(pw, pl, ph),
       new THREE.MeshLambertMaterial({ color: '#f6f2e8' }));
-    pillow.position.set(-bl / 2 + pl / 2 + prop(0.06), 0, prop(0.25) + ph / 2);
+    pillow.position.set(0, -bl / 2 + pl / 2 + prop(0.06), prop(0.25) + ph / 2);
     bed.add(pillow);
     bed.position.set(base.x + prop(0.18), bedY, base.z);
     stageGroup.add(bed);
     BED.x = base.x + prop(0.18); BED.y = bedY; BED.top = base.z + prop(0.25);
-    BED.len = bl; BED.wid = bw; BED.headX = BED.x - bl / 2 + pl / 2 + prop(0.06);
+    BED.len = bl; BED.wid = bw; BED.headY = bedY - bl / 2 + pl / 2 + prop(0.06);
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(prop(0.06), prop(0.08), prop(0.15), 12),
       new THREE.MeshLambertMaterial({ color: '#f0d9a0' }));
     lamp.position.set(base.x - w / 2 + prop(0.26), bedY, base.z + prop(0.74));
@@ -394,8 +395,8 @@ function planActors(shot) {
       // vers le pied du lit. (avant : centré sur le matelas, la tête tombait au milieu)
       return visible.map((name, i) => ({
         name, interior: true, onBed: true,
-        x: BED.headX + CHAR.height / 2 + i * prop(0.3),
-        y: BED.y,
+        x: BED.x + i * prop(0.3),
+        y: BED.headY + CHAR.height,          // le corps s'étend en -y : la tête arrive sur l'oreiller
         z: BED.top,
       }));
     }
@@ -511,14 +512,14 @@ function baseView(shot) {
     // le long de la GRANDE dimension de la pièce (x) pour rester dedans.
     const acteur = cast[(shot.cast || ['narrator'])[0]];
     const az = acteur ? acteur.root.position.z : planned[0].z;   // hauteur réelle après pose
-    const head = lying ? [planned[0].x, planned[0].y, az]
+    const head = lying ? [planned[0].x, planned[0].y, az + prop(0.05)]
                        : [planned[0].x, planned[0].y, az + prop(0.56)];
     // debout : 2,3 tailles de recul, à 0,15 au-dessus des pieds.
     // couché : depuis le PIED du lit, dans l'axe (le cadre 9:16 ne contient pas 3,4 u de large).
     const loc = lying
-      ? [BED.x + BED.len / 2 + prop(0.45), head[1], BED.top + prop(0.65)]
+      ? [BED.x, BED.headY + CHAR.height * 0.55, BED.top + prop(0.65)]
       : [head[0] + prop(2.3) * 0.72, head[1] - prop(2.3) * 0.69, head[2] + prop(0.15)];
-    const distNominale = prop(lying ? 1.5 : 2.3);
+    const distNominale = prop(lying ? 1.6 : 2.3);
     const entry = {
       view: { cand: { loc, look: head }, blocked: false, framed: true, fallback: false },
       lens: cam.lens || (lying ? 24 : 32), target: head, nominal: distNominale,
@@ -744,9 +745,9 @@ window.proportions = (index, present) => {
   const couche = ['lie', 'sleep'].includes((shot.scene || {}).pose);
   const pos = acteur.root.position;
   let headOnPillow = null;
-  if (couche && BED.headX !== null) {
-    const tete = pos.x - CHAR.height / 2;            // la tête est du côté oreiller (-x)
-    headOnPillow = Math.abs(tete - BED.headX) <= prop(0.10) && Math.abs(pos.y - BED.y) <= BED.wid / 2;
+  if (couche && BED.headY !== null) {
+    const tete = pos.y - CHAR.height;                // la tête est une taille devant les pieds (-y)
+    headOnPillow = Math.abs(tete - BED.headY) <= prop(0.10) && Math.abs(pos.x - BED.x) <= BED.wid / 2;
   }
   return {
     charHeight: CHAR.height,
