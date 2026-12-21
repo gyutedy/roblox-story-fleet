@@ -320,12 +320,12 @@ function buildRoom(kind, base) {
       stageGroup.add(pied);
     }
     SEAT = { x: base.x, y: base.y - prop(0.25) + prop(0.42), z: base.z + prop(0.26) };
-    for (const [cx, cy] of [[0, prop(0.42)], [0, -prop(0.92)]]) {
+    for (const [cx, cy] of [[0, prop(0.42)]]) {
       const assise = new THREE.Mesh(new THREE.BoxGeometry(prop(0.78), prop(0.46), prop(0.06)),
         new THREE.MeshLambertMaterial({ color: '#7a5230' }));
       assise.position.set(base.x + cx, base.y - prop(0.25) + cy, base.z + prop(0.26));
       stageGroup.add(assise);
-      const dossier = new THREE.Mesh(new THREE.BoxGeometry(prop(0.95), prop(0.06), prop(0.58)),
+      const dossier = new THREE.Mesh(new THREE.BoxGeometry(prop(0.78), prop(0.06), prop(0.44)),
         new THREE.MeshLambertMaterial({ color: '#653f22' }));
       dossier.position.set(base.x + cx, base.y - prop(0.25) + cy + prop(0.23), base.z + prop(0.26) + prop(0.29));
       stageGroup.add(dossier);
