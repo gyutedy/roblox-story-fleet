@@ -466,7 +466,7 @@ function baseView(shot) {
                        : [planned[0].x, planned[0].y, planned[0].z + 1.9];
     // recul maximal qui reste dans la pièce (demi-largeur 4,3 x 3,7), objectif large
     const entry = {
-      view: { cand: { loc: [head[0] + (lying ? 6.6 : 5.6), head[1] - (lying ? 5.2 : 5.4), head[2] + (lying ? 2.1 : 0.5)], look: head },
+      view: { cand: { loc: [head[0] + (lying ? 5.0 : 5.6), head[1] - (lying ? 4.5 : 5.4), head[2] + (lying ? 2.0 : 0.5)], look: head },
               blocked: false, framed: true, fallback: false },
       lens: cam.lens || 32, target: head,
     };
