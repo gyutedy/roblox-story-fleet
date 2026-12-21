@@ -484,7 +484,7 @@ function baseView(shot) {
     const head = lying ? [planned[0].x, planned[0].y, az + 0.25]
                        : [planned[0].x, planned[0].y, az + 1.9];
     const loc = lying
-      ? [head[0] + 6.4, head[1] + 2.2, head[2] + 2.9]
+      ? [head[0] - 5.8, head[1] - 0.4, head[2] + 2.2]
       : [head[0] + 5.6, head[1] - 5.4, head[2] + 0.5];
     const entry = {
       view: { cand: { loc, look: head }, blocked: false, framed: true, fallback: false },
@@ -517,7 +517,7 @@ function baseView(shot) {
     const vue = masquee
       ? pickView({ raycaster, meshes: decor.meshes, camera,
                    headThree: b2t(viser), target: viser,
-                   radius: dist, count: 10, heights: [0.9, 1.25, 0.6] })
+                   radius: dist * 0.72, count: 10, heights: [0.9, 1.25, 0.6] })
       : { cand: face, blocked: false, framed: true, fallback: false };
     const entry = { view: vue, lens: cam.lens || 36, target };
     viewCache.set(shot.id, entry);
@@ -682,7 +682,7 @@ window.feetCheck = (index) => {
     // dans une pièce, la surface attendue est connue : le sol, ou le dessus du matelas.
     // (le rayon vertical y touchait le PLAFOND, d'où des écarts de +6,7 inventés)
     const couche = ['lie', 'sleep'].includes((shot.scene || {}).pose);
-    const attendu = currentStage.base.z + (couche ? 0.725 : 0.02) + (couche ? 0.75 : 0);
+    const attendu = currentStage.base.z + (couche ? 0.725 : 0.02) + (couche ? 0.45 : 0);
     return { feetZ: +foot.z.toFixed(3), gap: +(foot.z - attendu).toFixed(3),
              hit: 'surface de la pièce', measured: true };
   }
