@@ -153,8 +153,8 @@ const names = [];
 for (const shot of shots.shots) for (const name of shot.cast || []) if (!names.includes(name)) names.push(name);
 // Dimensions de la pièce + taille réelle du personnage (mesurée au chargement, juste après).
 // Les deux constantes doivent être déclarées AVANT la création des personnages (TDZ).
-const ROOM = { width: 8.6, depth: 7.4, height: 4.6 };
-const CHAR = { height: 2.65 };
+const ROOM = { width: 15.0, depth: 13.0, height: 6.6 };
+const CHAR = { height: 3.4 };
 
 const cast = {};
 for (const name of names) {
@@ -162,17 +162,6 @@ for (const name of names) {
   const char = makeChar(tpl, { name, ...opts });
   world.add(char.root);
   cast[name] = char;
-  if (name === 'narrator') {
-    world.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(char.root);
-    const measured = box.max.z - box.min.z;
-    if (measured > 0.5 && measured < 20) {
-      CHAR.height = measured;
-      ROOM.height = +(measured * 1.75).toFixed(2);
-      ROOM.width = +(measured * 3.4).toFixed(2);
-      ROOM.depth = +(measured * 2.9).toFixed(2);
-    }
-  }
 }
 
 function part(group, size, pos, color) {
@@ -475,9 +464,9 @@ function baseView(shot) {
     const head = [planned[0].x, planned[0].y, planned[0].z + (lying ? 1.1 : 1.9)];
     // recul maximal qui reste dans la pièce (demi-largeur 4,3 x 3,7), objectif large
     const entry = {
-      view: { cand: { loc: [head[0] + ROOM.width * 0.36, head[1] - ROOM.depth * 0.42, head[2] + (lying ? 1.1 : 0.35)], look: head },
+      view: { cand: { loc: [head[0] + 5.6, head[1] - 5.4, head[2] + (lying ? 1.6 : 0.5)], look: head },
               blocked: false, framed: true, fallback: false },
-      lens: cam.lens || 24, target: head,
+      lens: cam.lens || 32, target: head,
     };
     viewCache.set(shot.id, entry);
     return entry;
