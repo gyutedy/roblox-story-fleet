@@ -78,7 +78,7 @@
       "path": "probe_00.jpg",
       "judge": {
         "ok": true,
-        "reason": "Pieds visibles sur le sol.",
+        "reason": "Pieds et sol visibles, personnage complet.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -105,18 +105,18 @@
       "loc": [
         4.11,
         -415.57,
-        1.74
+        1.85
       ],
       "look": [
         0,
         -420.6,
-        1.47
+        1.58
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 35.94,
+      "deviation": 35.97,
       "feetGap": 0.026,
       "feetZ": 0.081,
       "planted": true,
@@ -129,27 +129,26 @@
         "headOnPillow": null,
         "cameraDistance": 6.5,
         "cameraNominal": 7.479,
-        "cameraHeight": 1.662
+        "cameraHeight": 1.773
       },
       "camDistRatio": 0.869,
       "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
-      "verdict": "REVOIR",
+      "verdict": "OK",
       "path": "probe_01.jpg",
       "judge": {
-        "ok": false,
-        "reason": "Pieds visibles mais sol absent",
+        "ok": true,
+        "reason": "Personnage coupé aux pieds.",
         "facts": {
           "pieds": true,
-          "sol": false,
-          "contact": false,
+          "sol": true,
+          "contact": true,
           "face": true,
           "entier": true,
           "oreiller": true
         }
-      },
-      "judge_rejected": true
+      }
     },
     {
       "index": 2,
@@ -167,18 +166,18 @@
       "loc": [
         4.11,
         -415.57,
-        1.72
+        1.83
       ],
       "look": [
         0,
         -420.6,
-        1.44
+        1.55
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 35.37,
+      "deviation": 36.56,
       "feetGap": 0,
       "feetZ": 0.055,
       "planted": true,
@@ -191,27 +190,26 @@
         "headOnPillow": null,
         "cameraDistance": 6.5,
         "cameraNominal": 7.479,
-        "cameraHeight": 1.662
+        "cameraHeight": 1.773
       },
       "camDistRatio": 0.869,
       "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
-      "verdict": "REVOIR",
+      "verdict": "OK",
       "path": "probe_02.jpg",
       "judge": {
-        "ok": false,
-        "reason": "Pieds coupés par le cadre.",
+        "ok": true,
+        "reason": "Personnage complet et visible.",
         "facts": {
-          "pieds": false,
+          "pieds": true,
           "sol": true,
           "contact": true,
           "face": true,
-          "entier": false,
+          "entier": true,
           "oreiller": true
         }
-      },
-      "judge_rejected": true
+      }
     },
     {
       "index": 3,
@@ -276,12 +274,12 @@
     }
   ],
   "sheet": "probe_e91d9961086d.jpg",
-  "all_ok": false,
+  "all_ok": true,
   "judge": {
     "model": "gemini-3.1-flash-lite",
-    "ok": false,
-    "error": "refus du juge"
+    "ok": true,
+    "error": ""
   },
   "gaps": [],
-  "verdict": "REJECT"
+  "verdict": "KEEP"
 }
