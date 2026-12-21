@@ -53,12 +53,23 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": false,
-      "deviation": 61.04,
-      "feetGap": null,
-      "feetZ": 0.687,
-      "planted": false,
+      "deviation": 59.14,
+      "feetGap": -0.063,
+      "feetZ": -8.949,
+      "planted": true,
       "verdict": "REVOIR",
-      "path": "probe_00.jpg"
+      "path": "probe_00.jpg",
+      "judge": {
+        "ok": false,
+        "reason": "personnage absent de la vignette",
+        "facts": {
+          "pieds": false,
+          "sol": false,
+          "contact": false,
+          "face": false,
+          "entier": false
+        }
+      }
     },
     {
       "index": 1,
@@ -88,11 +99,22 @@
       "camFallback": false,
       "headOnScreen": true,
       "deviation": 31.61,
-      "feetGap": -0.041,
+      "feetGap": 6.679,
       "feetZ": 0.046,
-      "planted": true,
-      "verdict": "OK",
-      "path": "probe_01.jpg"
+      "planted": false,
+      "verdict": "REVOIR",
+      "path": "probe_01.jpg",
+      "judge": {
+        "ok": true,
+        "reason": "personnage complet et bien positionné",
+        "facts": {
+          "pieds": true,
+          "sol": true,
+          "contact": true,
+          "face": true,
+          "entier": true
+        }
+      }
     },
     {
       "index": 2,
@@ -122,11 +144,22 @@
       "camFallback": false,
       "headOnScreen": true,
       "deviation": 38.03,
-      "feetGap": -0.015,
+      "feetGap": 6.705,
       "feetZ": 0.02,
-      "planted": true,
-      "verdict": "OK",
-      "path": "probe_02.jpg"
+      "planted": false,
+      "verdict": "REVOIR",
+      "path": "probe_02.jpg",
+      "judge": {
+        "ok": true,
+        "reason": "personnage complet et bien positionné",
+        "facts": {
+          "pieds": true,
+          "sol": true,
+          "contact": true,
+          "face": true,
+          "entier": true
+        }
+      }
     },
     {
       "index": 3,
@@ -142,29 +175,45 @@
         "narrator"
       ],
       "loc": [
-        5,
-        -426,
-        2.62
+        6,
+        -418.2,
+        3.07
       ],
       "look": [
         0,
-        -421.5,
-        0.62
+        -420.6,
+        0.47
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 33.24,
-      "feetGap": -0.765,
+      "deviation": 31.56,
+      "feetGap": 5.955,
       "feetZ": 0.77,
       "planted": false,
       "verdict": "REVOIR",
-      "path": "probe_03.jpg"
+      "path": "probe_03.jpg",
+      "judge": {
+        "ok": false,
+        "reason": "tête coupée, visage non visible",
+        "facts": {
+          "pieds": true,
+          "sol": true,
+          "contact": true,
+          "face": false,
+          "entier": false
+        }
+      }
     }
   ],
   "sheet": "probe_e91d9961086d.jpg",
   "all_ok": false,
+  "judge": {
+    "model": "gemini-3.1-flash-lite",
+    "ok": true,
+    "error": ""
+  },
   "gaps": [],
   "verdict": "REJECT"
 }
