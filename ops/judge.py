@@ -46,9 +46,11 @@ FAITS = ("pieds", "sol", "contact", "face", "entier")
 FAITS_ALLONGE = ("oreiller",)   # exigé seulement si le modèle dit que le personnage est allongé
 
 
-def _ok(item):
-    """Verdict calculé ici, jamais par le modèle : tous les faits doivent être constatés."""
-    if not all(item.get(f) is True for f in FAITS):
+def _ok(item, allonge=False):
+    """Verdict calculé ici, jamais par le modèle : tous les faits doivent être constatés.
+    Sur un plan couché, on n'exige pas le visage tourné vers la caméra (il dort)."""
+    attendus = tuple(f for f in FAITS if not (allonge and f == "face"))
+    if not all(item.get(f) is True for f in attendus):
         return False
     return all(item.get(f, True) is True for f in FAITS_ALLONGE)
 
@@ -100,7 +102,7 @@ def _json_de(texte):
         return None
 
 
-def judge_images(paths, cases, consigne=None, timeout=120):
+def judge_images(paths, cases, consigne=None, timeout=120, allonges=()):
     """Envoie 1..n images avec une consigne et renvoie {"ok", "cases", "model", "error"}."""
     if not _cle():
         return {"ok": False, "cases": [], "model": "", "error": "GEMINI_API_KEY absente"}
@@ -132,9 +134,10 @@ def judge_images(paths, cases, consigne=None, timeout=120):
             if not isinstance(item, dict):
                 continue
             constat = {f: item.get(f) is True for f in FAITS + FAITS_ALLONGE}
+            numero = int(item.get("case") or 0)
             out.append(dict(
-                case=int(item.get("case") or 0),
-                ok=_ok(constat),
+                case=numero,
+                ok=_ok(constat, allonge=numero in set(allonges or ())),
                 reason=str(item.get("note") or "")[:120],
                 facts=constat,
             ))
@@ -144,9 +147,9 @@ def judge_images(paths, cases, consigne=None, timeout=120):
     return {"ok": False, "cases": [], "model": "", "error": dernier}
 
 
-def panel(sheet_path, cases, consigne=None):
+def panel(sheet_path, cases, consigne=None, allonges=()):
     """Verdicts par vignette, indexés 1..n. Valeur par défaut : refusé (jamais validé sans avis)."""
-    rep = judge_images([sheet_path], cases, consigne)
+    rep = judge_images([sheet_path], cases, consigne, allonges=allonges)
     par_case = {c["case"]: c for c in rep.get("cases", [])}
     for i in range(1, cases + 1):
         par_case.setdefault(i, {"case": i, "ok": False, "reason": "avis manquant du juge",

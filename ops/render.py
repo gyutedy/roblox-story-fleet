@@ -202,7 +202,9 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
         try:
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import judge as judge_mod
-            jugement = judge_mod.panel(sheet, len(entries))
+            couches = [i for i, e in enumerate(entries, 1)
+                       if (e.get("scene") or {}).get("pose") in ("lie", "sleep")]
+            jugement = judge_mod.panel(sheet, len(entries), allonges=couches)
         except Exception as exc:  # noqa: BLE001
             jugement = {"ok": False, "model": "", "error": "juge: " + str(exc)[:200], "cases": []}
         avis = {c["case"]: c for c in jugement.get("cases", [])}

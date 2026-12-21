@@ -362,8 +362,13 @@ function snapFeet(x, yBlender, zBlender, onBed) {
   groundRay.far = 200;
   let z = zBlender;
   const targets = decor.allMeshes.concat(stageGroup.children);
-  const hits = groundRay.intersectObjects(targets, true);
-  if (hits.length) z = hits[0].point.y + 0.02;                   // scene y = z monde
+  const hits = groundRay.intersectObjects(targets, true)
+    .filter((h) => h.object.visible !== false);                   // le socle masqué reste touchable
+  if (hits.length) {
+    const surface = hits[0].point.y;                              // scene y = z monde
+    // la rue est à y = 0 : une surface à plus de 3 u est un fond de décor, pas un sol
+    z = Math.abs(surface) <= 3 ? surface + 0.02 : 0.02;
+  }
   snapCache.set(key, z);
   return z;
 }
