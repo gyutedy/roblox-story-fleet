@@ -41,7 +41,7 @@
       ],
       "loc": [
         0,
-        9,
+        6.48,
         0.6
       ],
       "look": [
@@ -53,7 +53,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 66.03,
+      "deviation": 67.3,
       "feetGap": -0.063,
       "feetZ": -8.949,
       "planted": true,
@@ -107,7 +107,7 @@
       "path": "probe_01.jpg",
       "judge": {
         "ok": true,
-        "reason": "personnage bien positionné",
+        "reason": "personnage entier et bien positionné",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -152,7 +152,7 @@
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "personnage bien positionné",
+        "reason": "personnage entier et bien positionné",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -176,9 +176,9 @@
         "narrator"
       ],
       "loc": [
-        7,
-        -422.3,
-        4.33
+        -5.2,
+        -424.9,
+        3.63
       ],
       "look": [
         0.6,
@@ -189,15 +189,15 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 45.13,
-      "feetGap": -0.3,
+      "deviation": 53.39,
+      "feetGap": 0,
       "feetZ": 1.175,
-      "planted": false,
+      "planted": true,
       "verdict": "REVOIR",
       "path": "probe_03.jpg",
       "judge": {
         "ok": false,
-        "reason": "tête et pieds non visibles",
+        "reason": "corps partiellement coupé par cadre",
         "facts": {
           "pieds": false,
           "sol": true,
@@ -205,7 +205,8 @@
           "face": false,
           "entier": false
         }
-      }
+      },
+      "judge_rejected": true
     }
   ],
   "sheet": "probe_e91d9961086d.jpg",
