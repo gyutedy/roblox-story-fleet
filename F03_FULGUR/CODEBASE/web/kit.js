@@ -569,7 +569,9 @@ function applyPose(char, pose, index, t, u, expression, floorZ) {
     return;
   }
   if (pose === 'sit') {
-    char.root.position.z = baseZ + prop(0.26);   // assis sur l'assise d'une chaise
+    // la racine du personnage est à ses PIEDS : en la posant à hauteur d'assise il flottait.
+    // Jambes pliées à 70°, les hanches sont à ~0,26 taille au-dessus des pieds = l'assise.
+    char.root.position.z = baseZ + prop(0.02);
     char.pose({ hips: [0, 0, 0], torso: [0, 0, 0], head: [Math.sin(phase * 0.5) * 2, 0, 0], arm_L: [0, 0, 22], arm_R: [0, 0, -22], leg_L: [70, 0, 0], leg_R: [70, 0, 0] });
     char.setFace(expression);
     return;

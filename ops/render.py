@@ -234,8 +234,9 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
             # (« case inexistante ») et faisait refuser des frames correctes.
             avis_frame = []
             for entry in entries:
-                couche = (entry.get("scene") or {}).get("pose") in ("lie", "sleep")
-                avis_frame.append(judge_mod.one(entry["path"], allonge=couche))
+                pose = (entry.get("scene") or {}).get("pose")
+                avis_frame.append(judge_mod.one(entry["path"], allonge=pose in ("lie", "sleep"),
+                                                assis=pose == "sit"))
             jugement = {"ok": all(a.get("ok") for a in avis_frame),
                         "model": os.environ.get("GEMINI_MODEL", "") or "gemini-3.5-flash-lite",
                         "error": "" if all(a.get("ok") for a in avis_frame) else "refus du juge"}

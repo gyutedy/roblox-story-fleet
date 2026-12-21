@@ -59,10 +59,15 @@ FAITS = ("pieds", "sol", "contact", "face", "entier")
 FAITS_ALLONGE = ("oreiller",)   # exigé seulement si le modèle dit que le personnage est allongé
 
 
-def _ok(item, allonge=False):
+def _ok(item, allonge=False, assis=False):
     """Verdict calculé ici, jamais par le modèle : tous les faits doivent être constatés.
-    Sur un plan couché, on n'exige pas le visage tourné vers la caméra (il dort)."""
-    attendus = tuple(f for f in FAITS if not (allonge and f == "face"))
+    Couché, on n'exige pas le visage ; assis, on n'exige pas les pieds par terre."""
+    retires = set()
+    if allonge:
+        retires.add("face")
+    if assis:
+        retires.add("contact")
+    attendus = tuple(f for f in FAITS if f not in retires)
     if not all(item.get(f) is True for f in attendus):
         return False
     return all(item.get(f, True) is True for f in FAITS_ALLONGE)
@@ -152,7 +157,8 @@ def judge_images(paths, cases, consigne=None, timeout=120, allonges=()):
             numero = int(item.get("case") or 0)
             out.append(dict(
                 case=numero,
-                ok=_ok(constat, allonge=numero in set(allonges or ())),
+                ok=_ok(constat, allonge=numero in set(allonges or ()),
+                       assis=numero in set(assis or ())),
                 reason=str(item.get("note") or "")[:120],
                 facts=constat,
             ))
@@ -173,10 +179,11 @@ def panel(sheet_path, cases, consigne=None, allonges=()):
             "cases": [par_case[i] for i in range(1, cases + 1)]}
 
 
-def one(path, allonge=False, consigne=None):
+def one(path, allonge=False, assis=False, consigne=None):
     """Juge UNE image : plus de numérotation de planche, donc plus de « case inexistante »."""
     texte = consigne or CONSIGNE_UNE
-    rep = judge_images([path], 1, texte, allonges=(1,) if allonge else ())
+    rep = judge_images([path], 1, texte, allonges=(1,) if allonge else (),
+                       assis=(1,) if assis else ())
     if not rep.get("ok") or not rep.get("cases"):
         return {"ok": False, "reason": rep.get("error") or "avis manquant",
                 "facts": {f: False for f in FAITS + FAITS_ALLONGE}}
