@@ -1,0 +1,106 @@
+# Rapport — deux bugs de placement (aucun run lancé pour ce diagnostic)
+
+Date : 2026-12-21. Périmètre : `F03_FULGUR/CODEBASE/web/kit.js`, `F03_FULGUR/CODEBASE/sets.json`,
+`ops/assets.py`. Diagnostic **statique** (lecture du code + des valeurs) : aucun dispatch GitHub.
+
+---
+
+## 1. « au lit » : il dort par terre, et on voit le coin du lit
+
+### Ce que le code fait
+
+| ligne `kit.js` | code | effet |
+|---|---|---|
+| 356-363 | `planActors()` branche intérieure → `z: b.z + 0.02`, `x: b.x`, `y: b.y - 0.6` | **tout** plan intérieur pose l'acteur au **centre de la pièce, au sol**. `shot.anchor` et le lit ne sont jamais lus. |
+| 365-373 | branche `if (shot.anchor)` | **jamais atteinte** en intérieur : la branche 356 a déjà fait `return`. L'ancre `bed` de `sets.json` est donc morte. |
+| 304 | `snapFeet()` : `if (currentStage.kind && currentStage.base) return currentStage.base.z + 0.02;` | en pièce, **aucun raycast** : la hauteur des pieds est écrite en dur. L'acteur ne pourra jamais être posé sur un meuble. |
+| 276 | `bed.position.set(base.x + 0.6, base.y - d / 2 + 2.0, base.z)` | le lit est à **~4,5 unités en y** de l'acteur, matelas dont le dessus est à `base.z + 0.725`. |
+
+### Conclusion
+
+L'acteur en pose `sleep` est allongé **au sol, au centre de la pièce**, à ≈ 4,5 unités du
+lit ; le lit n'est dans le cadre que par son coin, parce que la caméra du plan couché vise
+`planned[0]` (le point au sol) et non le lit.
+
+### Correctif (non appliqué)
+
+1. `planActors()` : pour les poses `lie` / `sleep` en `bedroom`, renvoyer la position **du lit**
+   (`x = base.x + 0.6`, `y = base.y - d/2 + 2.0`, `z = base.z + 0.725`) — c'est-à-dire le dessus
+   du matelas, pas le sol.
+2. `snapFeet()` : ne plus court-circuiter en pièce ; autoriser le raycast sur `stageGroup`
+   (le sol et le matelas sont dedans) avec un rayon court (2 unités) pour ne pas traverser le
+   plancher.
+3. Caméra du plan couché : viser `bed` (position du lit) et non `planned[0]`.
+
+---
+
+## 2. « devant la maison » : il flotte
+
+### Les chiffres
+
+```
+sets.json : street_y = 48.56
+anchors.outdoor      pos = [-339.64, 48.92, 349.71]   ← hauteur 48.92  ✅
+anchors.bedroom      pos = [-324.06, 48.92, 349.71]   ← hauteur 48.92  ✅
+anchors.living       pos = [-355.22, 48.92, 349.71]   ← hauteur 48.92  ✅
+anchors.bed          pos = [-324.06, 48.92, 358.37]   ← hauteur 48.92  ✅
+anchors.house_front  pos = [-324.35, 43.79, 328.11]   ← hauteur 43.79  ❌ (−5,13 sous la rue)
+anchors.green        pos = [-314.04, 43.79, 323.65]   ← hauteur 43.79  ❌ (−5,13 sous la rue)
+```
+
+`ops/assets.py` lignes 297-300 et 315-320 écrivent `pos = [x, grass["top"], z]` : **`grass["top"]`
+est une hauteur en unités du GLB, pas dans l'échelle monde** (celle où `street_y` vaut 48,56).
+Les deux ancres extérieures que j'ai ajoutées sont donc 5,13 unités sous le trottoir.
+
+### Pourquoi la sonde ne l'a pas vu
+
+```js
+// kit.js:308-311
+const feet = new THREE.Vector3(x, zBlender, -yBlender);
+const from = feet.clone().add(new THREE.Vector3(0, 3, 0));   // départ : +3 au-dessus
+groundRay.set(from, new THREE.Vector3(0, -1, 0));
+groundRay.far = 12;                                          // et 12 vers le bas
+```
+
+Le rayon part de `43,81 + 3 = 46,81` et descend. Le sol réel est à **48,56**, donc **au-dessus du
+point de départ** : le rayon ne peut pas le toucher. Résultat mesuré sur la frame 1 :
+`planté=False, gap=None` — c'est-à-dire **aucune mesure**, et `snapFeet` renvoie la valeur
+d'entrée (43,81). L'acteur est posé 4,75 unités sous le trottoir ; le cadrage compensant à peu
+près, l'œil lit ça comme un flottement.
+
+### Conclusion
+
+Deux erreurs empilées, et c'est la seconde qui est la vraie faute :
+
+1. `assets.py` écrit une hauteur hors échelle pour `house_front` et `green` ;
+2. `snapFeet` **fait confiance à cette valeur** pour placer le départ du rayon (+3 seulement), donc
+   il ne peut pas corriger une erreur de 5 unités. Une sonde qui ne mesure rien doit **échouer**,
+   pas renvoyer la valeur d'entrée — c'est exactement le trou par lequel le flottement est passé.
+
+### Correctif (non appliqué)
+
+1. `assets.py` : convertir `grass["top"]` dans l'échelle monde (`× scale`, comme `street_y`) —
+   ou, plus sûr, ne pas stocker de hauteur et laisser le raycast la trouver.
+2. `kit.js` : `from = feet + (0, 80, 0)`, `far = 200`, premier hit retenu ; si `hits.length === 0`,
+   **lever une erreur** (`throw new Error('feet: aucun sol sous ' + x + ',' + y)`) pour que la
+   sonde passe en échec au lieu de valider une frame fausse.
+
+---
+
+## 3. Détail qui a coûté trois runs (pour mémoire)
+
+`rotation.y` = **roulis** dans ce rig (l'axe vertical est `z`) : la première version de
+« filme l'acteur de face » couchait les personnages sur le côté. Corrigé (`rotation.z` = lacet).
+Et deux `pageerror` de TDZ (`CHAR`, puis `ROOM` utilisés avant leur `const`) ont produit deux runs
+`success` avec **0 frame**.
+
+---
+
+## 4. État réel des 4 frames
+
+| frame | cadrage | sonde | défaut résiduel |
+|---|---|---|---|
+| devant la maison | acteur de face, corps entier | REVOIR (`gap=None`) | flotte de −5,13 (bug §2) |
+| dans la chambre | acteur de face, corps entier | **OK** (−0,04) | — |
+| dans le salon | acteur de face, corps entier | **OK** (−0,01) | — |
+| au lit | coin du lit, acteur hors cadre | REVOIR | dort par terre (bug §1) |
