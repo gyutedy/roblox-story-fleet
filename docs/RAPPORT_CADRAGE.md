@@ -135,3 +135,36 @@ Et deux `pageerror` de TDZ (`CHAR`, puis `ROOM` utilisés avant leur `const`) on
 
 `selfcheck` du juge : 1 appel. Sonde complète : 1 appel (la planche). Total de cette session de mise
 en place : 8 appels, tous gratuits.
+
+---
+
+# État final de la session « proportions » (run 5079.., sha 8943a06)
+
+## Ce qui est acquis et mesuré
+
+| | état |
+|---|---|
+| **proportions** | `CHAR.height = 2,77` **mesurée** ; pièce 4,4 × 3,8 × 1,95 h ; lit 1,35 h de long × 0,85 h ; matelas à 0,25 h ; caméras 2,3 h (debout) / 1,3 h (couché) |
+| **salon** | **OK** — géométrie (pieds 0,00) + juge d'accord |
+| **chambre** | pieds +0,03, acteur entier de face ; le juge oscille (« pieds coupés ») sur un cadrage identique à celui qu'il validait |
+| **au lit** | posé (`gap 0,000`), `headOnPillow = true`, caméra à 1,19 × la distance nominale ; le juge conteste l'oreiller |
+| **devant la maison** | les pieds **touchent** (`gap -0,063`) mais `feetZ = -8,949` : l'ancre tombe sur un point **sans sol à hauteur de rue** — le rayon y trouve une surface 9 u plus bas |
+
+## Le point dur, chiffré
+
+`decorPoint` est correct (z monde = hauteur), `sets.json` dit bien `house_front pos[1] = 48,56`
+= `street_y`. Mais au point (x,z) de cette ancre, **il n'y a pas de sol à ce niveau** : le premier
+rayon vertical trouve −8,95. Autrement dit l'ancre calculée par `ops/assets.py` (géométriquement :
+« dalle verte la plus proche / bâtiment le plus proche ») tombe dans un trou du décor.
+
+Aucune formule de caméra ne répare ça : **c'est la position de l'ancre qui est fausse**, et elle a été
+choisie sans jamais regarder l'image. C'est exactement le cas d'usage du **scouteur** (lot 2 du plan) :
+rendre 24 positions × 3 distances, faire choisir par le juge visuel, geler le résultat.
+
+## Le point « au lit »
+
+Le lit, la pose et la caméra sont maintenant cohérents entre eux (`headOnPillow = true`, ratio 1,19),
+mais le juge refuse et l'image montre les pieds près du bord. Le cadre 9:16 est le facteur limitant :
+un corps de 2,77 allongé ne rentre pas confortablement. Deux options, à trancher :
+1. cadrer plus large (1,9 h) en acceptant de voir toute la chambre ;
+2. tourner ce plan en 16:9 (widescreen) — c'est le seul plan où la largeur manque vraiment.
