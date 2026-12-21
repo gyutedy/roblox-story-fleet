@@ -7,7 +7,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { loadTemplates, makeChar, crowdOutfits, momOutfit } from '/kit/three/chars.js';
 import { shadingLook } from '/kit/three/look.js';
 import { buildSuburb } from '/kit/examples/suburb.js';
-import { camAt, pickView, applyView } from './camera.js';
+import { camAt, pickView, applyView, blocked } from './camera.js';
 
 const WID = 1080;
 const HEI = 1920;
@@ -360,7 +360,7 @@ function planActors(shot) {
   if (currentStage.kind && currentStage.base) {
     const b = currentStage.base;
     const couche = sceneInfo.pose === 'lie' || sceneInfo.pose === 'sleep';
-    if (couche && currentStage.kind === 'bedroom') {
+    if (couche && currentStage.kind !== 'living') {
       // le lit est bâti dans buildRoom() : (b.x + 0,6 ; b.y - depth/2 + 2,0 ; dessus du matelas 0,725)
       return visible.map((name, i) => ({
         name, interior: true, onBed: true,
@@ -415,6 +415,7 @@ function setupShot(shot, t, u) {
     char.root.position.y = actor.y;
     char.root.position.z = snapFeet(actor.x, actor.y, typeof actor.z === 'number' ? actor.z : 0, actor.onBed);
     char.root.rotation.z = 0;
+    char.root.rotation.x = 0;
     const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
     applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression, char.root.position.z);
   });
@@ -430,8 +431,8 @@ function applyPose(char, pose, index, t, u, expression, floorZ) {
   char.root.rotation.y = 0;
   char.root.position.z = baseZ;
   if (pose === 'lie' || pose === 'sleep') {
-    char.root.rotation.y = Math.PI / 2;
-    char.root.position.z = baseZ + 0.75;
+    char.root.rotation.x = Math.PI / 2;      // s'allonger sur le dos (x = axe gauche-droite)
+    char.root.position.z = baseZ + 0.45;
     char.pose({ hips: [0, 0, 0], torso: [0, 0, 0], head: [0, 0, 0], arm_L: [0, 0, 25], arm_R: [0, 0, -25], leg_L: [0, 0, 0], leg_R: [0, 0, 0] });
     char.setFace(pose === 'sleep' ? 'sleepy' : expression);
     return;
@@ -504,12 +505,21 @@ function baseView(shot) {
     const dist = cam.lens ? 9 : 11.5;
     const acteur = cast[(shot.cast || ['narrator'])[0]];
     const az = acteur ? acteur.root.position.z : b.z;            // hauteur réelle des pieds
-    const entry = {
-      view: { cand: { loc: [b.x - fx * dist, b.y - fy * dist, az + 2.45],
-                      look: [b.x, b.y, az + 1.75] },
-              blocked: false, framed: true, fallback: false },
-      lens: cam.lens || 36, target,
-    };
+    const look = [b.x, b.y, az + 1.75];
+    const viser = [b.x, b.y, az + 1.6];
+    const face = { loc: [b.x - fx * dist, b.y - fy * dist, az + 2.45], look };
+    world.updateMatrixWorld(true);
+    // la caméra « dans l'axe de la façade » peut se retrouver dans un arbre ou un mur :
+    // on la contrôle, et si elle est masquée on fait le tour de l'acteur jusqu'à voir clair.
+    const masquee = blocked(raycaster, decor.meshes,
+                            b2t(face.loc),
+                            b2t(viser));
+    const vue = masquee
+      ? pickView({ raycaster, meshes: decor.meshes, camera,
+                   headThree: b2t(viser), target: viser,
+                   radius: dist, count: 10, heights: [0.9, 1.25, 0.6] })
+      : { cand: face, blocked: false, framed: true, fallback: false };
+    const entry = { view: vue, lens: cam.lens || 36, target };
     viewCache.set(shot.id, entry);
     return entry;
   }

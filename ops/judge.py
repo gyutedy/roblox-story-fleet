@@ -32,6 +32,9 @@ Pour CHAQUE vignette, constate ces cinq faits, sans interpréter :
 - face : voit-on son visage tourné vers la caméra (yeux et bouche visibles, pas la nuque) ?
 - entier : la tête ET les pieds sont-ils entièrement dans la vignette (rien de coupé) ?
 
+Si le personnage est allongé (il dort), « pieds » et « entier » signifient : tout son corps est
+dans la vignette, de la tête aux pieds, et on le voit posé sur le matelas.
+
 Réponds STRICTEMENT ce JSON, sans texte autour, une entrée par vignette :
 {{"cases": [{{"case": 1, "pieds": true, "sol": true, "contact": true, "face": true, "entier": true, "note": "6 mots maximum, en français"}}]}}
 Si une vignette n'existe pas, mets-la à false et note "case inexistante".
