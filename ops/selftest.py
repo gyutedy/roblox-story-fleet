@@ -302,7 +302,7 @@ def test_proportions():
     check("pose allongée = demi-épaisseur du corps", "baseZ + prop(0.13)" in kit)
     check("la tête va sur l'oreiller", "BED.headY + CHAR.height" in kit)
     check("caméra debout à 2,3 tailles", "prop(2.3)" in kit)
-    check("caméra couchée dans l'axe du lit", "planned[0].y + prop(1.05)" in kit)
+    check("caméra couchée dans l'axe du lit", "planned[0].y + prop(1.70)" in kit)
     check("orbite de secours triée vers la distance nominale", "nearest" in cam and "ecart(a) - ecart(b)" in cam)
     check("plafond de distance sur l'orbite", "radius * 1.25" in cam)
     check("sonde : la tête sur l'oreiller est publiée", "headOnPillow" in kit)

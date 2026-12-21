@@ -328,6 +328,23 @@ function buildRoom(kind, base) {
 }
 
 const groundRay = new THREE.Raycaster();
+// Certaines ancres calculées tombent dans un creux (premier sol 9 u plus bas) : on avance vers le
+// centre de la ville par pas de 2 u jusqu'à retrouver un sol au niveau de la rue.
+function rescueAnchor(x, y) {
+  const cible = typeof decor.streetY === 'number' ? 0 : 0;      // la rue est à y = 0 en monde
+  const pas = 2.0;
+  for (let i = 0; i <= 6; i += 1) {
+    const r = pas * i;
+    const cx = r === 0 ? x : x * (1 - Math.min(0.9, r / 40));
+    const cy = r === 0 ? y : y * (1 - Math.min(0.9, r / 40));
+    const from = new THREE.Vector3(cx, 80, -cy);
+    groundRay.set(from, new THREE.Vector3(0, -1, 0));
+    groundRay.far = 200;
+    const hits = groundRay.intersectObjects(decor.allMeshes, true);
+    if (hits.length && Math.abs(hits[0].point.y - cible) <= 2.5) return [cx, cy, +hits[0].point.y.toFixed(3)];
+  }
+  return null;
+}
 const snapCache = new Map();
 function snapFeet(x, yBlender, zBlender, onBed) {
   // dans une pièce, la surface est connue : le sol de la pièce, ou le dessus du matelas
@@ -409,6 +426,8 @@ function planActors(shot) {
   }
   if (shot.anchor) {
     const base = currentStage.base || decorPoint(shot.anchor);
+    const sauvetage = visible.length ? rescueAnchor(base.x, base.y) : null;
+    if (sauvetage) { base.x = sauvetage[0]; base.y = sauvetage[1]; }
     return visible.map((name, i) => ({
       name, interior: true,
       x: base.x + (i - (n - 1) / 2) * 1.6,
@@ -517,9 +536,9 @@ function baseView(shot) {
     // debout : 2,3 tailles de recul, à 0,15 au-dessus des pieds.
     // couché : depuis le PIED du lit, dans l'axe (le cadre 9:16 ne contient pas 3,4 u de large).
     const loc = lying
-      ? [BED.x, planned[0].y + prop(1.05), BED.top + prop(0.80)]
+      ? [BED.x, planned[0].y + prop(1.70), BED.top + prop(0.95)]
       : [head[0] + prop(2.3) * 0.72, head[1] - prop(2.3) * 0.69, head[2] + prop(0.15)];
-    const distNominale = prop(lying ? 1.30 : 2.3);
+    const distNominale = prop(lying ? 1.90 : 2.3);
     const entry = {
       view: { cand: { loc, look: head }, blocked: false, framed: true, fallback: false },
       lens: cam.lens || (lying ? 24 : 32), target: head, nominal: distNominale,
@@ -539,9 +558,10 @@ function baseView(shot) {
     const dist = prop(2.3);
     const acteur = cast[(shot.cast || ['narrator'])[0]];
     const az = acteur ? acteur.root.position.z : b.z;            // hauteur réelle des pieds
-    const look = [b.x, b.y, az + prop(0.51)];
-    const viser = [b.x, b.y, az + prop(0.47)];
-    const face = { loc: [b.x - fx * dist, b.y - fy * dist, az + prop(0.72)], look };
+    const ax = planned[0].x, ay = planned[0].y;               // position réelle de l'acteur
+    const look = [ax, ay, az + prop(0.51)];
+    const viser = [ax, ay, az + prop(0.47)];
+    const face = { loc: [ax - fx * dist, ay - fy * dist, az + prop(0.72)], look };
     world.updateMatrixWorld(true);
     // la caméra « dans l'axe de la façade » peut se retrouver dans un arbre ou un mur :
     // on la contrôle, et si elle est masquée on fait le tour de l'acteur jusqu'à voir clair.
