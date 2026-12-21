@@ -41,19 +41,19 @@
       ],
       "loc": [
         0,
-        -424.43,
-        2.91
+        -415.57,
+        1.66
       ],
       "look": [
         0,
         -420,
-        3.46
+        1.39
       ],
-      "lens": 16,
+      "lens": 15,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 48.55,
+      "deviation": 34.63,
       "feetGap": 0.043,
       "feetZ": 0.098,
       "planted": true,
@@ -65,30 +65,27 @@
         "mattressTop": null,
         "headOnPillow": null,
         "cameraDistance": 4.43,
-        "cameraNominal": 7.201999999999998,
-        "cameraHeight": 2.811
+        "cameraNominal": 4.848000000000013,
+        "cameraHeight": 1.564
       },
-      "camDistRatio": 0.615,
-      "warnings": [
-        "distance_camera"
-      ],
+      "camDistRatio": 0.914,
+      "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
-      "verdict": "REVOIR",
+      "verdict": "OK",
       "path": "probe_00.jpg",
       "judge": {
-        "ok": false,
-        "reason": "Pieds et corps coupés par cadre",
+        "ok": true,
+        "reason": "Personnage assis face à nous",
         "facts": {
-          "pieds": false,
+          "pieds": true,
           "sol": true,
-          "contact": false,
+          "contact": true,
           "face": true,
-          "entier": false,
+          "entier": true,
           "oreiller": true
         }
-      },
-      "judge_rejected": true
+      }
     },
     {
       "index": 1,
@@ -105,19 +102,19 @@
       ],
       "loc": [
         0,
-        -424.43,
-        2.35
+        -415.57,
+        1.52
       ],
       "look": [
         0,
-        -420,
-        3.19
+        -421.52,
+        1.72
       ],
-      "lens": 22,
+      "lens": 17,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 48.13,
+      "deviation": 31.84,
       "feetGap": 0.026,
       "feetZ": 0.081,
       "planted": true,
@@ -128,31 +125,28 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 4.43,
-        "cameraNominal": 6.370999999999981,
-        "cameraHeight": 2.273
+        "cameraDistance": 5.96,
+        "cameraNominal": 6.288000000000011,
+        "cameraHeight": 1.443
       },
-      "camDistRatio": 0.695,
-      "warnings": [
-        "distance_camera"
-      ],
+      "camDistRatio": 0.948,
+      "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
-      "verdict": "REVOIR",
+      "verdict": "OK",
       "path": "probe_01.jpg",
       "judge": {
-        "ok": false,
-        "reason": "Personnage coupé, pieds non visibles.",
+        "ok": true,
+        "reason": "Personnage debout sur le tapis.",
         "facts": {
-          "pieds": false,
-          "sol": false,
-          "contact": false,
+          "pieds": true,
+          "sol": true,
+          "contact": true,
           "face": true,
-          "entier": false,
+          "entier": true,
           "oreiller": true
         }
-      },
-      "judge_rejected": true
+      }
     },
     {
       "index": 2,
@@ -172,19 +166,19 @@
       ],
       "loc": [
         0,
-        -424.43,
-        3.32
+        -415.57,
+        2.16
       ],
       "look": [
         0,
         -420,
-        3.6
+        1.44
       ],
       "lens": 10,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 45.77,
+      "deviation": 41.14,
       "feetGap": 0,
       "feetZ": 0.055,
       "planted": true,
@@ -196,20 +190,18 @@
         "mattressTop": null,
         "headOnPillow": null,
         "cameraDistance": 4.43,
-        "cameraNominal": 8.586999999999989,
-        "cameraHeight": 3.269
+        "cameraNominal": 5.208000000000027,
+        "cameraHeight": 2.106
       },
-      "camDistRatio": 0.516,
-      "warnings": [
-        "distance_camera"
-      ],
+      "camDistRatio": 0.851,
+      "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
       "verdict": "OK",
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "Quatre personnages debout sur sol",
+        "reason": "Quatre personnages debout sur sol.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -234,20 +226,20 @@
         "narrator"
       ],
       "loc": [
-        2.49,
-        -424.43,
-        3.19
+        1.52,
+        -415.57,
+        1.99
       ],
       "look": [
         0,
-        -420.55,
-        2.77
+        -420.28,
+        1.72
       ],
-      "lens": 22,
+      "lens": 17,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 47.18,
+      "deviation": 41.74,
       "feetGap": 0.72,
       "feetZ": 0.775,
       "planted": false,
@@ -258,27 +250,25 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 4.61,
-        "cameraNominal": 6.075084279250801,
-        "cameraHeight": 2.41
+        "cameraDistance": 4.95,
+        "cameraNominal": 5.213710003442837,
+        "cameraHeight": 1.219
       },
-      "camDistRatio": 0.759,
-      "warnings": [
-        "distance_camera"
-      ],
+      "camDistRatio": 0.949,
+      "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
       "verdict": "REVOIR",
       "path": "probe_03.jpg",
       "judge": {
         "ok": false,
-        "reason": "Pieds et jambes non visibles.",
+        "reason": "Le personnage flotte au-dessus.",
         "facts": {
-          "pieds": false,
+          "pieds": true,
           "sol": true,
           "contact": false,
           "face": true,
-          "entier": false,
+          "entier": true,
           "oreiller": true
         }
       }
