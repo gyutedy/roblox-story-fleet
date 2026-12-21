@@ -583,7 +583,8 @@ function renderShot(shot, t, withCaption = true) {
     if (pose === 'lie' || pose === 'sleep') continue;
     const dx = camera.position.x - character.root.position.x;
     const dy = -camera.position.z - character.root.position.y;
-    character.root.rotation.y = Math.atan2(dx, -dy);
+    character.root.rotation.y = 0;
+    character.root.rotation.z = Math.atan2(dx, -dy);
   }
   composer.render();
   if (withCaption) drawCaption(shot, t);
