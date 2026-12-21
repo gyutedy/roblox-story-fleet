@@ -30,32 +30,32 @@
       "index": 0,
       "id": 1,
       "t": 0.5,
-      "caption": "devant la maison",
+      "caption": "l'homme dans la maison",
       "scene": {
         "object": "none",
         "pose": "stand",
-        "action": "establish"
+        "action": "idle"
       },
       "cast": [
         "narrator"
       ],
       "loc": [
-        -20.7,
-        -76.3,
-        1.58
+        0,
+        -424.43,
+        2.91
       ],
       "look": [
-        -20.7,
-        -69.93,
-        1
+        0,
+        -420,
+        3.46
       ],
-      "lens": 35,
+      "lens": 16,
       "camBlocked": false,
       "camFallback": false,
-      "headOnScreen": false,
-      "deviation": 62.93,
-      "feetGap": -0.063,
-      "feetZ": -0.417,
+      "headOnScreen": true,
+      "deviation": 48.55,
+      "feetGap": 0.043,
+      "feetZ": 0.098,
       "planted": true,
       "proportions": {
         "charHeight": 2.77,
@@ -64,36 +64,37 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 10.45,
-        "cameraNominal": 6.371,
-        "cameraHeight": 1.994
+        "cameraDistance": 4.43,
+        "cameraNominal": 7.201999999999998,
+        "cameraHeight": 2.811
       },
-      "camDistRatio": 1.64,
+      "camDistRatio": 0.615,
       "warnings": [
-        "tete_hors_projection"
+        "distance_camera"
       ],
       "headOnPillow": null,
       "pillowOk": true,
-      "verdict": "OK",
+      "verdict": "REVOIR",
       "path": "probe_00.jpg",
       "judge": {
-        "ok": true,
-        "reason": "Pieds et sol visibles, personnage complet.",
+        "ok": false,
+        "reason": "Pieds et corps coupés par cadre",
         "facts": {
-          "pieds": true,
+          "pieds": false,
           "sol": true,
-          "contact": true,
+          "contact": false,
           "face": true,
-          "entier": true,
+          "entier": false,
           "oreiller": true
         }
-      }
+      },
+      "judge_rejected": true
     },
     {
       "index": 1,
       "id": 2,
       "t": 1.5,
-      "caption": "dans la chambre",
+      "caption": "devant la télévision",
       "scene": {
         "object": "none",
         "pose": "stand",
@@ -103,81 +104,87 @@
         "narrator"
       ],
       "loc": [
-        4.11,
-        -415.57,
-        1.85
+        0,
+        -424.43,
+        2.35
       ],
       "look": [
         0,
-        -420.6,
-        1.58
+        -420,
+        3.19
       ],
-      "lens": 35,
+      "lens": 22,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 35.97,
+      "deviation": 48.13,
       "feetGap": 0.026,
       "feetZ": 0.081,
       "planted": true,
       "proportions": {
         "charHeight": 2.77,
         "charMeasured": true,
-        "bedLength": 3.74,
-        "bedRatio": 1.35,
-        "mattressTop": 0.693,
+        "bedLength": null,
+        "bedRatio": null,
+        "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 6.5,
-        "cameraNominal": 7.479,
-        "cameraHeight": 1.773
+        "cameraDistance": 4.43,
+        "cameraNominal": 6.370999999999981,
+        "cameraHeight": 2.273
       },
-      "camDistRatio": 0.869,
-      "warnings": [],
+      "camDistRatio": 0.695,
+      "warnings": [
+        "distance_camera"
+      ],
       "headOnPillow": null,
       "pillowOk": true,
-      "verdict": "OK",
+      "verdict": "REVOIR",
       "path": "probe_01.jpg",
       "judge": {
-        "ok": true,
-        "reason": "Personnage coupé aux pieds.",
+        "ok": false,
+        "reason": "Personnage coupé, pieds non visibles.",
         "facts": {
-          "pieds": true,
-          "sol": true,
-          "contact": true,
+          "pieds": false,
+          "sol": false,
+          "contact": false,
           "face": true,
-          "entier": true,
+          "entier": false,
           "oreiller": true
         }
-      }
+      },
+      "judge_rejected": true
     },
     {
       "index": 2,
       "id": 3,
       "t": 2.5,
-      "caption": "dans le salon",
+      "caption": "quatre acteurs",
       "scene": {
         "object": "none",
         "pose": "stand",
         "action": "idle"
       },
       "cast": [
-        "narrator"
+        "narrator",
+        "gus",
+        "grandma",
+        "lantern_men"
       ],
       "loc": [
-        4.11,
-        -415.57,
-        1.83
+        0,
+        -424.43,
+        3.32
       ],
       "look": [
         0,
-        -420.6,
-        1.55
+        -420,
+        3.6
       ],
-      "lens": 35,
+      "lens": 10,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 36.56,
+      "deviation": 45.77,
       "feetGap": 0,
       "feetZ": 0.055,
       "planted": true,
@@ -188,19 +195,21 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 6.5,
-        "cameraNominal": 7.479,
-        "cameraHeight": 1.773
+        "cameraDistance": 4.43,
+        "cameraNominal": 8.586999999999989,
+        "cameraHeight": 3.269
       },
-      "camDistRatio": 0.869,
-      "warnings": [],
+      "camDistRatio": 0.516,
+      "warnings": [
+        "distance_camera"
+      ],
       "headOnPillow": null,
       "pillowOk": true,
       "verdict": "OK",
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "Personnage complet et visible.",
+        "reason": "Quatre personnages debout sur sol",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -215,71 +224,73 @@
       "index": 3,
       "id": 4,
       "t": 3.5,
-      "caption": "au lit il dort",
+      "caption": "assis à table",
       "scene": {
         "object": "none",
-        "pose": "lie",
+        "pose": "sit",
         "action": "idle"
       },
       "cast": [
         "narrator"
       ],
       "loc": [
-        0.5,
-        -416.7,
-        3.32
+        2.49,
+        -424.43,
+        3.19
       ],
       "look": [
-        0.5,
-        -422.8,
-        1.19
+        0,
+        -420.55,
+        2.77
       ],
-      "lens": 35,
+      "lens": 22,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 44.46,
-      "feetGap": 0,
-      "feetZ": 1.053,
-      "planted": true,
+      "deviation": 47.18,
+      "feetGap": 0.72,
+      "feetZ": 0.775,
+      "planted": false,
       "proportions": {
         "charHeight": 2.77,
         "charMeasured": true,
-        "bedLength": 3.74,
-        "bedRatio": 1.35,
-        "mattressTop": 0.693,
-        "headOnPillow": true,
-        "cameraDistance": 6.09,
-        "cameraNominal": 5.263,
-        "cameraHeight": 2.271
+        "bedLength": null,
+        "bedRatio": null,
+        "mattressTop": null,
+        "headOnPillow": null,
+        "cameraDistance": 4.61,
+        "cameraNominal": 6.075084279250801,
+        "cameraHeight": 2.41
       },
-      "camDistRatio": 1.157,
-      "warnings": [],
-      "headOnPillow": true,
+      "camDistRatio": 0.759,
+      "warnings": [
+        "distance_camera"
+      ],
+      "headOnPillow": null,
       "pillowOk": true,
-      "verdict": "OK",
+      "verdict": "REVOIR",
       "path": "probe_03.jpg",
       "judge": {
-        "ok": true,
-        "reason": "Personnage allongé, visage non visible.",
+        "ok": false,
+        "reason": "Pieds et jambes non visibles.",
         "facts": {
-          "pieds": true,
+          "pieds": false,
           "sol": true,
-          "contact": true,
-          "face": false,
-          "entier": true,
+          "contact": false,
+          "face": true,
+          "entier": false,
           "oreiller": true
         }
       }
     }
   ],
   "sheet": "probe_e91d9961086d.jpg",
-  "all_ok": true,
+  "all_ok": false,
   "judge": {
     "model": "gemini-3.1-flash-lite",
-    "ok": true,
-    "error": ""
+    "ok": false,
+    "error": "refus du juge"
   },
   "gaps": [],
-  "verdict": "KEEP"
+  "verdict": "REJECT"
 }
