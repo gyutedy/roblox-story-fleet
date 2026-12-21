@@ -113,7 +113,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 32.35,
+      "deviation": 34.0,
       "feetGap": 0.026,
       "feetZ": 0.081,
       "planted": true,
@@ -131,20 +131,21 @@
       "camDistRatio": 0.997,
       "headOnPillow": null,
       "pillowOk": true,
-      "verdict": "OK",
+      "verdict": "REVOIR",
       "path": "probe_01.jpg",
       "judge": {
-        "ok": true,
-        "reason": "personnage debout, tout est visible",
+        "ok": false,
+        "reason": "pieds coupés par le cadre",
         "facts": {
-          "pieds": true,
-          "sol": true,
-          "contact": true,
+          "pieds": false,
+          "sol": false,
+          "contact": false,
           "face": true,
-          "entier": true,
+          "entier": false,
           "oreiller": true
         }
-      }
+      },
+      "judge_rejected": true
     },
     {
       "index": 2,
@@ -195,7 +196,7 @@
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "personnage debout, tout est visible",
+        "reason": "personnage entier et bien positionné",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -220,20 +221,20 @@
         "narrator"
       ],
       "loc": [
-        3.62,
-        -423.75,
+        0.5,
+        -422.66,
         2.49
       ],
       "look": [
-        0.76,
-        -423.75,
-        1.05
+        0.5,
+        -421.41,
+        1.19
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": false,
-      "deviation": 45.81,
+      "deviation": 47.39,
       "feetGap": 0,
       "feetZ": 1.053,
       "planted": true,
@@ -244,22 +245,22 @@
         "bedRatio": 1.35,
         "mattressTop": 0.693,
         "headOnPillow": true,
-        "cameraDistance": 2.85,
-        "cameraNominal": 4.155,
+        "cameraDistance": 1.25,
+        "cameraNominal": 4.432,
         "cameraHeight": 1.44
       },
-      "camDistRatio": 0.686,
+      "camDistRatio": 0.282,
       "headOnPillow": true,
       "pillowOk": true,
       "verdict": "REVOIR",
       "path": "probe_03.jpg",
       "judge": {
         "ok": false,
-        "reason": "personnage absent, lit vide",
+        "reason": "personnage absent du lit",
         "facts": {
           "pieds": false,
-          "sol": true,
-          "contact": true,
+          "sol": false,
+          "contact": false,
           "face": false,
           "entier": false,
           "oreiller": false
