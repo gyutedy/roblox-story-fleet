@@ -202,14 +202,20 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
         try:
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import judge as judge_mod
-            couches = [i for i, e in enumerate(entries, 1)
-                       if (e.get("scene") or {}).get("pose") in ("lie", "sleep")]
-            jugement = judge_mod.panel(sheet, len(entries), allonges=couches)
+            # Une image par appel : la planche numérotée faisait halluciner le modèle
+            # (« case inexistante ») et faisait refuser des frames correctes.
+            avis_frame = []
+            for entry in entries:
+                couche = (entry.get("scene") or {}).get("pose") in ("lie", "sleep")
+                avis_frame.append(judge_mod.one(entry["path"], allonge=couche))
+            jugement = {"ok": all(a.get("ok") for a in avis_frame),
+                        "model": os.environ.get("GEMINI_MODEL", "") or "gemini-3.5-flash-lite",
+                        "error": "" if all(a.get("ok") for a in avis_frame) else "refus du juge"}
+            for entry, avis in zip(entries, avis_frame):
+                avis["case"] = 1
         except Exception as exc:  # noqa: BLE001
             jugement = {"ok": False, "model": "", "error": "juge: " + str(exc)[:200], "cases": []}
-        avis = {c["case"]: c for c in jugement.get("cases", [])}
-        for position, entry in enumerate(entries, 1):
-            vu = avis.get(position) or {"ok": False, "reason": "avis manquant", "facts": {}}
+        for entry, vu in zip(entries, avis_frame):
             entry["judge"] = {"ok": bool(vu.get("ok")), "reason": vu.get("reason", ""),
                               "facts": vu.get("facts", {})}
             if entry["verdict"] == "OK" and not entry["judge"]["ok"]:

@@ -267,6 +267,7 @@ function wallPanel(size, loc, color) {
 function buildRoom(kind, base) {
   while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
   const w = prop(4.4), d = prop(3.8), h = prop(1.95);
+  ROOM = { x: base.x, y: base.y, z: base.z, w, d, h };
   const floorColor = kind === 'bedroom' ? '#b98a5e' : '#c9a06a';
   wallPanel([w, d, 0.25], [base.x, base.y, base.z - 0.12], floorColor);            // sol
   wallPanel([0.25, d, h], [base.x - w / 2, base.y, base.z + h / 2 - 0.12], '#e6e0d4');
@@ -328,7 +329,8 @@ function buildRoom(kind, base) {
 }
 
 const groundRay = new THREE.Raycaster();
-const rescueCache = new Map();   // une ancre sauvée = un point, pas un point qui dérive
+const rescueCache = new Map();
+let ROOM = null;   // bornes de la pièce en cours (null dehors)
 // Certaines ancres calculées tombent dans un creux (premier sol 9 u plus bas) : on avance vers le
 // centre de la ville par pas de 2 u jusqu'à retrouver un sol au niveau de la rue.
 function rescueAnchor(x, y) {
@@ -393,6 +395,12 @@ function setupStage(shot) {
   }
   while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
   const base = shot.anchor ? decorPoint(shot.anchor) : null;
+  // La rescousse (ancre tombée hors trottoir) est calculée ICI, une seule fois, quand le décor
+  // est chargé. Avant, elle était refaite à chaque appel de planActors et l'ancre dérivait.
+  if (base) {
+    const sauvetage = rescueAnchor(base.x, base.y);
+    if (sauvetage) { base.x = sauvetage[0]; base.y = sauvetage[1]; }
+  }
   currentStage = { kind: null, base };
   return base;
 }
@@ -440,12 +448,7 @@ function planActors(shot) {
     }));
   }
   if (shot.anchor) {
-    const origine = currentStage.base || decorPoint(shot.anchor);
-    const base = origine.clone ? origine.clone() : new THREE.Vector3(origine.x, origine.y, origine.z);
-    const cle = base.x.toFixed(2) + '|' + base.y.toFixed(2);
-    if (!rescueCache.has(cle)) rescueCache.set(cle, rescueAnchor(base.x, base.y));
-    const sauvetage = rescueCache.get(cle);
-    if (sauvetage) { base.x = sauvetage[0]; base.y = sauvetage[1]; }
+    const base = currentStage.base || decorPoint(shot.anchor);   // déjà sauvée par setupStage
     return visible.map((name, i) => ({
       name, interior: true,
       x: base.x + (i - (n - 1) / 2) * 1.6,
@@ -643,6 +646,15 @@ function placeCamera(shot, u) {
   const acteurCam = cast[(shot.cast || ['narrator'])[0]];
   const pieds = acteurCam ? acteurCam.root.position.z : 0;
   const mini = pieds + prop(0.12);
+  // En pièce, rester DANS les murs : à 2,5 tailles du personnage la caméra sortait de la chambre
+  // et ne filmait plus qu'un mur (image unie grise, juge : « aucun personnage visible »).
+  if (ROOM) {
+    const marge = prop(0.30);
+    const cx = Math.min(Math.max(loc[0], ROOM.x - ROOM.w / 2 + marge), ROOM.x + ROOM.w / 2 - marge);
+    const cy = Math.min(Math.max(loc[1], ROOM.y - ROOM.d / 2 + marge), ROOM.y + ROOM.d / 2 - marge);
+    const cz = Math.min(Math.max(loc[2], ROOM.z + prop(0.35)), ROOM.z + ROOM.h - prop(0.18));
+    loc = [cx, cy, Math.max(cz, mini)];
+  }
   if (loc[2] < mini) loc = [loc[0], loc[1], mini];
   applyView(camera, { loc, look }, useLens);
   return { loc, look, lens: useLens, blocked: view.blocked, fallback: view.fallback,

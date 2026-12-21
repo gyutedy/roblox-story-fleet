@@ -42,6 +42,19 @@ Réponds STRICTEMENT ce JSON, sans texte autour, une entrée par vignette :
 Si une vignette n'existe pas, mets-la à false et note "case inexistante".
 """
 
+CONSIGNE_UNE = """Tu contrôles une image unique d'un dessin animé Roblox.
+Pour cette image, constate ces faits, sans interpréter :
+- pieds : voit-on les DEUX pieds/chaussures du personnage ?
+- sol : voit-on la surface sur laquelle il devrait être posé (sol, trottoir, dalle, matelas) ?
+- contact : les pieds touchent-ils cette surface, sans espace visible entre les deux ?
+- face : voit-on son visage tourné vers la caméra (yeux et bouche, pas la nuque) ?
+- entier : la tête ET les pieds sont-ils entièrement dans l'image ?
+- oreiller : si le personnage est allongé, sa TÊTE repose-t-elle sur l'oreiller ? true sinon.
+
+Réponds STRICTEMENT ce JSON, sans texte autour :
+{"cases": [{"case": 1, "pieds": true, "sol": true, "contact": true, "face": true, "entier": true, "oreiller": true, "note": "6 mots maximum, en français"}]}
+"""
+
 FAITS = ("pieds", "sol", "contact", "face", "entier")
 FAITS_ALLONGE = ("oreiller",)   # exigé seulement si le modèle dit que le personnage est allongé
 
@@ -106,7 +119,9 @@ def judge_images(paths, cases, consigne=None, timeout=120, allonges=()):
     """Envoie 1..n images avec une consigne et renvoie {"ok", "cases", "model", "error"}."""
     if not _cle():
         return {"ok": False, "cases": [], "model": "", "error": "GEMINI_API_KEY absente"}
-    parts = [{"type": "text", "text": (consigne or CONSIGNE).format(n=cases)}]
+    # une consigne fournie est utilisée telle quelle (elle contient du JSON, donc des accolades)
+    texte_consigne = consigne if consigne else CONSIGNE.format(n=cases)
+    parts = [{"type": "text", "text": texte_consigne}]
     for i, path in enumerate(paths, 1):
         ext = os.path.splitext(path)[1].lower()
         with open(path, "rb") as fh:
@@ -156,6 +171,16 @@ def panel(sheet_path, cases, consigne=None, allonges=()):
                                 "facts": {f: False for f in FAITS}})
     return {"ok": rep["ok"], "model": rep.get("model", ""), "error": rep.get("error", ""),
             "cases": [par_case[i] for i in range(1, cases + 1)]}
+
+
+def one(path, allonge=False, consigne=None):
+    """Juge UNE image : plus de numérotation de planche, donc plus de « case inexistante »."""
+    texte = consigne or CONSIGNE_UNE
+    rep = judge_images([path], 1, texte, allonges=(1,) if allonge else ())
+    if not rep.get("ok") or not rep.get("cases"):
+        return {"ok": False, "reason": rep.get("error") or "avis manquant",
+                "facts": {f: False for f in FAITS + FAITS_ALLONGE}}
+    return rep["cases"][0]
 
 
 def selfcheck():
