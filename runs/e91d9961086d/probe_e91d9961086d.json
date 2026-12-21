@@ -201,7 +201,7 @@
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "Quatre personnages debout sur tapis.",
+        "reason": "Quatre personnages Roblox debout.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -226,20 +226,20 @@
         "narrator"
       ],
       "loc": [
-        4.29,
-        -417.37,
-        1.72
+        4.71,
+        -416.54,
+        1.61
       ],
       "look": [
         0,
-        -420.42,
-        1.72
+        -420.14,
+        1.61
       ],
-      "lens": 18,
+      "lens": 22,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 47.83,
+      "deviation": 50.47,
       "feetGap": 0.72,
       "feetZ": 0.775,
       "planted": false,
@@ -250,11 +250,11 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 5.26,
-        "cameraNominal": 5.263835578739134,
-        "cameraHeight": 0.942
+        "cameraDistance": 5.93,
+        "cameraNominal": 5.928058872852056,
+        "cameraHeight": 0.832
       },
-      "camDistRatio": 0.999,
+      "camDistRatio": 1.0,
       "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
@@ -262,13 +262,13 @@
       "path": "probe_03.jpg",
       "judge": {
         "ok": false,
-        "reason": "Personnage en lévitation au-dessus table",
+        "reason": "Pieds coupés, personnage en lévitation.",
         "facts": {
-          "pieds": true,
+          "pieds": false,
           "sol": true,
           "contact": false,
           "face": true,
-          "entier": true,
+          "entier": false,
           "oreiller": true
         }
       }
