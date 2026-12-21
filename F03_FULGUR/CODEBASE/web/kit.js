@@ -599,7 +599,13 @@ function placeCamera(shot, u) {
     const dx = loc[0] - target[0], dy = loc[1] - target[1];
     loc = [target[0] + dx * Math.cos(a) - dy * Math.sin(a), target[1] + dx * Math.sin(a) + dy * Math.cos(a), loc[2]];
   }
-  if (loc[2] < 0.6) loc = [loc[0], loc[1], 0.6];
+  // La caméra ne descend jamais SOUS les pieds de l'acteur — mais le plancher est relatif à lui,
+  // pas au monde : un plancher absolu (0,6) la remontait de 9 unités quand l'acteur était en creux,
+  // et le plan devenait une vue du dessus.
+  const acteurCam = cast[(shot.cast || ['narrator'])[0]];
+  const pieds = acteurCam ? acteurCam.root.position.z : 0;
+  const mini = pieds + prop(0.12);
+  if (loc[2] < mini) loc = [loc[0], loc[1], mini];
   applyView(camera, { loc, look }, useLens);
   return { loc, look, lens: useLens, blocked: view.blocked, fallback: view.fallback,
            nominal: nominal || 0, target };
