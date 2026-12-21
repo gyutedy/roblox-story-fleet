@@ -478,10 +478,12 @@ function baseView(shot) {
     // couché : la cible est le milieu du matelas (planned[0] est posé dessus depuis A1) ;
     // debout : la tête. Le lit est près du mur du fond, donc en couché la caméra se déplace
     // le long de la GRANDE dimension de la pièce (x) pour rester dedans.
-    const head = lying ? [planned[0].x, planned[0].y, planned[0].z + 0.45]
-                       : [planned[0].x, planned[0].y, planned[0].z + 1.9];
+    const acteur = cast[(shot.cast || ['narrator'])[0]];
+    const az = acteur ? acteur.root.position.z : planned[0].z;   // hauteur réelle après pose
+    const head = lying ? [planned[0].x, planned[0].y, az + 0.25]
+                       : [planned[0].x, planned[0].y, az + 1.9];
     const loc = lying
-      ? [head[0] + 6.0, head[1] + 2.4, head[2] + 2.6]
+      ? [head[0] + 6.4, head[1] + 2.2, head[2] + 2.9]
       : [head[0] + 5.6, head[1] - 5.4, head[2] + 0.5];
     const entry = {
       view: { cand: { loc, look: head }, blocked: false, framed: true, fallback: false },
@@ -500,8 +502,11 @@ function baseView(shot) {
       fy = shot.facing[1] / len;
     }
     const dist = cam.lens ? 9 : 11.5;
+    const acteur = cast[(shot.cast || ['narrator'])[0]];
+    const az = acteur ? acteur.root.position.z : b.z;            // hauteur réelle des pieds
     const entry = {
-      view: { cand: { loc: [b.x - fx * dist, b.y - fy * dist, b.z + 2.45], look: [b.x, b.y, b.z + 1.75] },
+      view: { cand: { loc: [b.x - fx * dist, b.y - fy * dist, az + 2.45],
+                      look: [b.x, b.y, az + 1.75] },
               blocked: false, framed: true, fallback: false },
       lens: cam.lens || 36, target,
     };
@@ -663,14 +668,23 @@ window.feetCheck = (index) => {
   if (!character) return { error: 'acteur absent' };
   const foot = character.root.position;                      // position réelle, monde
   const feet = new THREE.Vector3(foot.x, foot.z, -foot.y);   // blender -> three
+  if (currentStage.kind && currentStage.base) {
+    // dans une pièce, la surface attendue est connue : le sol, ou le dessus du matelas.
+    // (le rayon vertical y touchait le PLAFOND, d'où des écarts de +6,7 inventés)
+    const couche = ['lie', 'sleep'].includes((shot.scene || {}).pose);
+    const attendu = currentStage.base.z + (couche ? 0.725 : 0.02) + (couche ? 0.75 : 0);
+    return { feetZ: +foot.z.toFixed(3), gap: +(foot.z - attendu).toFixed(3),
+             hit: 'surface de la pièce', measured: true };
+  }
   const from = feet.clone().add(new THREE.Vector3(0, 80, 0));
   raycaster.set(from, new THREE.Vector3(0, -1, 0));
   raycaster.far = 200;
   const hits = raycaster.intersectObjects(decor.allMeshes.concat(stageGroup.children), true);
-  // gap = hauteur de la surface SOUS les pieds, vue depuis les pieds : 0 = posé, > 0 = enterré
-  const gap = hits.length ? +(hits[0].point.y - feet.y).toFixed(3) : null;
-  return { feetZ: +foot.z.toFixed(3), gap, hit: hits.length ? (hits[0].object?.name || 'mesh') : null,
-           measured: hits.length > 0 };
+  const autorise = hits.filter((h) => !h.object.userData.ceiling);
+  const gap = autorise.length ? +(autorise[0].point.y - feet.y).toFixed(3) : null;
+  return { feetZ: +foot.z.toFixed(3), gap,
+           hit: autorise.length ? (autorise[0].object?.name || 'mesh') : null,
+           measured: autorise.length > 0 };
 };
 
 window.sceneInfo = () => ({
