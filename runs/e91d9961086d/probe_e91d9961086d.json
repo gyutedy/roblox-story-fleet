@@ -190,20 +190,20 @@
         "narrator"
       ],
       "loc": [
-        4.71,
-        -416.54,
-        1.61
+        1.11,
+        -424.43,
+        1.33
       ],
       "look": [
         0,
-        -420.14,
-        1.61
+        -419.72,
+        1.52
       ],
-      "lens": 22,
+      "lens": 20,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 49.93,
+      "deviation": 44.07,
       "feetGap": 0.055,
       "feetZ": 0.11,
       "planted": true,
@@ -214,11 +214,11 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 5.93,
-        "cameraNominal": 5.928058872852056,
-        "cameraHeight": 1.497
+        "cameraDistance": 4.84,
+        "cameraNominal": 5.378367131388462,
+        "cameraHeight": 1.22
       },
-      "camDistRatio": 1.0,
+      "camDistRatio": 0.9,
       "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
