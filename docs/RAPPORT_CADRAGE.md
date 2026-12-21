@@ -104,3 +104,34 @@ Et deux `pageerror` de TDZ (`CHAR`, puis `ROOM` utilisés avant leur `const`) on
 | dans la chambre | acteur de face, corps entier | **OK** (−0,04) | — |
 | dans le salon | acteur de face, corps entier | **OK** (−0,01) | — |
 | au lit | coin du lit, acteur hors cadre | REVOIR | dort par terre (bug §1) |
+
+---
+
+# Suite — ce qui est corrigé, ce qui reste (run 5077.. du 2026-12-21)
+
+## Corrigé et mesuré
+
+| défaut | état | preuve |
+|---|---|---|
+| il flottait devant la maison | **corrigé** | `planté=True, gap=-0,063` (avant : `gap=None`, ancre 8 u sous la rue) |
+| il dormait par terre | **corrigé** | `gap=0,000` sur le dessus du matelas |
+| la sonde validait sans mesurer | **corrigé** | le rayon part de +80 (fenêtre 200) et ignore le plafond de la pièce |
+| la sonde ne savait pas « voir » | **corrigé** | `ops/judge.py` : 5 faits constatés par un modèle vision, verdict calculé localement ; auto-test PASS (refuse 5 torses coupés, accepte 5 corps entiers) ; un avis contraire force REVOIR |
+| chambre et salon | **OK** | acteur de face, corps entier, pieds posés (`+0,03` / `+0,00`), juge d'accord |
+| orientation | **corrigé** | lacet = `rotation.z` (avant : `rotation.y` le roulait sur le côté) |
+
+## Reste à faire (2 frames, cause identifiée)
+
+1. **devant la maison** : `planté=True`, `tête=True`, mais le juge dit « personnage trop petit et
+   lointain ». La caméra dans l'axe de la façade est masquée par un arbre → repli `pickView`, qui
+   choisit un poste trop éloigné. Correctif : borner la distance de l'orbite de secours et trier les
+   candidats par distance à l'acteur (le plus proche non masqué gagne), pas par ordre d'apparition.
+2. **au lit** : `gap=0,000` (il est bien sur le matelas) mais le juge dit « corps partiellement coupé
+   par le cadre » : le cadre portrait (9:16) ne peut pas contenir un corps allongé de 3,4 u de large
+   (champ utile ≈ 2,8 u à 7 u). Correctif : cadrer depuis le pied du lit avec un objectif plus large
+   (24 mm) et un recul de 4,5 u, en acceptant le raccourci, ou allonger le champ en 16:9 pour ce plan.
+
+## Coût réel
+
+`selfcheck` du juge : 1 appel. Sonde complète : 1 appel (la planche). Total de cette session de mise
+en place : 8 appels, tous gratuits.
