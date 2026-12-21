@@ -74,9 +74,9 @@
         "narrator"
       ],
       "loc": [
-        0.91,
-        -421.51,
-        2.27
+        5.6,
+        -426,
+        2.42
       ],
       "look": [
         0,
@@ -86,12 +86,12 @@
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
-      "headOnScreen": false,
-      "deviation": 47.11,
-      "feetGap": 1.379,
+      "headOnScreen": true,
+      "deviation": 34.67,
+      "feetGap": -0.041,
       "feetZ": 0.046,
-      "planted": false,
-      "verdict": "REVOIR",
+      "planted": true,
+      "verdict": "OK",
       "path": "probe_01.jpg"
     },
     {
@@ -108,9 +108,9 @@
         "narrator"
       ],
       "loc": [
-        0.91,
-        -421.51,
-        2.27
+        5.6,
+        -426,
+        2.42
       ],
       "look": [
         0,
@@ -120,12 +120,12 @@
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
-      "headOnScreen": false,
-      "deviation": 44.51,
-      "feetGap": 1.405,
+      "headOnScreen": true,
+      "deviation": 38.21,
+      "feetGap": -0.015,
       "feetZ": 0.02,
-      "planted": false,
-      "verdict": "REVOIR",
+      "planted": true,
+      "verdict": "OK",
       "path": "probe_02.jpg"
     },
     {
@@ -142,9 +142,9 @@
         "narrator"
       ],
       "loc": [
-        0.91,
-        -421.51,
-        2.22
+        5.6,
+        -426,
+        2.72
       ],
       "look": [
         0,
@@ -154,9 +154,9 @@
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
-      "headOnScreen": false,
-      "deviation": 32.59,
-      "feetGap": 0.655,
+      "headOnScreen": true,
+      "deviation": 27.45,
+      "feetGap": -0.765,
       "feetZ": 0.77,
       "planted": false,
       "verdict": "REVOIR",
