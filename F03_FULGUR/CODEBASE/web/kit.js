@@ -151,6 +151,9 @@ const FACE_FOR = {
 };
 const names = [];
 for (const shot of shots.shots) for (const name of shot.cast || []) if (!names.includes(name)) names.push(name);
+// taille réelle du personnage, mesurée au chargement (voir CHAR.height plus bas)
+const CHAR = { height: 2.65 };
+
 const cast = {};
 for (const name of names) {
   const [tpl, opts] = CAST[name] || ['benny', { outfit: outfits[names.indexOf(name) % outfits.length] }];
@@ -246,7 +249,6 @@ const stageGroup = new THREE.Group();
 world.add(stageGroup);
 // La pièce est dimensionnée sur la taille RÉELLE du personnage (mesurée au chargement).
 const ROOM = { width: 8.6, depth: 7.4, height: 4.6 };
-const CHAR = { height: 2.65 };
 // Les intérieurs sont bâtis dans un studio à l'écart de la ville : la caméra est dedans,
 // donc aucun toit ni mur du décor extérieur n'entre dans le cadre.
 const STUDIO = new THREE.Vector3(0, -420, 0);
