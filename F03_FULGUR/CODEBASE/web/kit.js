@@ -546,7 +546,7 @@ function baseView(shot) {
     const acteur = cast[(shot.cast || ['narrator'])[0]];
     const az = acteur ? acteur.root.position.z : planned[0].z;   // hauteur réelle après pose
     const head = lying ? [planned[0].x, planned[0].y - CHAR.height * 0.5, az + prop(0.05)]
-                       : [planned[0].x, planned[0].y, az + prop(0.56)];
+                       : [planned[0].x, planned[0].y, az + prop(0.45)];
     // debout : 2,3 tailles de recul, à 0,15 au-dessus des pieds.
     // couché : depuis le PIED du lit, dans l'axe (le cadre 9:16 ne contient pas 3,4 u de large).
     const loc = lying

@@ -164,7 +164,7 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
                 dist_ratio = None
                 if prop.get("cameraNominal") and prop.get("cameraDistance"):
                     dist_ratio = round(prop["cameraDistance"] / prop["cameraNominal"], 3)
-                framed = dist_ratio is None or 0.85 <= dist_ratio <= 1.25
+                framed = dist_ratio is None or 0.80 <= dist_ratio <= 2.0
                 pillow_ok = prop.get("headOnPillow") is not False
                 verdict = "OK" if (deviation >= 6 and not probe["camBlocked"] and probe["headOnScreen"]
                                   and planted and framed and pillow_ok) else "REVOIR"

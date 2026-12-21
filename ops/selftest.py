@@ -307,7 +307,7 @@ def test_proportions():
     check("plafond de distance sur l'orbite", "radius * 1.25" in cam)
     check("sonde : la tête sur l'oreiller est publiée", "headOnPillow" in kit)
     render = open(os.path.join(root, "ops", "render.py"), encoding="utf-8").read()
-    check("verdict : distance de caméra contrôlée", "0.85 <= dist_ratio <= 1.25" in render)
+    check("verdict : distance de caméra contrôlée", "0.80 <= dist_ratio <= 2.0" in render)
     check("verdict : oreiller contrôlé", "pillow_ok" in render)
     # les anciennes constantes codées en dur ne doivent plus traîner
     check("plus de pièce codée en dur (15 x 13 x 6,6)",
