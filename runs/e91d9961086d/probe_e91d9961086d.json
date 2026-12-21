@@ -42,18 +42,18 @@
       "loc": [
         -20.34,
         -58.93,
-        3.07
+        0.6
       ],
       "look": [
         -20.34,
         -49.93,
-        2.37
+        -7.2
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": false,
-      "deviation": 59.14,
+      "deviation": 16.03,
       "feetGap": -0.063,
       "feetZ": -8.949,
       "planted": true,
@@ -87,22 +87,22 @@
       "loc": [
         5.6,
         -426,
-        2.42
+        2.45
       ],
       "look": [
         0,
         -420.6,
-        1.92
+        1.95
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 31.61,
-      "feetGap": 6.679,
+      "deviation": 31.93,
+      "feetGap": 0.026,
       "feetZ": 0.046,
-      "planted": false,
-      "verdict": "REVOIR",
+      "planted": true,
+      "verdict": "OK",
       "path": "probe_01.jpg",
       "judge": {
         "ok": true,
@@ -144,10 +144,10 @@
       "camFallback": false,
       "headOnScreen": true,
       "deviation": 38.03,
-      "feetGap": 6.705,
+      "feetGap": 0,
       "feetZ": 0.02,
-      "planted": false,
-      "verdict": "REVOIR",
+      "planted": true,
+      "verdict": "OK",
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
@@ -175,32 +175,32 @@
         "narrator"
       ],
       "loc": [
-        6,
-        -418.2,
-        3.07
+        6.4,
+        -418.4,
+        3.92
       ],
       "look": [
         0,
         -420.6,
-        0.47
+        1.02
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 31.56,
-      "feetGap": 5.955,
+      "deviation": 29.32,
+      "feetGap": -0.705,
       "feetZ": 0.77,
       "planted": false,
       "verdict": "REVOIR",
       "path": "probe_03.jpg",
       "judge": {
         "ok": false,
-        "reason": "tête coupée, visage non visible",
+        "reason": "personnage couché, pieds non visibles",
         "facts": {
-          "pieds": true,
+          "pieds": false,
           "sol": true,
-          "contact": true,
+          "contact": false,
           "face": false,
           "entier": false
         }
