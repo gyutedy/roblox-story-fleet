@@ -299,16 +299,20 @@ function buildRoom(kind, base) {
 
 const groundRay = new THREE.Raycaster();
 const snapCache = new Map();
-function snapFeet(x, yBlender, zBlender) {
-  // dans une pièce, le sol est celui de la pièce : aucun raycast sur la ville
-  if (currentStage.kind && currentStage.base) return currentStage.base.z + 0.02;
+function snapFeet(x, yBlender, zBlender, onBed) {
+  // dans une pièce, la surface est connue : le sol de la pièce, ou le dessus du matelas
+  if (currentStage.kind && currentStage.base) {
+    return currentStage.base.z + (onBed ? 0.725 : 0.02);
+  }
   // sinon : hauteur (z monde) de la première surface sous les pieds, +2 cm
   const key = x.toFixed(2) + "|" + yBlender.toFixed(2) + "|" + zBlender.toFixed(2);
   if (snapCache.has(key)) return snapCache.get(key);
   const feet = new THREE.Vector3(x, zBlender, -yBlender);        // blender -> three
-  const from = feet.clone().add(new THREE.Vector3(0, 3, 0));
+  // Départ très haut : un point de départ trop bas ne voit pas un sol situé au-dessus de lui
+  // (c'était le bug « devant la maison » : ancre 8 u sous la rue, rayon partant SOUS la rue).
+  const from = feet.clone().add(new THREE.Vector3(0, 80, 0));
   groundRay.set(from, new THREE.Vector3(0, -1, 0));
-  groundRay.far = 12;
+  groundRay.far = 200;
   let z = zBlender;
   const targets = decor.allMeshes.concat(stageGroup.children);
   const hits = groundRay.intersectObjects(targets, true);
@@ -355,6 +359,16 @@ function planActors(shot) {
   const interior = String(shot.set || '').includes('interior') || sceneInfo.pose === 'lie' || sceneInfo.pose === 'sleep';
   if (currentStage.kind && currentStage.base) {
     const b = currentStage.base;
+    const couche = sceneInfo.pose === 'lie' || sceneInfo.pose === 'sleep';
+    if (couche && currentStage.kind === 'bedroom') {
+      // le lit est bâti dans buildRoom() : (b.x + 0,6 ; b.y - depth/2 + 2,0 ; dessus du matelas 0,725)
+      return visible.map((name, i) => ({
+        name, interior: true, onBed: true,
+        x: b.x + 0.6 + (i - (n - 1) / 2) * 0.9,
+        y: b.y - ROOM.depth / 2 + 2.0,
+        z: b.z + 0.725,
+      }));
+    }
     return visible.map((name, i) => ({
       name, interior: true,
       x: b.x + (i - (n - 1) / 2) * 1.5,
@@ -399,7 +413,7 @@ function setupShot(shot, t, u) {
     char.root.visible = true;
     char.root.position.x = actor.x;
     char.root.position.y = actor.y;
-    char.root.position.z = snapFeet(actor.x, actor.y, typeof actor.z === 'number' ? actor.z : 0);
+    char.root.position.z = snapFeet(actor.x, actor.y, typeof actor.z === 'number' ? actor.z : 0, actor.onBed);
     char.root.rotation.z = 0;
     const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
     applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression, char.root.position.z);
@@ -461,13 +475,16 @@ function baseView(shot) {
     const b = currentStage.base;
     // on vise la tête de l'acteur, depuis un coin de la pièce (demi-largeur 4,3 x 3,7)
     const lying = ['lie', 'sleep'].includes((shot.scene || {}).pose);
-    // couché : on vise le milieu du lit, pas un point au-dessus du corps
-    const head = lying ? [planned[0].x, planned[0].y - 0.9, planned[0].z + 0.6]
+    // couché : la cible est le milieu du matelas (planned[0] est posé dessus depuis A1) ;
+    // debout : la tête. Le lit est près du mur du fond, donc en couché la caméra se déplace
+    // le long de la GRANDE dimension de la pièce (x) pour rester dedans.
+    const head = lying ? [planned[0].x, planned[0].y, planned[0].z + 0.45]
                        : [planned[0].x, planned[0].y, planned[0].z + 1.9];
-    // recul maximal qui reste dans la pièce (demi-largeur 4,3 x 3,7), objectif large
+    const loc = lying
+      ? [head[0] + 6.0, head[1] + 2.4, head[2] + 2.6]
+      : [head[0] + 5.6, head[1] - 5.4, head[2] + 0.5];
     const entry = {
-      view: { cand: { loc: [head[0] + (lying ? 5.0 : 5.6), head[1] - (lying ? 4.5 : 5.4), head[2] + (lying ? 2.0 : 0.5)], look: head },
-              blocked: false, framed: true, fallback: false },
+      view: { cand: { loc, look: head }, blocked: false, framed: true, fallback: false },
       lens: cam.lens || 32, target: head,
     };
     viewCache.set(shot.id, entry);
@@ -646,12 +663,14 @@ window.feetCheck = (index) => {
   if (!character) return { error: 'acteur absent' };
   const foot = character.root.position;                      // position réelle, monde
   const feet = new THREE.Vector3(foot.x, foot.z, -foot.y);   // blender -> three
-  const from = feet.clone().add(new THREE.Vector3(0, 2.5, 0));
+  const from = feet.clone().add(new THREE.Vector3(0, 80, 0));
   raycaster.set(from, new THREE.Vector3(0, -1, 0));
-  raycaster.far = 10;
+  raycaster.far = 200;
   const hits = raycaster.intersectObjects(decor.allMeshes.concat(stageGroup.children), true);
-  const gap = hits.length ? +(2.5 - hits[0].distance).toFixed(3) : null;
-  return { feetZ: +foot.z.toFixed(3), gap, hit: hits.length ? (hits[0].object?.name || 'mesh') : null };
+  // gap = hauteur de la surface SOUS les pieds, vue depuis les pieds : 0 = posé, > 0 = enterré
+  const gap = hits.length ? +(hits[0].point.y - feet.y).toFixed(3) : null;
+  return { feetZ: +foot.z.toFixed(3), gap, hit: hits.length ? (hits[0].object?.name || 'mesh') : null,
+           measured: hits.length > 0 };
 };
 
 window.sceneInfo = () => ({

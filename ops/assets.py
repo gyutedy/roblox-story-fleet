@@ -296,7 +296,7 @@ def build(glb_path):
             step = min(length * 0.45, 45)
             anchors["house_front"] = {
                 "name": "devant la maison",
-                "pos": [round(gx + dx / length * step, 2), round(grass["top"], 2), round(gz + dz / length * step, 2)],
+                "pos": [round(gx + dx / length * step, 2), street_y, round(gz + dz / length * step, 2)],
                 "facing": [round(dx / length, 3), round(dz / length, 3)],
                 "building": nearest["node"],
             }
@@ -314,7 +314,7 @@ def build(glb_path):
         length = (dx * dx + dz * dz) ** 0.5 or 1.0
         anchors["green"] = {
             "name": "espace vert",
-            "pos": [round(gx - dx / length * 12, 2), round(grass["top"], 2), round(gz - dz / length * 12, 2)],
+            "pos": [round(gx - dx / length * 12, 2), street_y, round(gz - dz / length * 12, 2)],
             "facing": [round(dx / length, 3), round(dz / length, 3)],
             "slab": grass["node"],
         }

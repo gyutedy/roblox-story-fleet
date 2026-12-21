@@ -184,6 +184,25 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
             _probe_sheet(entries, sheet)
         except Exception as exc:  # noqa: BLE001
             errors.append("planche: " + str(exc)[:200])
+    # ---- juge visuel : un modèle REGARDE la planche et constate (il ne place rien).
+    # Il ne peut que refuser une frame ; son avis ne remplace jamais la mesure géométrique.
+    jugement = {"ok": False, "model": "", "error": "planche absente", "cases": []}
+    if entries and os.path.isfile(sheet):
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import judge as judge_mod
+            jugement = judge_mod.panel(sheet, len(entries))
+        except Exception as exc:  # noqa: BLE001
+            jugement = {"ok": False, "model": "", "error": "juge: " + str(exc)[:200], "cases": []}
+        avis = {c["case"]: c for c in jugement.get("cases", [])}
+        for position, entry in enumerate(entries, 1):
+            vu = avis.get(position) or {"ok": False, "reason": "avis manquant", "facts": {}}
+            entry["judge"] = {"ok": bool(vu.get("ok")), "reason": vu.get("reason", ""),
+                              "facts": vu.get("facts", {})}
+            if entry["verdict"] == "OK" and not entry["judge"]["ok"]:
+                entry["verdict"] = "REVOIR"
+                entry["judge_rejected"] = True
+
     review = [dict(entry, path=os.path.basename(entry["path"])) for entry in entries]
     report = {
         "ok": not errors,
@@ -195,8 +214,11 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
         "entries": review,
         "sheet": os.path.basename(sheet) if entries else "",
         "all_ok": bool(entries) and all(entry["verdict"] == "OK" for entry in entries),
+        "judge": {"model": jugement.get("model", ""), "ok": bool(jugement.get("ok")),
+                  "error": jugement.get("error", "")},
         "gaps": errors[:20],
-        "verdict": "KEEP" if entries and not errors and all(e["verdict"] == "OK" for e in entries) else "REJECT",
+        "verdict": "KEEP" if entries and not errors and all(e["verdict"] == "OK" for e in entries)
+                   and jugement.get("ok") else "REJECT",
     }
     with open(os.path.join(runs_dir, sid, "probe_" + sid + ".json"), "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=2)
