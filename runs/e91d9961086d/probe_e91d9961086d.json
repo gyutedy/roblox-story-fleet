@@ -42,7 +42,7 @@
       "loc": [
         -13.97,
         -49.93,
-        0.6
+        -7.46
       ],
       "look": [
         -20.34,
@@ -53,7 +53,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": false,
-      "deviation": 57.83,
+      "deviation": 54.13,
       "feetGap": -0.063,
       "feetZ": -8.949,
       "planted": true,
@@ -66,7 +66,7 @@
         "headOnPillow": null,
         "cameraDistance": 1.77,
         "cameraNominal": 6.371,
-        "cameraHeight": 9.549
+        "cameraHeight": 1.491
       },
       "camDistRatio": 0.278,
       "headOnPillow": null,
@@ -75,13 +75,13 @@
       "path": "probe_00.jpg",
       "judge": {
         "ok": false,
-        "reason": "pieds coupés par le cadre",
+        "reason": "Pieds dans le vide.",
         "facts": {
-          "pieds": false,
+          "pieds": true,
           "sol": true,
           "contact": false,
           "face": true,
-          "entier": false,
+          "entier": true,
           "oreiller": true
         }
       }
@@ -135,10 +135,10 @@
       "path": "probe_01.jpg",
       "judge": {
         "ok": false,
-        "reason": "pieds non visibles dans cadre",
+        "reason": "Pieds coupés par le cadre.",
         "facts": {
           "pieds": false,
-          "sol": true,
+          "sol": false,
           "contact": false,
           "face": true,
           "entier": false,
@@ -196,7 +196,7 @@
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "personnage entier et bien posé",
+        "reason": "Personnage debout au sol.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -256,7 +256,7 @@
       "path": "probe_03.jpg",
       "judge": {
         "ok": false,
-        "reason": "tête non posée sur oreiller",
+        "reason": "Tête loin de l'oreiller.",
         "facts": {
           "pieds": true,
           "sol": true,
