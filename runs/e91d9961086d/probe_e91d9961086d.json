@@ -40,23 +40,23 @@
         "narrator"
       ],
       "loc": [
-        -13.97,
-        -49.93,
-        -7.46
+        -20.34,
+        -56.3,
+        2.06
       ],
       "look": [
         -20.34,
         -49.93,
-        -7.65
+        1.48
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": false,
-      "deviation": 54.13,
-      "feetGap": -0.063,
-      "feetZ": -8.949,
-      "planted": true,
+      "deviation": 58.51,
+      "feetGap": -9.074,
+      "feetZ": 0.063,
+      "planted": false,
       "proportions": {
         "charHeight": 2.77,
         "charMeasured": true,
@@ -64,22 +64,22 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 1.77,
+        "cameraDistance": 10.33,
         "cameraNominal": 6.371,
-        "cameraHeight": 1.491
+        "cameraHeight": 1.994
       },
-      "camDistRatio": 0.278,
+      "camDistRatio": 1.621,
       "headOnPillow": null,
       "pillowOk": true,
       "verdict": "REVOIR",
       "path": "probe_00.jpg",
       "judge": {
-        "ok": true,
-        "reason": "Personnage debout sur le sol.",
+        "ok": false,
+        "reason": "Personnage en lévitation au-dessus sol",
         "facts": {
           "pieds": true,
-          "sol": true,
-          "contact": true,
+          "sol": false,
+          "contact": false,
           "face": true,
           "entier": true,
           "oreiller": true
@@ -135,7 +135,7 @@
       "path": "probe_01.jpg",
       "judge": {
         "ok": false,
-        "reason": "Pieds coupés par le cadre.",
+        "reason": "Pieds coupés par le cadre",
         "facts": {
           "pieds": false,
           "sol": true,
@@ -196,7 +196,7 @@
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "Personnage debout dans le salon.",
+        "reason": "Personnage debout sur le sol",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -256,14 +256,14 @@
       "path": "probe_03.jpg",
       "judge": {
         "ok": false,
-        "reason": "Personnage allongé sur le lit.",
+        "reason": "Tête non posée sur oreiller",
         "facts": {
           "pieds": true,
           "sol": true,
           "contact": true,
           "face": false,
           "entier": true,
-          "oreiller": true
+          "oreiller": false
         }
       },
       "judge_rejected": true
