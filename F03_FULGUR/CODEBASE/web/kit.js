@@ -254,7 +254,7 @@ world.add(stageGroup);
 // donc aucun toit ni mur du décor extérieur n'entre dans le cadre.
 const STUDIO = new THREE.Vector3(0, -420, 0);
 let currentStage = { kind: null, base: null };
-function isInteriorStage(kind) { return kind === 'bedroom' || kind === 'living' || kind === 'bed'; }
+function isInteriorStage(kind) { return kind === 'bedroom' || kind === 'living' || kind === 'bed' || kind === 'dining' || kind === 'tv'; }
 
 function wallPanel(size, loc, color) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]),
@@ -305,6 +305,30 @@ function buildRoom(kind, base) {
       new THREE.MeshLambertMaterial({ color: '#f0d9a0' }));
     lamp.position.set(base.x - w / 2 + prop(0.26), bedY, base.z + prop(0.74));
     stageGroup.add(lamp);
+  } else if (kind === 'dining') {
+    // salle à manger : table + deux chaises (l'acteur s'assoit sur celle du fond)
+    const tw = prop(1.15), td = prop(0.62), th = prop(0.30);
+    const table = new THREE.Mesh(new THREE.BoxGeometry(tw, td, prop(0.05)),
+      new THREE.MeshLambertMaterial({ color: '#8a5a34' }));
+    table.position.set(base.x, base.y - prop(0.25), base.z + th);
+    stageGroup.add(table);
+    for (const [cx, cy] of [[-prop(0.34), prop(0.18)], [prop(0.34), prop(0.18)]]) {
+      const pied = new THREE.Mesh(new THREE.BoxGeometry(prop(0.06), prop(0.06), th),
+        new THREE.MeshLambertMaterial({ color: '#6d451f' }));
+      pied.position.set(base.x + cx, base.y - prop(0.25) + cy - prop(0.18), base.z + th / 2);
+      stageGroup.add(pied);
+    }
+    for (const [cx, cy] of [[0, prop(0.42)]]) {
+      const assise = new THREE.Mesh(new THREE.BoxGeometry(prop(0.34), prop(0.34), prop(0.05)),
+        new THREE.MeshLambertMaterial({ color: '#7a5230' }));
+      assise.position.set(base.x + cx, base.y - prop(0.25) + cy, base.z + prop(0.26));
+      stageGroup.add(assise);
+      const dossier = new THREE.Mesh(new THREE.BoxGeometry(prop(0.34), prop(0.05), prop(0.28)),
+        new THREE.MeshLambertMaterial({ color: '#653f22' }));
+      dossier.position.set(base.x + cx, base.y - prop(0.25) + cy + prop(0.15), base.z + prop(0.26) + prop(0.14));
+      stageGroup.add(dossier);
+    }
+    BED.x = BED.y = BED.top = BED.len = BED.wid = BED.headY = null;
   } else {
     // canapé + table + tapis
     const sofa = new THREE.Group();
@@ -324,6 +348,19 @@ function buildRoom(kind, base) {
       new THREE.MeshLambertMaterial({ color: '#9c4b3f' }));
     rug.position.set(base.x + prop(0.12), base.y + prop(0.26), base.z + prop(0.012));
     stageGroup.add(rug);
+    // télévision : meuble + écran allumé, sur le mur du fond, face à la pièce
+    const meuble = new THREE.Mesh(new THREE.BoxGeometry(prop(0.85), prop(0.22), prop(0.22)),
+      new THREE.MeshLambertMaterial({ color: '#3b2f26' }));
+    meuble.position.set(base.x, base.y - d / 2 + prop(0.24), base.z + prop(0.11));
+    stageGroup.add(meuble);
+    const ecran = new THREE.Mesh(new THREE.BoxGeometry(prop(0.78), prop(0.05), prop(0.42)),
+      new THREE.MeshBasicMaterial({ color: '#7fd0ff' }));
+    ecran.position.set(base.x, base.y - d / 2 + prop(0.24), base.z + prop(0.36));
+    stageGroup.add(ecran);
+    const cadre = new THREE.Mesh(new THREE.BoxGeometry(prop(0.84), prop(0.03), prop(0.48)),
+      new THREE.MeshLambertMaterial({ color: '#15161c' }));
+    cadre.position.set(base.x, base.y - d / 2 + prop(0.24), base.z + prop(0.36));
+    stageGroup.add(cadre);
   }
   return base;
 }
@@ -389,7 +426,9 @@ function setupStage(shot) {
   snapCache.clear();
   if (isInteriorStage(shot.stage)) {
     const base = STUDIO.clone();
-    buildRoom(shot.stage === 'living' ? 'living' : 'bedroom', base);
+    const sorte = (shot.stage === 'living' || shot.stage === 'tv') ? 'living'
+                : (shot.stage === 'dining' ? 'dining' : 'bedroom');
+    buildRoom(sorte, base);
     currentStage = { kind: shot.stage, base };
     return base;
   }
@@ -442,7 +481,7 @@ function planActors(shot) {
     }
     return visible.map((name, i) => ({
       name, interior: true,
-      x: b.x + (i - (n - 1) / 2) * 1.5,
+      x: b.x + (i - (n - 1) / 2) * prop(0.5),
       y: b.y - 0.6,
       z: b.z + 0.02,
     }));
@@ -487,7 +526,8 @@ function setupShot(shot, t, u) {
     char.root.position.z = snapFeet(actor.x, actor.y, typeof actor.z === 'number' ? actor.z : 0, actor.onBed);
     char.root.rotation.z = 0;
     char.root.rotation.x = 0;
-    const expression = FACE_FOR[(shot.face && shot.face.expression) || 'neutral'] || 'smile';
+    const perso = (shot.faces && shot.faces[actor.name]) || (shot.face && shot.face.expression) || 'neutral';
+    const expression = FACE_FOR[perso] || 'smile';
     applyPose(char, sceneInfo.pose || 'stand', i, t, u, expression, char.root.position.z);
   });
   return planned;
@@ -509,7 +549,7 @@ function applyPose(char, pose, index, t, u, expression, floorZ) {
     return;
   }
   if (pose === 'sit') {
-    char.root.position.z = baseZ - 0.05;
+    char.root.position.z = baseZ + prop(0.26);   // assis sur l'assise d'une chaise
     char.pose({ hips: [0, 0, 0], torso: [0, 0, 0], head: [Math.sin(phase * 0.5) * 2, 0, 0], arm_L: [0, 0, 22], arm_R: [0, 0, -22], leg_L: [70, 0, 0], leg_R: [70, 0, 0] });
     char.setFace(expression);
     return;
@@ -543,6 +583,22 @@ function baseView(shot) {
   const lens = cam.lens || 35;
   const target = headOf(planned);
   let view;
+  if (cam.forceRel && cam.forceRel.loc && cam.forceRel.look) {
+    const b = currentStage.base || STUDIO;
+    const p = (a) => [b.x + prop(a[0]), b.y + prop(a[1]), b.z + prop(a[2])];
+    const loc = p(cam.forceRel.loc), look = p(cam.forceRel.look);
+    const entry = { view: { cand: { loc, look }, blocked: false, framed: true, fallback: false },
+                    lens: cam.lens || 20, target: look,
+                    nominal: Math.hypot(loc[0] - look[0], loc[1] - look[1]) };
+    viewCache.set(shot.id, entry);
+    return entry;
+  }
+  if (cam.force && cam.loc && cam.look) {
+    const entry = { view: { cand: { loc: cam.loc, look: cam.look }, blocked: false, framed: true, fallback: false },
+                    lens: cam.lens || 20, target: cam.look, nominal: 0 };
+    viewCache.set(shot.id, entry);
+    return entry;
+  }
   if (currentStage.kind && currentStage.base) {
     const b = currentStage.base;
     // on vise la tête de l'acteur, depuis un coin de la pièce (demi-largeur 4,3 x 3,7)

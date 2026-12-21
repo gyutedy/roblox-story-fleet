@@ -77,6 +77,23 @@ def staged_shots(codebase_dir, mode="indoor", fps=30):
             ("devant la maison", "street", anchors.get("house_front"), "stand"),
             ("dans un espace vert", "green", anchors.get("green"), "stand"),
         ]
+    elif mode == "maison":
+        # Les 4 plans demandés : l'homme chez lui, la télévision, quatre acteurs
+        # (un souriant + trois en colère), un acteur assis à table.
+        plan = [
+            ("l'homme dans la maison", "living", anchors.get("living"), "stand",
+             {"forceRel": {"loc": [0.0, -2.6, 1.05], "look": [0.0, 0.0, 1.25]}, "lens": 16},
+             {"expression": "smile"}),
+            ("devant la télévision", "tv", anchors.get("living"), "stand",
+             {"forceRel": {"loc": [0.0, -2.3, 0.85], "look": [0.0, 0.0, 1.15]}, "lens": 22},
+             {"expression": "smile"}),
+            ("quatre acteurs", "living", anchors.get("living"), "stand",
+             {"forceRel": {"loc": [0.0, -3.1, 1.20], "look": [0.0, 0.0, 1.30]}, "lens": 10},
+             {"expression": "smile"}),
+            ("assis à table", "dining", anchors.get("living"), "sit",
+             {"forceRel": {"loc": [0.9, -2.2, 1.15], "look": [0.0, -0.2, 1.00]}, "lens": 22},
+             {"expression": "smile"}),
+        ]
     else:
         plan = [
             ("devant la maison", "outdoor", anchors.get("outdoor"), "stand"),
@@ -85,14 +102,20 @@ def staged_shots(codebase_dir, mode="indoor", fps=30):
             ("au lit il dort", "bed", anchors.get("bed"), "lie"),
         ]
     shots = []
-    for index, (label, stage, anchor, pose) in enumerate(plan):
+    for index, entree in enumerate(plan):
+        label, stage, anchor, pose = entree[0], entree[1], entree[2], entree[3]
+        cam = entree[4] if len(entree) > 4 else {"lens": 35, "move": "none"}
+        face = entree[5] if len(entree) > 5 else {"expression": "sleepy" if pose == "lie" else "neutral"}
         if not anchor:
             continue
         shots.append({
             "id": index + 1, "t0": float(index), "t1": float(index) + 1.0,
-            "set": "brookhaven", "camera": {"lens": 35, "move": "none"},
-            "cast": ["narrator"],
-            "face": {"expression": "sleepy" if pose == "lie" else "neutral", "talk": False, "blink": True, "look": [0, 0]},
+            "set": "brookhaven", "camera": cam,
+            "cast": (["narrator", "gus", "grandma", "lantern_men"]
+                     if label.startswith("quatre") else ["narrator"]),
+            "faces": ({"narrator": "smile", "gus": "angry", "grandma": "angry", "lantern_men": "angry"}
+                      if label.startswith("quatre") else {"narrator": face.get("expression", "neutral")}),
+            "face": {**face, "talk": False, "blink": True, "look": [0, 0]},
             "props": [], "sfx": [],
             "scene": {"object": "none", "pose": pose, "action": "establish" if stage == "outdoor" else "idle"},
             "stage": stage, "anchor": anchor.get("pos"), "facing": anchor.get("facing"),
@@ -382,11 +405,15 @@ def main():
     parser.add_argument("--codebase-dir", default="")
     parser.add_argument("--frames", default="", help="mode sonde : N plans au hasard, ou une liste 3,7,12")
     parser.add_argument("--anchors", action="store_true", help="mode ancres : devant la maison, chambre, salon, lit")
+    parser.add_argument("--maison", action="store_true", help="mode maison : l'homme chez lui, la télé, quatre acteurs, assis à table")
     parser.add_argument("--outdoor", action="store_true", help="mode extérieur : devant la maison + espace vert")
     args = parser.parse_args()
     if args.outdoor:
         result = run_probe(args.sid, "2", args.runs_dir, args.codebase_dir,
                            shots_doc=staged_shots(args.codebase_dir, mode="outdoor"))
+    elif args.maison:
+        run_probe(args.sid, args.frames, runs_dir=args.runs_dir, codebase_dir=args.codebase_dir,
+                  shots_doc=staged_shots(args.codebase_dir, mode="maison"))
     elif args.anchors:
         result = run_probe(args.sid, "4", args.runs_dir, args.codebase_dir,
                            shots_doc=staged_shots(args.codebase_dir))

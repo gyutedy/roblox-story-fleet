@@ -124,7 +124,7 @@ jobs:
             --threshold "${{ inputs.threshold }}" \
             --title "${{ inputs.title }}" \
             --frames "${{ inputs.frames }}" \
-            ${{ inputs.anchors == '1' && '--anchors' || '' }}             ${{ inputs.outdoor == '1' && '--outdoor' || '' }}
+            ${{ inputs.anchors == '1' && '--anchors' || '' }}             ${{ inputs.outdoor == '1' && '--outdoor' || '' }}             ${{ inputs.anchors == 'maison' && '--maison' || '' }}
 
       - name: Resolve sid
         id: resolve
