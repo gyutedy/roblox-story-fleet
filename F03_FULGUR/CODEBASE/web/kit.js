@@ -331,17 +331,26 @@ const groundRay = new THREE.Raycaster();
 // Certaines ancres calculées tombent dans un creux (premier sol 9 u plus bas) : on avance vers le
 // centre de la ville par pas de 2 u jusqu'à retrouver un sol au niveau de la rue.
 function rescueAnchor(x, y) {
-  const cible = typeof decor.streetY === 'number' ? 0 : 0;      // la rue est à y = 0 en monde
-  const pas = 2.0;
-  for (let i = 0; i <= 6; i += 1) {
-    const r = pas * i;
-    const cx = r === 0 ? x : x * (1 - Math.min(0.9, r / 40));
-    const cy = r === 0 ? y : y * (1 - Math.min(0.9, r / 40));
+  // La rue est à y = 0 en monde. On cherche, en couronnes de plus en plus larges, le point le plus
+  // proche dont le sol est RÉELLEMENT au niveau de la rue (donc un trottoir, pas un fond de décor).
+  const essai = (cx, cy) => {
     const from = new THREE.Vector3(cx, 80, -cy);
     groundRay.set(from, new THREE.Vector3(0, -1, 0));
     groundRay.far = 200;
-    const hits = groundRay.intersectObjects(decor.allMeshes, true);
-    if (hits.length && Math.abs(hits[0].point.y - cible) <= 2.5) return [cx, cy, +hits[0].point.y.toFixed(3)];
+    const hits = groundRay.intersectObjects(decor.allMeshes, true)
+      .filter((h) => h.object.visible !== false && !h.object.userData.ground === false);
+    if (!hits.length) return null;
+    const surface = hits[0].point.y;
+    return Math.abs(surface) <= 0.75 ? [cx, cy, +surface.toFixed(3)] : null;
+  };
+  const direct = essai(x, y);
+  if (direct) return direct;
+  for (let r = 2; r <= 20; r += 2) {
+    for (let k = 0; k < 12; k += 1) {
+      const a = (k / 12) * Math.PI * 2 + r * 0.13;
+      const trouve = essai(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      if (trouve) return trouve;
+    }
   }
   return null;
 }
@@ -762,7 +771,7 @@ window.feetCheck = (index) => {
   raycaster.set(from, new THREE.Vector3(0, -1, 0));
   raycaster.far = 200;
   const hits = raycaster.intersectObjects(decor.allMeshes.concat(stageGroup.children), true);
-  const autorise = hits.filter((h) => !h.object.userData.ceiling);
+  const autorise = hits.filter((h) => !h.object.userData.ceiling && h.object.visible !== false);
   const gap = autorise.length ? +(autorise[0].point.y - feet.y).toFixed(3) : null;
   return { feetZ: +foot.z.toFixed(3), gap,
            hit: autorise.length ? (autorise[0].object?.name || 'mesh') : null,
