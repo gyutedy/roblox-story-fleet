@@ -142,9 +142,9 @@
         "narrator"
       ],
       "loc": [
-        6.6,
-        -426.7,
-        2.72
+        5,
+        -426,
+        2.62
       ],
       "look": [
         0,
@@ -155,7 +155,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 15.15,
+      "deviation": 33.24,
       "feetGap": -0.765,
       "feetZ": 0.77,
       "planted": false,
