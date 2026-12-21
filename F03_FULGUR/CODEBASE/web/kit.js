@@ -328,6 +328,7 @@ function buildRoom(kind, base) {
 }
 
 const groundRay = new THREE.Raycaster();
+const rescueCache = new Map();   // une ancre sauvée = un point, pas un point qui dérive
 // Certaines ancres calculées tombent dans un creux (premier sol 9 u plus bas) : on avance vers le
 // centre de la ville par pas de 2 u jusqu'à retrouver un sol au niveau de la rue.
 function rescueAnchor(x, y) {
@@ -439,8 +440,11 @@ function planActors(shot) {
     }));
   }
   if (shot.anchor) {
-    const base = currentStage.base || decorPoint(shot.anchor);
-    const sauvetage = visible.length ? rescueAnchor(base.x, base.y) : null;
+    const origine = currentStage.base || decorPoint(shot.anchor);
+    const base = origine.clone ? origine.clone() : new THREE.Vector3(origine.x, origine.y, origine.z);
+    const cle = base.x.toFixed(2) + '|' + base.y.toFixed(2);
+    if (!rescueCache.has(cle)) rescueCache.set(cle, rescueAnchor(base.x, base.y));
+    const sauvetage = rescueCache.get(cle);
     if (sauvetage) { base.x = sauvetage[0]; base.y = sauvetage[1]; }
     return visible.map((name, i) => ({
       name, interior: true,
@@ -546,13 +550,13 @@ function baseView(shot) {
     const acteur = cast[(shot.cast || ['narrator'])[0]];
     const az = acteur ? acteur.root.position.z : planned[0].z;   // hauteur réelle après pose
     const head = lying ? [planned[0].x, planned[0].y - CHAR.height * 0.5, az + prop(0.05)]
-                       : [planned[0].x, planned[0].y, az + prop(0.45)];
+                       : [planned[0].x, planned[0].y, az + prop(0.50)];
     // debout : 2,3 tailles de recul, à 0,15 au-dessus des pieds.
     // couché : depuis le PIED du lit, dans l'axe (le cadre 9:16 ne contient pas 3,4 u de large).
     const loc = lying
       ? [BED.x, planned[0].y + prop(1.70), BED.top + prop(0.95)]
-      : [head[0] + prop(2.3) * 0.72, head[1] - prop(2.3) * 0.69, head[2] + prop(0.15)];
-    const distNominale = prop(lying ? 1.90 : 2.3);
+      : [head[0] + prop(2.5) * 0.72, head[1] - prop(2.5) * 0.69, head[2] + prop(0.15)];
+    const distNominale = prop(lying ? 1.90 : 2.5);
     const entry = {
       view: { cand: { loc, look: head }, blocked: false, framed: true, fallback: false },
       lens: cam.lens || (lying ? 24 : 32), target: head, nominal: distNominale,
