@@ -456,11 +456,13 @@ function baseView(shot) {
   if (currentStage.kind && currentStage.base) {
     const b = currentStage.base;
     // on vise la tête de l'acteur, depuis un coin de la pièce (demi-largeur 4,3 x 3,7)
-    const head = [planned[0].x, planned[0].y, planned[0].z + 1.9];
+    const lying = ['lie', 'sleep'].includes((shot.scene || {}).pose);
+    const head = [planned[0].x, planned[0].y, planned[0].z + (lying ? 1.1 : 1.9)];
+    // recul maximal qui reste dans la pièce (demi-largeur 4,3 x 3,7), objectif large
     const entry = {
-      view: { cand: { loc: [head[0] + 2.9, head[1] - 2.6, head[2] + 0.35], look: head },
+      view: { cand: { loc: [head[0] + 3.1, head[1] - 3.0, head[2] + (lying ? 1.3 : 0.45)], look: head },
               blocked: false, framed: true, fallback: false },
-      lens: cam.lens || 30, target: head,
+      lens: cam.lens || 24, target: head,
     };
     viewCache.set(shot.id, entry);
     return entry;
