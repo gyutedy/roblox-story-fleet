@@ -9,7 +9,7 @@
   "sheet": "",
   "all_ok": false,
   "gaps": [
-    "pageerror: Cannot access 'CHAR' before initialization",
+    "pageerror: Cannot access 'ROOM' before initialization",
     "Page.wait_for_function: Timeout 240000ms exceeded."
   ],
   "verdict": "REJECT"
