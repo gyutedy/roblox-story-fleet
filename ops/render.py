@@ -85,13 +85,13 @@ def staged_shots(codebase_dir, mode="indoor", fps=30):
              {"forceRel": {"loc": [0.0, 1.75, 0.60], "look": [0.0, 0.0, 0.50]}, "lens": 15},
              {"expression": "smile"}),
             ("devant la télévision", "tv", anchors.get("living"), "stand",
-             {"forceRel": {"loc": [0.0, 1.72, 0.55], "look": [0.0, -0.55, 0.62]}, "lens": 17},
+             {"forceRel": {"loc": [0.0, 1.75, 0.72], "look": [0.0, -0.10, 0.72]}, "lens": 20},
              {"expression": "smile"}),
             ("quatre acteurs", "living", anchors.get("living"), "stand",
              {"forceRel": {"loc": [0.0, 1.88, 0.78], "look": [0.0, 0.0, 0.52]}, "lens": 10},
              {"expression": "smile"}),
             ("assis à table", "dining", anchors.get("living"), "sit",
-             {"forceRel": {"loc": [0.55, 1.70, 0.72], "look": [0.0, -0.10, 0.62]}, "lens": 17},
+             {"forceRel": {"loc": [0.75, 1.72, 0.68], "look": [0.0, -0.05, 0.58]}, "lens": 19},
              {"expression": "smile"}),
         ]
     else:

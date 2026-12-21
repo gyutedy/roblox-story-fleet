@@ -320,15 +320,21 @@ function buildRoom(kind, base) {
       stageGroup.add(pied);
     }
     SEAT = { x: base.x, y: base.y - prop(0.25) + prop(0.42), z: base.z + prop(0.26) };
-    for (const [cx, cy] of [[0, prop(0.42)]]) {
-      const assise = new THREE.Mesh(new THREE.BoxGeometry(prop(0.34), prop(0.34), prop(0.05)),
+    for (const [cx, cy] of [[0, prop(0.42)], [0, -prop(0.92)]]) {
+      const assise = new THREE.Mesh(new THREE.BoxGeometry(prop(0.58), prop(0.40), prop(0.05)),
         new THREE.MeshLambertMaterial({ color: '#7a5230' }));
       assise.position.set(base.x + cx, base.y - prop(0.25) + cy, base.z + prop(0.26));
       stageGroup.add(assise);
-      const dossier = new THREE.Mesh(new THREE.BoxGeometry(prop(0.34), prop(0.05), prop(0.28)),
+      const dossier = new THREE.Mesh(new THREE.BoxGeometry(prop(0.58), prop(0.05), prop(0.46)),
         new THREE.MeshLambertMaterial({ color: '#653f22' }));
-      dossier.position.set(base.x + cx, base.y - prop(0.25) + cy + prop(0.15), base.z + prop(0.26) + prop(0.14));
+      dossier.position.set(base.x + cx, base.y - prop(0.25) + cy + prop(0.20), base.z + prop(0.26) + prop(0.23));
       stageGroup.add(dossier);
+      for (const px of [-prop(0.24), prop(0.24)]) {
+        const pied = new THREE.Mesh(new THREE.BoxGeometry(prop(0.05), prop(0.05), prop(0.26)),
+          new THREE.MeshLambertMaterial({ color: '#653f22' }));
+        pied.position.set(base.x + cx + px, base.y - prop(0.25) + cy, base.z + prop(0.13));
+        stageGroup.add(pied);
+      }
     }
     BED.x = BED.y = BED.top = BED.len = BED.wid = BED.headY = null;
   } else {
@@ -355,14 +361,15 @@ function buildRoom(kind, base) {
       new THREE.MeshLambertMaterial({ color: '#3b2f26' }));
     meuble.position.set(base.x, base.y - d / 2 + prop(0.24), base.z + prop(0.11));
     stageGroup.add(meuble);
-    const ecran = new THREE.Mesh(new THREE.BoxGeometry(prop(0.78), prop(0.05), prop(0.42)),
-      new THREE.MeshBasicMaterial({ color: '#7fd0ff' }));
-    ecran.position.set(base.x, base.y - d / 2 + prop(0.24), base.z + prop(0.36));
-    stageGroup.add(ecran);
-    const cadre = new THREE.Mesh(new THREE.BoxGeometry(prop(0.84), prop(0.03), prop(0.48)),
+    const tvY = base.y - d / 2 + prop(0.14);
+    const cadre = new THREE.Mesh(new THREE.BoxGeometry(prop(1.25), prop(0.06), prop(0.72)),
       new THREE.MeshLambertMaterial({ color: '#15161c' }));
-    cadre.position.set(base.x, base.y - d / 2 + prop(0.24), base.z + prop(0.36));
+    cadre.position.set(base.x, tvY, base.z + prop(1.02));
     stageGroup.add(cadre);
+    const ecran = new THREE.Mesh(new THREE.BoxGeometry(prop(1.15), prop(0.03), prop(0.62)),
+      new THREE.MeshBasicMaterial({ color: '#8fd8ff' }));
+    ecran.position.set(base.x, tvY + prop(0.04), base.z + prop(1.02));
+    stageGroup.add(ecran);
   }
   return base;
 }
@@ -496,6 +503,11 @@ function planActors(shot) {
       x: base.x + (i - (n - 1) / 2) * 1.6,
       y: base.y,
       z: base.z + 0.02,
+    }));
+  }
+  if (interior && String(shot.stage) === 'tv') {
+    return visible.map((name, i) => ({
+      name, interior: true, x: b.x + (i - (n - 1) / 2) * prop(0.5), y: b.y + prop(0.55), z: b.z + prop(0.02),
     }));
   }
   if (interior && SEAT && String((shot.scene || {}).pose) === 'sit') {
