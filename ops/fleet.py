@@ -109,7 +109,7 @@ def summarize(result, stage, sid):
     return "\n".join(parts)
 
 
-def run_stage(state, stage, premise, language, sid, limit, frames="", anchors=False, outdoor=False):
+def run_stage(state, stage, premise, language, sid, limit, frames="", anchors=False, outdoor=False, maison=False):
     if state.get("busy") and state.get("status") in ("running", "started"):
         state["status"] = "busy"
         state["last"] = "Une frégate est déjà en cours. Tape /statut."
@@ -162,6 +162,9 @@ def run_stage(state, stage, premise, language, sid, limit, frames="", anchors=Fa
             if outdoor:
                 result = render.run_probe(sid, "2", str(RUNS), str(CODEBASE),
                                           shots_doc=render.staged_shots(str(CODEBASE), mode="outdoor"))
+            elif anchors == "maison" or maison:
+                result = render.run_probe(sid, "4", str(RUNS), str(CODEBASE),
+                                          shots_doc=render.staged_shots(str(CODEBASE), mode="maison"))
             elif anchors:
                 result = render.run_probe(sid, "4", str(RUNS), str(CODEBASE),
                                           shots_doc=render.staged_shots(str(CODEBASE)))
@@ -201,7 +204,7 @@ def apply_action(args):
     state = load_state()
     action = args.action
     if action == "run":
-        state = run_stage(state, args.stage.upper(), args.premise, args.language, args.sid, args.limit, args.frames, args.anchors, args.outdoor)
+        state = run_stage(state, args.stage.upper(), args.premise, args.language, args.sid, args.limit, args.frames, args.anchors, args.outdoor, args.maison)
     elif action == "langue":
         if args.language in LANGUAGES:
             state["language"] = args.language
@@ -292,8 +295,9 @@ def main():
     parser.add_argument("--threshold", default="")
     parser.add_argument("--title", default="")
     parser.add_argument("--frames", default="")
-    parser.add_argument("--anchors", action="store_true")
+    parser.add_argument("--anchors", default="")
     parser.add_argument("--outdoor", action="store_true")
+    parser.add_argument("--maison", action="store_true", help="plans de la maison")
     args = parser.parse_args()
 
     state = apply_action(args)
