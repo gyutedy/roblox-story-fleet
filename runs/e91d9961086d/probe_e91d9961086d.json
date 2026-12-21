@@ -40,20 +40,20 @@
         "narrator"
       ],
       "loc": [
-        -18.34,
-        -61.93,
-        4.42
+        -20.34,
+        -58.93,
+        3.07
       ],
       "look": [
         -20.34,
         -49.93,
-        2.12
+        2.37
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": false,
-      "deviation": 60.51,
+      "deviation": 61.04,
       "feetGap": null,
       "feetZ": 0.687,
       "planted": false,
@@ -74,20 +74,20 @@
         "narrator"
       ],
       "loc": [
-        -2.2,
-        -426.2,
-        2
+        3.1,
+        -423.6,
+        2.37
       ],
       "look": [
-        0.2,
+        0,
         -420.6,
-        1.25
+        1.92
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 15.15,
+      "deviation": 31.67,
       "feetGap": 0.399,
       "feetZ": 0.046,
       "planted": false,
@@ -108,20 +108,20 @@
         "narrator"
       ],
       "loc": [
-        -2.2,
-        -426.2,
-        2
+        3.1,
+        -423.6,
+        2.37
       ],
       "look": [
-        0.2,
+        0,
         -420.6,
-        1.25
+        1.92
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 15.15,
+      "deviation": 35.69,
       "feetGap": -0.015,
       "feetZ": 0.02,
       "planted": true,
@@ -142,20 +142,20 @@
         "narrator"
       ],
       "loc": [
-        -2.2,
-        -426.2,
-        2
+        3.1,
+        -423.6,
+        2.42
       ],
       "look": [
-        0.2,
+        0,
         -420.6,
-        1.25
+        1.12
       ],
       "lens": 35,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 15.15,
+      "deviation": 29.32,
       "feetGap": -0.325,
       "feetZ": 0.77,
       "planted": false,

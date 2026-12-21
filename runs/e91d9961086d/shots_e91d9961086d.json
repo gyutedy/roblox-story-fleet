@@ -41,6 +41,7 @@
         48.92,
         349.71
       ],
+      "facing": null,
       "caption": "devant la maison",
       "w0": 0,
       "w1": 0
@@ -79,6 +80,7 @@
         48.92,
         349.71
       ],
+      "facing": null,
       "caption": "dans la chambre",
       "w0": 0,
       "w1": 0
@@ -117,6 +119,7 @@
         48.92,
         349.71
       ],
+      "facing": null,
       "caption": "dans le salon",
       "w0": 0,
       "w1": 0
@@ -155,6 +158,7 @@
         48.92,
         358.37
       ],
+      "facing": null,
       "caption": "au lit il dort",
       "w0": 0,
       "w1": 0
