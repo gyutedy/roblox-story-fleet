@@ -78,7 +78,7 @@
       "path": "probe_00.jpg",
       "judge": {
         "ok": true,
-        "reason": "Personnage debout sur le sol.",
+        "reason": "Pieds visibles sur le sol.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -103,8 +103,8 @@
         "narrator"
       ],
       "loc": [
-        4.86,
-        -424.43,
+        4.11,
+        -415.57,
         1.74
       ],
       "look": [
@@ -116,7 +116,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 36.2,
+      "deviation": 35.94,
       "feetGap": 0.026,
       "feetZ": 0.081,
       "planted": true,
@@ -127,11 +127,11 @@
         "bedRatio": 1.35,
         "mattressTop": 0.693,
         "headOnPillow": null,
-        "cameraDistance": 6.19,
+        "cameraDistance": 6.5,
         "cameraNominal": 7.479,
         "cameraHeight": 1.662
       },
-      "camDistRatio": 0.828,
+      "camDistRatio": 0.869,
       "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
@@ -139,13 +139,13 @@
       "path": "probe_01.jpg",
       "judge": {
         "ok": false,
-        "reason": "Pieds et sol non visibles.",
+        "reason": "Pieds visibles mais sol absent",
         "facts": {
-          "pieds": false,
+          "pieds": true,
           "sol": false,
           "contact": false,
           "face": true,
-          "entier": false,
+          "entier": true,
           "oreiller": true
         }
       },
@@ -165,8 +165,8 @@
         "narrator"
       ],
       "loc": [
-        4.86,
-        -424.43,
+        4.11,
+        -415.57,
         1.72
       ],
       "look": [
@@ -178,7 +178,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 36.88,
+      "deviation": 35.37,
       "feetGap": 0,
       "feetZ": 0.055,
       "planted": true,
@@ -189,11 +189,11 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 6.19,
+        "cameraDistance": 6.5,
         "cameraNominal": 7.479,
         "cameraHeight": 1.662
       },
-      "camDistRatio": 0.828,
+      "camDistRatio": 0.869,
       "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
@@ -203,7 +203,7 @@
         "ok": false,
         "reason": "Pieds coupés par le cadre.",
         "facts": {
-          "pieds": true,
+          "pieds": false,
           "sol": true,
           "contact": true,
           "face": true,
