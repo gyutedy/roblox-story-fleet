@@ -73,19 +73,7 @@
       "headOnPillow": null,
       "pillowOk": true,
       "verdict": "OK",
-      "path": "probe_00.jpg",
-      "judge": {
-        "ok": true,
-        "reason": "Personnage debout sur le sol.",
-        "facts": {
-          "pieds": true,
-          "sol": true,
-          "contact": true,
-          "face": true,
-          "entier": true,
-          "oreiller": true
-        }
-      }
+      "path": "probe_00.jpg"
     },
     {
       "index": 1,
@@ -134,19 +122,7 @@
       "headOnPillow": null,
       "pillowOk": true,
       "verdict": "OK",
-      "path": "probe_01.jpg",
-      "judge": {
-        "ok": true,
-        "reason": "Personnage debout, pieds visibles au sol.",
-        "facts": {
-          "pieds": true,
-          "sol": true,
-          "contact": true,
-          "face": true,
-          "entier": true,
-          "oreiller": true
-        }
-      }
+      "path": "probe_01.jpg"
     },
     {
       "index": 2,
@@ -198,19 +174,7 @@
       "headOnPillow": null,
       "pillowOk": true,
       "verdict": "OK",
-      "path": "probe_02.jpg",
-      "judge": {
-        "ok": true,
-        "reason": "Quatre personnages Roblox debout.",
-        "facts": {
-          "pieds": true,
-          "sol": true,
-          "contact": true,
-          "face": true,
-          "entier": true,
-          "oreiller": true
-        }
-      }
+      "path": "probe_02.jpg"
     },
     {
       "index": 3,
@@ -239,10 +203,10 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 50.47,
-      "feetGap": 0.72,
-      "feetZ": 0.775,
-      "planted": false,
+      "deviation": 49.93,
+      "feetGap": 0.055,
+      "feetZ": 0.11,
+      "planted": true,
       "proportions": {
         "charHeight": 2.77,
         "charMeasured": true,
@@ -252,34 +216,22 @@
         "headOnPillow": null,
         "cameraDistance": 5.93,
         "cameraNominal": 5.928058872852056,
-        "cameraHeight": 0.832
+        "cameraHeight": 1.497
       },
       "camDistRatio": 1.0,
       "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
-      "verdict": "REVOIR",
-      "path": "probe_03.jpg",
-      "judge": {
-        "ok": false,
-        "reason": "Pieds coupés, personnage en lévitation.",
-        "facts": {
-          "pieds": false,
-          "sol": true,
-          "contact": false,
-          "face": true,
-          "entier": false,
-          "oreiller": true
-        }
-      }
+      "verdict": "OK",
+      "path": "probe_03.jpg"
     }
   ],
   "sheet": "probe_e91d9961086d.jpg",
-  "all_ok": false,
+  "all_ok": true,
   "judge": {
-    "model": "gemini-3.1-flash-lite",
+    "model": "",
     "ok": false,
-    "error": "refus du juge"
+    "error": "juge: judge_images() got an unexpected keyword argument 'assis'"
   },
   "gaps": [],
   "verdict": "REJECT"
