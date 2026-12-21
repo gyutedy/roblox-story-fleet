@@ -53,7 +53,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 34.63,
+      "deviation": 37.88,
       "feetGap": 0.043,
       "feetZ": 0.098,
       "planted": true,
@@ -76,7 +76,7 @@
       "path": "probe_00.jpg",
       "judge": {
         "ok": true,
-        "reason": "Personnage assis face à nous",
+        "reason": "Personnage debout sur le sol.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -103,18 +103,18 @@
       "loc": [
         0,
         -415.57,
-        1.52
+        1.99
       ],
       "look": [
         0,
-        -421.52,
-        1.72
+        -420.28,
+        1.99
       ],
-      "lens": 17,
+      "lens": 20,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 31.84,
+      "deviation": 40.9,
       "feetGap": 0.026,
       "feetZ": 0.081,
       "planted": true,
@@ -125,11 +125,11 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 5.96,
-        "cameraNominal": 6.288000000000011,
-        "cameraHeight": 1.443
+        "cameraDistance": 4.71,
+        "cameraNominal": 5.125,
+        "cameraHeight": 1.913
       },
-      "camDistRatio": 0.948,
+      "camDistRatio": 0.919,
       "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
@@ -137,7 +137,7 @@
       "path": "probe_01.jpg",
       "judge": {
         "ok": true,
-        "reason": "Personnage debout sur le tapis.",
+        "reason": "Personnage debout, pieds visibles au sol.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -178,7 +178,7 @@
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 41.14,
+      "deviation": 42.52,
       "feetGap": 0,
       "feetZ": 0.055,
       "planted": true,
@@ -201,7 +201,7 @@
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "Quatre personnages debout sur sol.",
+        "reason": "Quatre personnages debout sur tapis.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -226,20 +226,20 @@
         "narrator"
       ],
       "loc": [
-        1.52,
+        2.08,
         -415.57,
-        1.99
+        1.88
       ],
       "look": [
         0,
-        -420.28,
-        1.72
+        -420.14,
+        1.61
       ],
-      "lens": 17,
+      "lens": 19,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 41.74,
+      "deviation": 46.91,
       "feetGap": 0.72,
       "feetZ": 0.775,
       "planted": false,
@@ -250,11 +250,11 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 4.95,
-        "cameraNominal": 5.213710003442837,
-        "cameraHeight": 1.219
+        "cameraDistance": 5.02,
+        "cameraNominal": 5.32517539617243,
+        "cameraHeight": 1.109
       },
-      "camDistRatio": 0.949,
+      "camDistRatio": 0.943,
       "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
@@ -262,13 +262,13 @@
       "path": "probe_03.jpg",
       "judge": {
         "ok": false,
-        "reason": "Le personnage flotte au-dessus.",
+        "reason": "Pieds et corps coupés par table",
         "facts": {
-          "pieds": true,
+          "pieds": false,
           "sol": true,
           "contact": false,
           "face": true,
-          "entier": true,
+          "entier": false,
           "oreiller": true
         }
       }
