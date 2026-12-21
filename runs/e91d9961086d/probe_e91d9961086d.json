@@ -226,20 +226,20 @@
         "narrator"
       ],
       "loc": [
-        2.08,
-        -415.57,
-        1.88
+        4.29,
+        -417.37,
+        1.72
       ],
       "look": [
         0,
-        -420.14,
-        1.61
+        -420.42,
+        1.72
       ],
-      "lens": 19,
+      "lens": 18,
       "camBlocked": false,
       "camFallback": false,
       "headOnScreen": true,
-      "deviation": 46.91,
+      "deviation": 47.83,
       "feetGap": 0.72,
       "feetZ": 0.775,
       "planted": false,
@@ -250,11 +250,11 @@
         "bedRatio": null,
         "mattressTop": null,
         "headOnPillow": null,
-        "cameraDistance": 5.02,
-        "cameraNominal": 5.32517539617243,
-        "cameraHeight": 1.109
+        "cameraDistance": 5.26,
+        "cameraNominal": 5.263835578739134,
+        "cameraHeight": 0.942
       },
-      "camDistRatio": 0.943,
+      "camDistRatio": 0.999,
       "warnings": [],
       "headOnPillow": null,
       "pillowOk": true,
@@ -262,13 +262,13 @@
       "path": "probe_03.jpg",
       "judge": {
         "ok": false,
-        "reason": "Pieds et corps coupés par table",
+        "reason": "Personnage en lévitation au-dessus table",
         "facts": {
-          "pieds": false,
+          "pieds": true,
           "sol": true,
           "contact": false,
           "face": true,
-          "entier": false,
+          "entier": true,
           "oreiller": true
         }
       }
