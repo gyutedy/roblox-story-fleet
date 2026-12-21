@@ -318,7 +318,7 @@ function buildRoom(kind, base) {
     stageGroup.add(sofa);
     const table = new THREE.Mesh(new THREE.BoxGeometry(prop(0.53), prop(0.32), prop(0.15)),
       new THREE.MeshLambertMaterial({ color: '#7a5230' }));
-    table.position.set(base.x + prop(0.41), base.y - prop(0.18), base.z + prop(0.16));
+    table.position.set(base.x - prop(1.35), base.y + prop(0.55), base.z + prop(0.16));
     stageGroup.add(table);
     const rug = new THREE.Mesh(new THREE.BoxGeometry(prop(1.3), prop(0.88), prop(0.018)),
       new THREE.MeshLambertMaterial({ color: '#9c4b3f' }));
@@ -553,7 +553,7 @@ function baseView(shot) {
     const acteur = cast[(shot.cast || ['narrator'])[0]];
     const az = acteur ? acteur.root.position.z : planned[0].z;   // hauteur réelle après pose
     const head = lying ? [planned[0].x, planned[0].y - CHAR.height * 0.5, az + prop(0.05)]
-                       : [planned[0].x, planned[0].y, az + prop(0.50)];
+                       : [planned[0].x, planned[0].y, az + prop(0.54)];
     // debout : 2,3 tailles de recul, à 0,15 au-dessus des pieds.
     // couché : depuis le PIED du lit, dans l'axe (le cadre 9:16 ne contient pas 3,4 u de large).
     const loc = lying
@@ -562,7 +562,7 @@ function baseView(shot) {
     const distNominale = prop(lying ? 1.90 : 2.7);
     const entry = {
       view: { cand: { loc, look: head }, blocked: false, framed: true, fallback: false },
-      lens: lying ? (cam.lens || 24) : 18,   // pièce exiguë : le 32 mm de sets.json coupait les jambes
+      lens: lying ? (cam.lens || 24) : 15,   // pièce exiguë : le 32 mm de sets.json coupait les jambes
       target: head, nominal: distNominale,
     };
     viewCache.set(shot.id, entry);
