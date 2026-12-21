@@ -287,6 +287,34 @@ def test_deliver_guards():
         deliver._run, deliver._probe = original_run, original_probe
 
 
+def test_proportions():
+    """Le décor et les caméras doivent dériver de la taille de l'acteur (docs/PLAN_PROPORTIONS.md)."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    kit = open(os.path.join(root, "F03_FULGUR", "CODEBASE", "web", "kit.js"), encoding="utf-8").read()
+    cam = open(os.path.join(root, "F03_FULGUR", "CODEBASE", "web", "camera.js"), encoding="utf-8").read()
+    check("fonction prop() définie", "const prop = (n) => +(n * CHAR.height)" in kit)
+    check("taille de l'acteur mesurée avec une plage de vraisemblance",
+          "hgt > 2.0 && hgt < 6.0" in kit)
+    check("lit dimensionné sur l'acteur (1,35 x taille)", "prop(1.35)" in kit)
+    check("largeur du lit sur l'acteur (0,85)", "prop(0.85)" in kit)
+    check("dessus du matelas à 0,25 x taille", "prop(0.25)" in kit)
+    check("pièce dimensionnée sur l'acteur", "prop(4.4)" in kit and "prop(3.8)" in kit)
+    check("pose allongée = demi-épaisseur du corps", "baseZ + prop(0.13)" in kit)
+    check("la tête va sur l'oreiller", "BED.headX + CHAR.height / 2" in kit)
+    check("caméra debout à 2,3 tailles", "prop(2.3)" in kit)
+    check("caméra couchée dans l'axe du lit", "BED.x + BED.len / 2" in kit)
+    check("orbite de secours triée par distance", "nearest" in cam and "sort((a, b) => d2(a) - d2(b))" in cam)
+    check("plafond de distance sur l'orbite", "radius * 1.25" in cam)
+    check("sonde : la tête sur l'oreiller est publiée", "headOnPillow" in kit)
+    render = open(os.path.join(root, "ops", "render.py"), encoding="utf-8").read()
+    check("verdict : distance de caméra contrôlée", "0.85 <= dist_ratio <= 1.25" in render)
+    check("verdict : oreiller contrôlé", "pillow_ok" in render)
+    # les anciennes constantes codées en dur ne doivent plus traîner
+    check("plus de pièce codée en dur (15 x 13 x 6,6)",
+          "width: 15.0" not in kit and "depth: 13.0" not in kit)
+    check("plus de lit codé en dur (3.2 x 2.2)", "BoxGeometry(3.2, 2.2" not in kit)
+
+
 def main():
     print("== auto-tests Roblox Story Fleet ==")
     test_timeline()
@@ -297,6 +325,7 @@ def main():
     test_probe_helpers()
     test_frames_handoff()
     test_deliver_guards()
+    test_proportions()
     if FAILURES:
         print("\nECHEC : " + str(len(FAILURES)) + " test(s) — " + ", ".join(FAILURES))
         return 1

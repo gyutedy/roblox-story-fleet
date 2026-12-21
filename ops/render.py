@@ -158,7 +158,16 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
                 feet = probe.get("feet") or {}
                 gap = feet.get("gap")
                 planted = gap is not None and abs(gap) <= 0.10
-                verdict = "OK" if deviation >= 6 and not probe["camBlocked"] and probe["headOnScreen"] and planted else "REVOIR"
+                prop = probe.get("proportions") or {}
+                # proportion : la distance de caméra doit rester dans la fenêtre nominale, sinon
+                # l'acteur est minuscule ou collé ; et couché, la tête doit être sur l'oreiller.
+                dist_ratio = None
+                if prop.get("cameraNominal") and prop.get("cameraDistance"):
+                    dist_ratio = round(prop["cameraDistance"] / prop["cameraNominal"], 3)
+                framed = dist_ratio is None or 0.85 <= dist_ratio <= 1.25
+                pillow_ok = prop.get("headOnPillow") is not False
+                verdict = "OK" if (deviation >= 6 and not probe["camBlocked"] and probe["headOnScreen"]
+                                  and planted and framed and pillow_ok) else "REVOIR"
                 entries.append({
                     "index": index, "id": probe["id"], "t": probe["t"],
                     "caption": probe["caption"], "scene": probe.get("scene"),
@@ -167,6 +176,8 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
                     "camFallback": probe["camFallback"], "headOnScreen": probe["headOnScreen"],
                     "deviation": round(deviation, 2), "feetGap": gap,
                     "feetZ": feet.get("feetZ"), "planted": planted,
+                    "proportions": prop, "camDistRatio": dist_ratio,
+                    "headOnPillow": prop.get("headOnPillow"), "pillowOk": pillow_ok,
                     "verdict": verdict, "path": path,
                 })
     except Exception as exc:  # noqa: BLE001

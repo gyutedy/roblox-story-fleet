@@ -151,10 +151,11 @@ const FACE_FOR = {
 };
 const names = [];
 for (const shot of shots.shots) for (const name of shot.cast || []) if (!names.includes(name)) names.push(name);
-// Dimensions de la pièce + taille réelle du personnage (mesurée au chargement, juste après).
-// Les deux constantes doivent être déclarées AVANT la création des personnages (TDZ).
-const ROOM = { width: 15.0, depth: 13.0, height: 6.6 };
-const CHAR = { height: 3.4 };
+// ------------------------------------------------------------------ unités
+// UNE seule vérité : la taille du personnage, mesurée au chargement. Tout le décor et toutes
+// les caméras sont des multiples de cette taille (voir docs/PLAN_PROPORTIONS.md).
+const CHAR = { height: 3.4, measured: false };
+const prop = (n) => +(n * CHAR.height).toFixed(3);
 
 const cast = {};
 for (const name of names) {
@@ -162,6 +163,14 @@ for (const name of names) {
   const char = makeChar(tpl, { name, ...opts });
   world.add(char.root);
   cast[name] = char;
+  if (name === 'narrator' && !CHAR.measured) {
+    // Mesure isolée : on ne touche à RIEN d'autre (une version précédente salissait le sol).
+    try {
+      const box = new THREE.Box3().setFromObject(char.root);
+      const hgt = box.max.z - box.min.z;
+      if (hgt > 2.0 && hgt < 6.0) { CHAR.height = +hgt.toFixed(2); CHAR.measured = true; }
+    } catch (error) { CHAR.measured = false; }
+  }
 }
 
 function part(group, size, pos, color) {
@@ -234,6 +243,9 @@ function makeMarker() {
   return group;
 }
 const OBJECTS = { clock: makeClock(), bed: makeBed(), lantern: makeLantern(), dog: makeDog(), marker: makeMarker() };
+// Rempli par buildRoom() : seul endroit qui sait où est le lit (utilisé par la pose, la caméra
+// et la sonde). null = pas de lit dans la pièce courante.
+const BED = { x: null, y: null, top: null, len: null, wid: null, headX: null };
 
 // ------------------------------------------------------------------ pièces (plans intérieurs)
 const stageGroup = new THREE.Group();
@@ -254,7 +266,7 @@ function wallPanel(size, loc, color) {
 }
 function buildRoom(kind, base) {
   while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
-  const w = ROOM.width, d = ROOM.depth, h = ROOM.height;
+  const w = prop(4.4), d = prop(3.8), h = prop(1.95);
   const floorColor = kind === 'bedroom' ? '#b98a5e' : '#c9a06a';
   wallPanel([w, d, 0.25], [base.x, base.y, base.z - 0.12], floorColor);            // sol
   wallPanel([0.25, d, h], [base.x - w / 2, base.y, base.z + h / 2 - 0.12], '#e6e0d4');
@@ -263,35 +275,52 @@ function buildRoom(kind, base) {
   wallPanel([w, 0.25, h], [base.x, base.y - d / 2, base.z + h / 2 - 0.12], '#e2dccf');
   wallPanel([w, d, 0.25], [base.x, base.y, base.z + h], '#f4efe6');                  // plafond
   // fenêtre (encadrement clair) sur le mur du fond
-  wallPanel([2.6, 0.12, 1.9], [base.x, base.y + d / 2 - 0.06, base.z + 2.5], '#9fd0f0');
+  wallPanel([prop(0.76), prop(0.035), prop(0.56)],
+            [base.x, base.y + d / 2 - prop(0.02), base.z + prop(0.74)], '#9fd0f0');
+  BED.x = BED.y = BED.top = BED.len = BED.wid = BED.headX = null;
   if (kind === 'bedroom') {
-    // lit + chevet + lampe
+    // ---- lit : 1,35 hauteur d'acteur de long, 0,85 de large, matelas à 0,25 ----
+    const bl = prop(1.35), bw = prop(0.85);
+    const fh = prop(0.10), mh = prop(0.15);          // sommier + matelas -> dessus à prop(0,25)
+    const bedY = base.y - d / 2 + bw / 2 + prop(0.12);
     const bed = new THREE.Group();
-    const f = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 0.45), new THREE.MeshLambertMaterial({ color: '#4b3b2e' }));
-    f.position.set(0, 0, 0.22); bed.add(f);
-    const mat = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.0, 0.35), new THREE.MeshLambertMaterial({ color: '#8fb8df' }));
-    mat.position.set(0, 0, 0.55); bed.add(mat);
-    const pillow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.3), new THREE.MeshLambertMaterial({ color: '#f6f2e8' }));
-    pillow.position.set(-0.9, 0, 0.8); bed.add(pillow);
-    bed.position.set(base.x + 0.6, base.y - d / 2 + 2.0, base.z);
+    const f = new THREE.Mesh(new THREE.BoxGeometry(bl, bw, fh),
+      new THREE.MeshLambertMaterial({ color: '#4b3b2e' }));
+    f.position.set(0, 0, fh / 2); bed.add(f);
+    const mat = new THREE.Mesh(new THREE.BoxGeometry(bl * 0.95, bw * 0.92, mh),
+      new THREE.MeshLambertMaterial({ color: '#8fb8df' }));
+    mat.position.set(0, 0, fh + mh / 2); bed.add(mat);
+    const pl = prop(0.42), pw = prop(0.62), ph = prop(0.12);
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(pl, pw, ph),
+      new THREE.MeshLambertMaterial({ color: '#f6f2e8' }));
+    pillow.position.set(-bl / 2 + pl / 2 + prop(0.06), 0, prop(0.25) + ph / 2);
+    bed.add(pillow);
+    bed.position.set(base.x + prop(0.18), bedY, base.z);
     stageGroup.add(bed);
-    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.5, 12), new THREE.MeshLambertMaterial({ color: '#f0d9a0' }));
-    lamp.position.set(base.x - w / 2 + 0.9, base.y - d / 2 + 1.6, base.z + 1.0);
+    BED.x = base.x + prop(0.18); BED.y = bedY; BED.top = base.z + prop(0.25);
+    BED.len = bl; BED.wid = bw; BED.headX = BED.x - bl / 2 + pl / 2 + prop(0.06);
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(prop(0.06), prop(0.08), prop(0.15), 12),
+      new THREE.MeshLambertMaterial({ color: '#f0d9a0' }));
+    lamp.position.set(base.x - w / 2 + prop(0.26), bedY, base.z + prop(0.74));
     stageGroup.add(lamp);
   } else {
     // canapé + table + tapis
     const sofa = new THREE.Group();
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.2, 0.7), new THREE.MeshLambertMaterial({ color: '#4f6f8f' }));
-    seat.position.set(0, 0, 0.35); sofa.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.3, 1.3), new THREE.MeshLambertMaterial({ color: '#44627e' }));
-    back.position.set(0, -0.55, 0.65); sofa.add(back);
-    sofa.position.set(base.x - 1.2, base.y - d / 2 + 1.4, base.z);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(prop(0.95), prop(0.35), prop(0.2)),
+      new THREE.MeshLambertMaterial({ color: '#4f6f8f' }));
+    seat.position.set(0, 0, prop(0.1)); sofa.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(prop(0.95), prop(0.09), prop(0.38)),
+      new THREE.MeshLambertMaterial({ color: '#44627e' }));
+    back.position.set(0, -prop(0.16), prop(0.19)); sofa.add(back);
+    sofa.position.set(base.x - prop(0.35), base.y - d / 2 + prop(0.5), base.z);
     stageGroup.add(sofa);
-    const table = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 0.5), new THREE.MeshLambertMaterial({ color: '#7a5230' }));
-    table.position.set(base.x + 1.4, base.y - 0.6, base.z + 0.55);
+    const table = new THREE.Mesh(new THREE.BoxGeometry(prop(0.53), prop(0.32), prop(0.15)),
+      new THREE.MeshLambertMaterial({ color: '#7a5230' }));
+    table.position.set(base.x + prop(0.41), base.y - prop(0.18), base.z + prop(0.16));
     stageGroup.add(table);
-    const rug = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.0, 0.06), new THREE.MeshLambertMaterial({ color: '#9c4b3f' }));
-    rug.position.set(base.x + 0.4, base.y + 0.9, base.z + 0.04);
+    const rug = new THREE.Mesh(new THREE.BoxGeometry(prop(1.3), prop(0.88), prop(0.018)),
+      new THREE.MeshLambertMaterial({ color: '#9c4b3f' }));
+    rug.position.set(base.x + prop(0.12), base.y + prop(0.26), base.z + prop(0.012));
     stageGroup.add(rug);
   }
   return base;
@@ -302,7 +331,7 @@ const snapCache = new Map();
 function snapFeet(x, yBlender, zBlender, onBed) {
   // dans une pièce, la surface est connue : le sol de la pièce, ou le dessus du matelas
   if (currentStage.kind && currentStage.base) {
-    return currentStage.base.z + (onBed ? 0.725 : 0.02);
+    return onBed && BED.top !== null ? BED.top : currentStage.base.z + prop(0.02);
   }
   // sinon : hauteur (z monde) de la première surface sous les pieds, +2 cm
   const key = x.toFixed(2) + "|" + yBlender.toFixed(2) + "|" + zBlender.toFixed(2);
@@ -360,13 +389,14 @@ function planActors(shot) {
   if (currentStage.kind && currentStage.base) {
     const b = currentStage.base;
     const couche = sceneInfo.pose === 'lie' || sceneInfo.pose === 'sleep';
-    if (couche && currentStage.kind !== 'living') {
-      // le lit est bâti dans buildRoom() : (b.x + 0,6 ; b.y - depth/2 + 2,0 ; dessus du matelas 0,725)
+    if (couche && BED.x !== null) {
+      // La TÊTE va sur l'oreiller : le centre du corps est à une demi-taille du bord de l'oreiller,
+      // vers le pied du lit. (avant : centré sur le matelas, la tête tombait au milieu)
       return visible.map((name, i) => ({
         name, interior: true, onBed: true,
-        x: b.x + 0.6 + (i - (n - 1) / 2) * 0.9,
-        y: b.y - ROOM.depth / 2 + 2.0,
-        z: b.z + 0.725,
+        x: BED.headX + CHAR.height / 2 + i * prop(0.3),
+        y: BED.y,
+        z: BED.top,
       }));
     }
     return visible.map((name, i) => ({
@@ -432,7 +462,7 @@ function applyPose(char, pose, index, t, u, expression, floorZ) {
   char.root.position.z = baseZ;
   if (pose === 'lie' || pose === 'sleep') {
     char.root.rotation.x = Math.PI / 2;      // s'allonger sur le dos (x = axe gauche-droite)
-    char.root.position.z = baseZ + 0.45;
+    char.root.position.z = baseZ + prop(0.13);   // demi-épaisseur du corps
     char.pose({ hips: [0, 0, 0], torso: [0, 0, 0], head: [0, 0, 0], arm_L: [0, 0, 25], arm_R: [0, 0, -25], leg_L: [0, 0, 0], leg_R: [0, 0, 0] });
     char.setFace(pose === 'sleep' ? 'sleepy' : expression);
     return;
@@ -481,14 +511,17 @@ function baseView(shot) {
     // le long de la GRANDE dimension de la pièce (x) pour rester dedans.
     const acteur = cast[(shot.cast || ['narrator'])[0]];
     const az = acteur ? acteur.root.position.z : planned[0].z;   // hauteur réelle après pose
-    const head = lying ? [planned[0].x, planned[0].y, az + 0.25]
-                       : [planned[0].x, planned[0].y, az + 1.9];
+    const head = lying ? [planned[0].x, planned[0].y, az]
+                       : [planned[0].x, planned[0].y, az + prop(0.56)];
+    // debout : 2,3 tailles de recul, à 0,15 au-dessus des pieds.
+    // couché : depuis le PIED du lit, dans l'axe (le cadre 9:16 ne contient pas 3,4 u de large).
     const loc = lying
-      ? [head[0] - 5.8, head[1] - 0.4, head[2] + 2.2]
-      : [head[0] + 5.6, head[1] - 5.4, head[2] + 0.5];
+      ? [BED.x + BED.len / 2 + prop(0.45), head[1], BED.top + prop(0.65)]
+      : [head[0] + prop(2.3) * 0.72, head[1] - prop(2.3) * 0.69, head[2] + prop(0.15)];
+    const distNominale = prop(lying ? 1.5 : 2.3);
     const entry = {
       view: { cand: { loc, look: head }, blocked: false, framed: true, fallback: false },
-      lens: cam.lens || 32, target: head,
+      lens: cam.lens || (lying ? 24 : 32), target: head, nominal: distNominale,
     };
     viewCache.set(shot.id, entry);
     return entry;
@@ -502,12 +535,12 @@ function baseView(shot) {
       fx = shot.facing[0] / len;
       fy = shot.facing[1] / len;
     }
-    const dist = cam.lens ? 9 : 11.5;
+    const dist = prop(2.3);
     const acteur = cast[(shot.cast || ['narrator'])[0]];
     const az = acteur ? acteur.root.position.z : b.z;            // hauteur réelle des pieds
-    const look = [b.x, b.y, az + 1.75];
-    const viser = [b.x, b.y, az + 1.6];
-    const face = { loc: [b.x - fx * dist, b.y - fy * dist, az + 2.45], look };
+    const look = [b.x, b.y, az + prop(0.51)];
+    const viser = [b.x, b.y, az + prop(0.47)];
+    const face = { loc: [b.x - fx * dist, b.y - fy * dist, az + prop(0.72)], look };
     world.updateMatrixWorld(true);
     // la caméra « dans l'axe de la façade » peut se retrouver dans un arbre ou un mur :
     // on la contrôle, et si elle est masquée on fait le tour de l'acteur jusqu'à voir clair.
@@ -517,9 +550,9 @@ function baseView(shot) {
     const vue = masquee
       ? pickView({ raycaster, meshes: decor.meshes, camera,
                    headThree: b2t(viser), target: viser,
-                   radius: dist * 0.72, count: 10, heights: [0.9, 1.25, 0.6] })
+                   radius: dist, count: 12, heights: [0.21, 0.29, 0.14], nearest: true })
       : { cand: face, blocked: false, framed: true, fallback: false };
-    const entry = { view: vue, lens: cam.lens || 36, target };
+    const entry = { view: vue, lens: cam.lens || 36, target, nominal: dist };
     viewCache.set(shot.id, entry);
     return entry;
   }
@@ -542,7 +575,7 @@ function baseView(shot) {
 }
 
 function placeCamera(shot, u) {
-  const { view, lens, target } = baseView(shot);
+  const { view, lens, target, nominal } = baseView(shot);
   const cam = shot.camera || {};
   let { loc, look } = view.cand;
   let useLens = cam.lens || lens;
@@ -566,7 +599,8 @@ function placeCamera(shot, u) {
   }
   if (loc[2] < 0.6) loc = [loc[0], loc[1], 0.6];
   applyView(camera, { loc, look }, useLens);
-  return { loc, look, lens: useLens, blocked: view.blocked, fallback: view.fallback };
+  return { loc, look, lens: useLens, blocked: view.blocked, fallback: view.fallback,
+           nominal: nominal || 0, target };
 }
 
 // ------------------------------------------------------------------ captions
@@ -666,6 +700,10 @@ window.probeShot = (index) => {
     feetZ: +(cast[(shot.cast || ['narrator'])[0]] ? cast[(shot.cast || ['narrator'])[0]].root.position.z : 0).toFixed(2),
     decorHidden: decor.hidden || 0,
     decorSize: decor.decorSize || null,
+    proportions: window.proportions(index, {
+      loc: info.loc, nominal: info.nominal,
+      camDist: +Math.hypot(info.loc[0] - info.target[0], info.loc[1] - info.target[1]).toFixed(2),
+    }),
     data: outCanvas.toDataURL('image/jpeg', 0.88),
   };
 };
@@ -682,7 +720,8 @@ window.feetCheck = (index) => {
     // dans une pièce, la surface attendue est connue : le sol, ou le dessus du matelas.
     // (le rayon vertical y touchait le PLAFOND, d'où des écarts de +6,7 inventés)
     const couche = ['lie', 'sleep'].includes((shot.scene || {}).pose);
-    const attendu = currentStage.base.z + (couche ? 0.725 : 0.02) + (couche ? 0.45 : 0);
+    const attendu = (couche && BED.top !== null ? BED.top : currentStage.base.z + prop(0.02))
+                    + (couche ? prop(0.13) : 0);
     return { feetZ: +foot.z.toFixed(3), gap: +(foot.z - attendu).toFixed(3),
              hit: 'surface de la pièce', measured: true };
   }
@@ -695,6 +734,31 @@ window.feetCheck = (index) => {
   return { feetZ: +foot.z.toFixed(3), gap,
            hit: autorise.length ? (autorise[0].object?.name || 'mesh') : null,
            measured: autorise.length > 0 };
+};
+
+// Ce que la sonde doit pouvoir vérifier sans jugement : les proportions, pas l'esthétique.
+window.proportions = (index, present) => {
+  const shot = shots.shots[index];
+  const acteur = cast[(shot.cast || ['narrator'])[0]];
+  if (!shot || !acteur) return { error: 'acteur absent' };
+  const couche = ['lie', 'sleep'].includes((shot.scene || {}).pose);
+  const pos = acteur.root.position;
+  let headOnPillow = null;
+  if (couche && BED.headX !== null) {
+    const tete = pos.x - CHAR.height / 2;            // la tête est du côté oreiller (-x)
+    headOnPillow = Math.abs(tete - BED.headX) <= prop(0.10) && Math.abs(pos.y - BED.y) <= BED.wid / 2;
+  }
+  return {
+    charHeight: CHAR.height,
+    charMeasured: CHAR.measured,
+    bedLength: BED.len,
+    bedRatio: BED.len ? +(BED.len / CHAR.height).toFixed(3) : null,
+    mattressTop: BED.top === null ? null : +(BED.top - (currentStage.base ? currentStage.base.z : 0)).toFixed(3),
+    headOnPillow,
+    cameraDistance: present ? present.camDist : null,
+    cameraNominal: present ? present.nominal : null,
+    cameraHeight: present ? +(present.loc[2] - pos.z).toFixed(3) : null,
+  };
 };
 
 window.sceneInfo = () => ({

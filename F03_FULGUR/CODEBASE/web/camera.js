@@ -62,8 +62,17 @@ export function wellFramed(camera, headThree, margin = 0.08) {
 }
 
 // Choisit le premier point de vue ni bloqué ni hors cadre ; à défaut, le moins mauvais.
-export function pickView({ raycaster, meshes, camera, headThree, target, radius, count, heights }) {
-  const candidates = ringCandidates({ target, radius, count, heights });
+export function pickView({ raycaster, meshes, camera, headThree, target, radius, count, heights, nearest }) {
+  let candidates = ringCandidates({ target, radius, count, heights });
+  // nearest : on essaie d'abord les postes les PLUS PROCHES de l'acteur (un poste lointain
+  // rend l'acteur minuscule) et on refuse au-delà de 1,25 x le rayon nominal.
+  const d2 = (c) => Math.hypot(c.loc[0] - target[0], c.loc[1] - target[1]);
+  if (nearest) {
+    candidates = candidates
+      .filter((c) => d2(c) <= radius * 1.25 + 1e-6)
+      .sort((a, b) => d2(a) - d2(b));
+    if (!candidates.length) candidates = ringCandidates({ target, radius, count, heights });
+  }
   const savedPos = camera.position.clone();
   const savedQuat = camera.quaternion.clone();
   let fallback = null;

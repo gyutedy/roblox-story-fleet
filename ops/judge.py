@@ -31,21 +31,26 @@ Pour CHAQUE vignette, constate ces cinq faits, sans interpréter :
 - contact : les pieds touchent-ils cette surface, sans espace visible entre les deux ?
 - face : voit-on son visage tourné vers la caméra (yeux et bouche visibles, pas la nuque) ?
 - entier : la tête ET les pieds sont-ils entièrement dans la vignette (rien de coupé) ?
+- oreiller : si le personnage est allongé, sa TÊTE repose-t-elle sur l'oreiller (et non au milieu
+  du matelas) ? Mets true quand il n'est pas allongé.
 
 Si le personnage est allongé (il dort), « pieds » et « entier » signifient : tout son corps est
 dans la vignette, de la tête aux pieds, et on le voit posé sur le matelas.
 
 Réponds STRICTEMENT ce JSON, sans texte autour, une entrée par vignette :
-{{"cases": [{{"case": 1, "pieds": true, "sol": true, "contact": true, "face": true, "entier": true, "note": "6 mots maximum, en français"}}]}}
+{{"cases": [{{"case": 1, "pieds": true, "sol": true, "contact": true, "face": true, "entier": true, "oreiller": true, "note": "6 mots maximum, en français"}}]}}
 Si une vignette n'existe pas, mets-la à false et note "case inexistante".
 """
 
 FAITS = ("pieds", "sol", "contact", "face", "entier")
+FAITS_ALLONGE = ("oreiller",)   # exigé seulement si le modèle dit que le personnage est allongé
 
 
 def _ok(item):
     """Verdict calculé ici, jamais par le modèle : tous les faits doivent être constatés."""
-    return all(item.get(f) is True for f in FAITS)
+    if not all(item.get(f) is True for f in FAITS):
+        return False
+    return all(item.get(f, True) is True for f in FAITS_ALLONGE)
 
 
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
@@ -126,7 +131,7 @@ def judge_images(paths, cases, consigne=None, timeout=120):
         for item in doc["cases"]:
             if not isinstance(item, dict):
                 continue
-            constat = {f: item.get(f) is True for f in FAITS}
+            constat = {f: item.get(f) is True for f in FAITS + FAITS_ALLONGE}
             out.append(dict(
                 case=int(item.get("case") or 0),
                 ok=_ok(constat),
