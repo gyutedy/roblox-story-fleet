@@ -512,14 +512,14 @@ function baseView(shot) {
     // le long de la GRANDE dimension de la pièce (x) pour rester dedans.
     const acteur = cast[(shot.cast || ['narrator'])[0]];
     const az = acteur ? acteur.root.position.z : planned[0].z;   // hauteur réelle après pose
-    const head = lying ? [planned[0].x, planned[0].y, az + prop(0.05)]
+    const head = lying ? [planned[0].x, planned[0].y - CHAR.height * 0.5, az + prop(0.05)]
                        : [planned[0].x, planned[0].y, az + prop(0.56)];
     // debout : 2,3 tailles de recul, à 0,15 au-dessus des pieds.
     // couché : depuis le PIED du lit, dans l'axe (le cadre 9:16 ne contient pas 3,4 u de large).
     const loc = lying
-      ? [BED.x, BED.headY + CHAR.height * 0.55, BED.top + prop(0.65)]
+      ? [BED.x, planned[0].y + prop(0.55), BED.top + prop(0.65)]
       : [head[0] + prop(2.3) * 0.72, head[1] - prop(2.3) * 0.69, head[2] + prop(0.15)];
-    const distNominale = prop(lying ? 1.6 : 2.3);
+    const distNominale = prop(lying ? 1.05 : 2.3);
     const entry = {
       view: { cand: { loc, look: head }, blocked: false, framed: true, fallback: false },
       lens: cam.lens || (lying ? 24 : 32), target: head, nominal: distNominale,
@@ -551,7 +551,8 @@ function baseView(shot) {
     const vue = masquee
       ? pickView({ raycaster, meshes: decor.meshes, camera,
                    headThree: b2t(viser), target: viser,
-                   radius: dist, count: 12, heights: [0.21, 0.29, 0.14], nearest: true })
+                   radius: dist, count: 12, heights: [0.21, 0.29, 0.14], nearest: true,
+                   center: [viser[0], viser[1]] })
       : { cand: face, blocked: false, framed: true, fallback: false };
     const entry = { view: vue, lens: cam.lens || 36, target, nominal: dist };
     viewCache.set(shot.id, entry);

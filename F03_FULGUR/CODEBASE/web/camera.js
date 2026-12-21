@@ -25,14 +25,16 @@ export function camAt(keys, u) {
 
 // ------------------------------------------------------------------ candidats de cadrage
 // Une couronne de points de vue autour de la cible, du plus "propre" au plus large.
-export function ringCandidates({ target, radius, count = 8, heights = [1.35, 1.15, 1.6] }) {
+export function ringCandidates({ target, radius, count = 8, heights = [1.35, 1.15, 1.6], center }) {
   const out = [];
+  const cx = center ? center[0] : 0;
+  const cy = center ? center[1] : 0;
   for (let h = 0; h < heights.length; h += 1) {
     for (let i = 0; i < count; i += 1) {
       const a = (i / count) * Math.PI * 2 + h * 0.37;
       const r = radius * (1 + 0.28 * h);
       out.push({
-        loc: [Math.sin(a) * r, -Math.cos(a) * r, target[2] + heights[h] * 0.9],
+        loc: [cx + Math.sin(a) * r, cy - Math.cos(a) * r, target[2] + heights[h] * 0.9],
         look: [target[0], target[1], target[2]],
         azimuth: a,
       });
@@ -62,8 +64,8 @@ export function wellFramed(camera, headThree, margin = 0.08) {
 }
 
 // Choisit le premier point de vue ni bloqué ni hors cadre ; à défaut, le moins mauvais.
-export function pickView({ raycaster, meshes, camera, headThree, target, radius, count, heights, nearest }) {
-  let candidates = ringCandidates({ target, radius, count, heights });
+export function pickView({ raycaster, meshes, camera, headThree, target, radius, count, heights, nearest, center }) {
+  let candidates = ringCandidates({ target, radius, count, heights, center });
   // nearest : on essaie d'abord les postes les PLUS PROCHES de l'acteur (un poste lointain
   // rend l'acteur minuscule) et on refuse au-delà de 1,25 x le rayon nominal.
   const d2 = (c) => Math.hypot(c.loc[0] - target[0], c.loc[1] - target[1]);
@@ -71,7 +73,7 @@ export function pickView({ raycaster, meshes, camera, headThree, target, radius,
     candidates = candidates
       .filter((c) => d2(c) <= radius * 1.25 + 1e-6)
       .sort((a, b) => d2(a) - d2(b));
-    if (!candidates.length) candidates = ringCandidates({ target, radius, count, heights });
+    if (!candidates.length) candidates = ringCandidates({ target, radius, count, heights, center });
   }
   const savedPos = camera.position.clone();
   const savedQuat = camera.quaternion.clone();
