@@ -91,7 +91,7 @@ def staged_shots(codebase_dir, mode="indoor", fps=30):
              {"forceRel": {"loc": [0.0, 1.88, 0.78], "look": [0.0, 0.0, 0.52]}, "lens": 10},
              {"expression": "smile"}),
             ("assis à table", "dining", anchors.get("living"), "sit",
-             {"forceRel": {"loc": [1.55, 0.95, 0.62], "look": [0.0, -0.15, 0.62]}, "lens": 18},
+             {"forceRel": {"loc": [1.70, 1.25, 0.58], "look": [0.0, -0.05, 0.58]}, "lens": 22},
              {"expression": "smile"}),
         ]
     else:
