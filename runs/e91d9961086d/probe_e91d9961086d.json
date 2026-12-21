@@ -196,7 +196,7 @@
       "path": "probe_02.jpg",
       "judge": {
         "ok": true,
-        "reason": "Personnage debout au sol.",
+        "reason": "Personnage debout correctement positionné.",
         "facts": {
           "pieds": true,
           "sol": true,
@@ -256,7 +256,7 @@
       "path": "probe_03.jpg",
       "judge": {
         "ok": false,
-        "reason": "Tête loin de l'oreiller.",
+        "reason": "Tête mal placée sur l'oreiller.",
         "facts": {
           "pieds": true,
           "sol": true,
