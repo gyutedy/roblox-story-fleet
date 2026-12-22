@@ -310,6 +310,8 @@ def test_proportions():
     render = open(os.path.join(root, "ops", "render.py"), encoding="utf-8").read()
     check("verdict : distance de caméra mesurée", "dist_ratio" in render)
     check("verdict : la projection de tête avertit sans vetoter", "tete_hors_projection" in render)
+    bloc_run = render.split("def run(sid", 1)[-1].split("def ")[0]
+    check("le rendu complet importe playwright lui-même", "from playwright.sync_api import sync_playwright" in bloc_run)
     check("verdict : oreiller contrôlé", "pillow_ok" in render)
     # les anciennes constantes codées en dur ne doivent plus traîner
     check("plus de pièce codée en dur (15 x 13 x 6,6)",

@@ -274,6 +274,9 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
 
 
 def run(sid, limit=0, runs_dir="", codebase_dir="") -> dict:
+    # L'import vivait seulement dans run_probe : le rendu complet plantait sur
+    # « name 'sync_playwright' is not defined » et produisait 0 frame en annonçant success.
+    from playwright.sync_api import sync_playwright
     errors = []
     written = 0
     fps = 30
