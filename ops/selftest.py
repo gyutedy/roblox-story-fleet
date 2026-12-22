@@ -310,6 +310,10 @@ def test_proportions():
     render = open(os.path.join(root, "ops", "render.py"), encoding="utf-8").read()
     check("verdict : distance de caméra mesurée", "dist_ratio" in render)
     check("verdict : la projection de tête avertit sans vetoter", "tete_hors_projection" in render)
+    bloc_probe = render.split("def run_probe", 1)[-1].split("def ")[0]
+    check("la sonde n'écrase pas les plans du film",
+          "probe_shots_" in bloc_probe
+          and 'sid, "shots_" + sid + ".json"), "w"' not in bloc_probe)
     bloc_run = render.split("def run(sid", 1)[-1].split("def ")[0]
     check("le rendu complet importe playwright lui-même", "from playwright.sync_api import sync_playwright" in bloc_run)
     check("verdict : oreiller contrôlé", "pillow_ok" in render)

@@ -132,7 +132,9 @@ def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict
     if shots_doc is not None:
         shots = shots_doc
         os.makedirs(os.path.join(runs_dir, sid), exist_ok=True)
-        with open(os.path.join(runs_dir, sid, "shots_" + sid + ".json"), "w", encoding="utf-8") as fh:
+        # JAMAIS "shots_<sid>.json" : c'est le plan du film, écrit par F02. La sonde avait
+        # écrasé la timeline et le rendu complet ne rendait plus que les 4 plans de contrôle.
+        with open(os.path.join(runs_dir, sid, "probe_shots_" + sid + ".json"), "w", encoding="utf-8") as fh:
             json.dump(shots, fh, ensure_ascii=False, indent=2)
     else:
         shots_path = os.path.join(runs_dir, sid, "shots_" + sid + ".json")
