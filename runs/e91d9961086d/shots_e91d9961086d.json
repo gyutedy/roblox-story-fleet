@@ -5,37 +5,26 @@
     1920
   ],
   "fps": 30,
-  "duration_s": 4.0,
+  "duration_s": 30.897,
   "shots": [
     {
       "id": 1,
       "t0": 0.0,
-      "t1": 1.0,
-      "set": "brookhaven",
+      "t1": 2.567,
+      "set": "street_400m",
       "camera": {
-        "forceRel": {
-          "loc": [
-            0.0,
-            1.75,
-            0.6
-          ],
-          "look": [
-            0.0,
-            0.0,
-            0.5
-          ]
-        },
-        "lens": 15
+        "move": "pushIn",
+        "yaw": -0.18,
+        "pitch": -0.08,
+        "lens": 35,
+        "fit_box": "head"
       },
       "cast": [
         "narrator"
       ],
-      "faces": {
-        "narrator": "smile"
-      },
       "face": {
-        "expression": "smile",
-        "talk": false,
+        "expression": "neutral",
+        "talk": true,
         "blink": true,
         "look": [
           0,
@@ -45,50 +34,34 @@
       "props": [],
       "sfx": [],
       "scene": {
-        "object": "none",
+        "object": "street",
+        "text": "",
+        "action": "establish",
         "pose": "stand",
-        "action": "idle"
+        "light": "day"
       },
-      "stage": "living",
-      "anchor": [
-        -355.22,
-        48.92,
-        349.71
-      ],
-      "facing": null,
-      "caption": "l'homme dans la maison",
+      "caption": "In this town, the last person awake is erased. If",
       "w0": 0,
-      "w1": 0
+      "w1": 10
     },
     {
       "id": 2,
-      "t0": 1.0,
-      "t1": 2.0,
-      "set": "brookhaven",
+      "t0": 2.567,
+      "t1": 5.267,
+      "set": "street_400m",
       "camera": {
-        "forceRel": {
-          "loc": [
-            0.0,
-            1.75,
-            0.72
-          ],
-          "look": [
-            0.0,
-            -0.1,
-            0.72
-          ]
-        },
-        "lens": 20
+        "move": "orbit",
+        "yaw": 0.14,
+        "pitch": -0.03,
+        "lens": 40,
+        "fit_box": "head"
       },
       "cast": [
         "narrator"
       ],
-      "faces": {
-        "narrator": "smile"
-      },
       "face": {
-        "expression": "smile",
-        "talk": false,
+        "expression": "neutral",
+        "talk": true,
         "blink": true,
         "look": [
           0,
@@ -98,109 +71,34 @@
       "props": [],
       "sfx": [],
       "scene": {
-        "object": "none",
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
         "pose": "stand",
-        "action": "idle"
+        "light": "night"
       },
-      "stage": "tv",
-      "anchor": [
-        -355.22,
-        48.92,
-        349.71
-      ],
-      "facing": null,
-      "caption": "devant la télévision",
-      "w0": 0,
-      "w1": 0
+      "caption": "you don't pay 10 coins by midnight, you are gone forever.",
+      "w0": 10,
+      "w1": 21
     },
     {
       "id": 3,
-      "t0": 2.0,
-      "t1": 3.0,
-      "set": "brookhaven",
+      "t0": 5.267,
+      "t1": 7.6,
+      "set": "street_400m",
       "camera": {
-        "forceRel": {
-          "loc": [
-            0.0,
-            1.88,
-            0.78
-          ],
-          "look": [
-            0.0,
-            0.0,
-            0.52
-          ]
-        },
-        "lens": 10
-      },
-      "cast": [
-        "narrator",
-        "gus",
-        "grandma",
-        "lantern_men"
-      ],
-      "faces": {
-        "narrator": "smile",
-        "gus": "angry",
-        "grandma": "angry",
-        "lantern_men": "angry"
-      },
-      "face": {
-        "expression": "smile",
-        "talk": false,
-        "blink": true,
-        "look": [
-          0,
-          0
-        ]
-      },
-      "props": [],
-      "sfx": [],
-      "scene": {
-        "object": "none",
-        "pose": "stand",
-        "action": "idle"
-      },
-      "stage": "living",
-      "anchor": [
-        -355.22,
-        48.92,
-        349.71
-      ],
-      "facing": null,
-      "caption": "quatre acteurs",
-      "w0": 0,
-      "w1": 0
-    },
-    {
-      "id": 4,
-      "t0": 3.0,
-      "t1": 4.0,
-      "set": "brookhaven",
-      "camera": {
-        "forceRel": {
-          "loc": [
-            0.4,
-            -1.8,
-            0.48
-          ],
-          "look": [
-            0.0,
-            0.1,
-            0.55
-          ]
-        },
-        "lens": 20
+        "move": "pullOut",
+        "yaw": 0.7,
+        "pitch": 0.02,
+        "lens": 30,
+        "fit_box": "head"
       },
       "cast": [
         "narrator"
       ],
-      "faces": {
-        "narrator": "smile"
-      },
       "face": {
-        "expression": "smile",
-        "talk": false,
+        "expression": "neutral",
+        "talk": true,
         "blink": true,
         "look": [
           0,
@@ -210,20 +108,360 @@
       "props": [],
       "sfx": [],
       "scene": {
-        "object": "none",
-        "pose": "sit",
-        "action": "idle"
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
       },
-      "stage": "dining",
-      "anchor": [
-        -355.22,
-        48.92,
-        349.71
+      "caption": "I am cursed with permanent insomnia. I tape",
+      "w0": 21,
+      "w1": 29
+    },
+    {
+      "id": 4,
+      "t0": 7.6,
+      "t1": 10.2,
+      "set": "street_400m",
+      "camera": {
+        "move": "craneUp",
+        "yaw": -0.08,
+        "pitch": -0.08,
+        "lens": 45,
+        "fit_box": "head"
+      },
+      "cast": [
+        "narrator"
       ],
-      "facing": null,
-      "caption": "assis à table",
-      "w0": 0,
-      "w1": 0
+      "face": {
+        "expression": "neutral",
+        "talk": true,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "caption": "my eyes open with neon duct tape to avoid drifting off.",
+      "w0": 29,
+      "w1": 40
+    },
+    {
+      "id": 5,
+      "t0": 10.2,
+      "t1": 12.833,
+      "set": "street_400m",
+      "camera": {
+        "move": "whip",
+        "yaw": 0.48,
+        "pitch": -0.03,
+        "lens": 50,
+        "fit_box": "head"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "face": {
+        "expression": "neutral",
+        "talk": true,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "caption": "I drink 500 energy potions until my avatar vibrates",
+      "w0": 40,
+      "w1": 49
+    },
+    {
+      "id": 6,
+      "t0": 12.833,
+      "t1": 15.033,
+      "set": "street_400m",
+      "camera": {
+        "move": "pushIn",
+        "yaw": -0.3,
+        "pitch": 0.02,
+        "lens": 35,
+        "fit_box": "head"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "face": {
+        "expression": "neutral",
+        "talk": true,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "caption": "through walls. I juggle exploding TNT blocks",
+      "w0": 49,
+      "w1": 56
+    },
+    {
+      "id": 7,
+      "t0": 15.033,
+      "t1": 17.667,
+      "set": "street_400m",
+      "camera": {
+        "move": "craneDown",
+        "yaw": 0.26,
+        "pitch": -0.08,
+        "lens": 28,
+        "fit_box": "head"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "face": {
+        "expression": "neutral",
+        "talk": true,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "caption": "just to keep my adrenaline pumping. I build a tower of screaming",
+      "w0": 56,
+      "w1": 68
+    },
+    {
+      "id": 8,
+      "t0": 17.667,
+      "t1": 20.133,
+      "set": "street_400m",
+      "camera": {
+        "move": "orbit",
+        "yaw": 0.58,
+        "pitch": -0.03,
+        "lens": 40,
+        "fit_box": "head"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "face": {
+        "expression": "neutral",
+        "talk": true,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "caption": "alarm clocks reaching into the clouds. The sun rises",
+      "w0": 68,
+      "w1": 77
+    },
+    {
+      "id": 9,
+      "t0": 20.133,
+      "t1": 22.667,
+      "set": "street_400m",
+      "camera": {
+        "move": "pushIn",
+        "yaw": 0.04,
+        "pitch": 0.02,
+        "lens": 35,
+        "fit_box": "head"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "face": {
+        "expression": "neutral",
+        "talk": true,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "caption": "and everyone else is just a blank gray statue.",
+      "w0": 77,
+      "w1": 86
+    },
+    {
+      "id": 10,
+      "t0": 22.667,
+      "t1": 25.433,
+      "set": "street_400m",
+      "camera": {
+        "move": "orbit",
+        "yaw": 0.36,
+        "pitch": -0.08,
+        "lens": 40,
+        "fit_box": "head"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "face": {
+        "expression": "neutral",
+        "talk": true,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "caption": "I am the only one left with a face. My weakness is",
+      "w0": 86,
+      "w1": 98
+    },
+    {
+      "id": 11,
+      "t0": 25.433,
+      "t1": 27.667,
+      "set": "street_400m",
+      "camera": {
+        "move": "pullOut",
+        "yaw": -0.18,
+        "pitch": -0.03,
+        "lens": 30,
+        "fit_box": "head"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "face": {
+        "expression": "neutral",
+        "talk": true,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "clock",
+        "text": "12:00",
+        "action": "watch",
+        "pose": "stand",
+        "light": "night"
+      },
+      "caption": "my only friend. Would you stay awake to keep your identity?",
+      "w0": 98,
+      "w1": 109
+    },
+    {
+      "id": 12,
+      "t0": 27.667,
+      "t1": 30.9,
+      "set": "street_400m",
+      "camera": {
+        "move": "craneUp",
+        "yaw": 0.14,
+        "pitch": 0.02,
+        "lens": 45,
+        "fit_box": "head"
+      },
+      "cast": [
+        "narrator"
+      ],
+      "face": {
+        "expression": "neutral",
+        "talk": true,
+        "blink": true,
+        "look": [
+          0,
+          0
+        ]
+      },
+      "props": [],
+      "sfx": [],
+      "scene": {
+        "object": "street",
+        "text": "",
+        "action": "establish",
+        "pose": "stand",
+        "light": "day"
+      },
+      "caption": "In this town, the last person awake is erased.",
+      "w0": 109,
+      "w1": 118
     }
-  ]
+  ],
+  "transitions": [
+    "cut",
+    "whip"
+  ],
+  "caption_baseline": 0.71,
+  "green": {
+    "renderer": "three.js",
+    "engine": "github_actions",
+    "deterministic": true
+  },
+  "gaps": [],
+  "verdict": "KEEP"
 }

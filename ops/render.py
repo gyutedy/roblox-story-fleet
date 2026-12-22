@@ -122,7 +122,7 @@ def staged_shots(codebase_dir, mode="indoor", fps=30):
             "caption": label, "w0": 0, "w1": 0,
         })
     return {"schema_version": "roblox.shots.v1", "size": [1080, 1920], "fps": fps,
-            "duration_s": float(len(shots)), "shots": shots}
+            "duration_s": float(len(shots)), "shots": shots, "staged": True}
 
 
 def run_probe(sid, frames, runs_dir="", codebase_dir="", shots_doc=None) -> dict:
@@ -291,6 +291,15 @@ def run(sid, limit=0, runs_dir="", codebase_dir="") -> dict:
 
     shots_path = os.path.join(runs_dir, sid, "shots_" + sid + ".json")
     shots = None
+    # garde-fou : on ne rend JAMAIS un plan de sonde comme s'il était le film
+    try:
+        with open(shots_path, "r", encoding="utf-8") as fh:
+            _tete = json.load(fh)
+        if _tete.get("staged"):
+            return {"ok": False, "verdict": "REJECT", "frames": 0,
+                    "gaps": ["le plan du film contient des plans de sonde (staged) : relancer F02"]}
+    except (OSError, ValueError):
+        pass
     if os.path.isfile(shots_path):
         with open(shots_path, "r", encoding="utf-8") as fh:
             raw = fh.read()
