@@ -2,14 +2,16 @@
   "ok": true,
   "schema_version": "roblox.render.v1",
   "id": "e91d9961086d",
-  "frames": 927,
-  "expected_frames": 927,
+  "frames": 0,
+  "expected_frames": 120,
   "resolution": [
     1080,
     1920
   ],
   "engine": "roblox_kit_v8",
   "fps": 30,
-  "verdict": "KEEP",
-  "gaps": []
+  "verdict": "REJECT",
+  "gaps": [
+    "name 'sync_playwright' is not defined"
+  ]
 }
